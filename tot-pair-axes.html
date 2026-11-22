@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOT Pairs and their Axes — TetraWave</title>
+<style>
+  :root { --ink:#1b1b1e; --red:#d42a2a; --blue:#2c8be6; --mag:#c829c4; --grey:#9b9b9b; --paper:#fbfaf6; --gold:#c9a24a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0c0e16; color: #ece8dc; font-family: Georgia, "Times New Roman", serif; }
+  .wrap { display: flex; flex-direction: column; height: 100vh; max-width: 1240px; margin: 0 auto; padding: 14px; gap: 10px; }
+  header h1 { margin: 0; font: 400 22px/1.2 Georgia, serif; letter-spacing: .02em; }
+  header h1 small { display: block; font: 13px/1.4 Helvetica, Arial, sans-serif; color: #a9a59a; letter-spacing: .04em; margin-top: 3px; }
+  .stage { flex: 1; min-height: 0; background: var(--paper); border-radius: 6px; position: relative; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.45); }
+  .stage svg { width: 100%; height: 100%; display: block; }
+  .sheet-name { position: absolute; left: 18px; top: 12px; font: 600 12px/1 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8b867a; pointer-events: none; }
+  .cap { min-height: 78px; padding: 0 4px; }
+  .cap h2 { margin: 0 0 5px; font: 600 13px/1.2 Helvetica, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .cap p { margin: 0; font-size: 18px; line-height: 1.42; }
+  .bar { display: flex; align-items: center; gap: 8px; font: 13px Helvetica, Arial, sans-serif; color: #b9b5aa; }
+  .bar button { background: #1d2130; color: #ece8dc; border: 1px solid #333a50; border-radius: 4px; height: 32px; min-width: 38px; padding: 0 10px; font: 15px Helvetica, Arial, sans-serif; cursor: pointer; }
+  .bar button:hover { border-color: var(--gold); }
+  .bar input[type=range] { flex: 1; accent-color: var(--gold); }
+  .bar select { background: #1d2130; color: #ece8dc; border: 1px solid #333a50; border-radius: 4px; height: 32px; }
+  .ticks { position: relative; height: 8px; margin: -4px 0 0; }
+  .ticks i { position: absolute; top: 0; width: 2px; height: 8px; background: #3a4058; cursor: pointer; }
+  .ticks i.sheet { background: var(--gold); height: 10px; }
+  .fs-btn { position: absolute; right: 14px; top: 8px; font: 600 12px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6f6a5e; text-decoration: none; border: 1px solid #cfc9b8; border-radius: 4px; padding: 6px 9px; background: rgba(251,250,246,.9); }
+  .fs-btn:hover { color: #1b1b1e; border-color: #8b867a; }
+  body.embed header { display: none; }
+  body.embed .wrap { padding: 8px; }
+
+  /* drawing styles */
+  #world path, #tools path, #tools line, #tools circle, #tools rect { vector-effect: non-scaling-stroke; }
+  .ink   { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .bold  { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .thin  { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .con   { fill: none; stroke: #8e8e8e; stroke-width: .9; }
+  .grey  { fill: none; stroke: #a7a7a7; stroke-width: 1.1; }
+  .red   { fill: none; stroke: var(--red); stroke-width: 1.2; }
+  .blue  { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; }
+  .lblue { fill: none; stroke: var(--blue); stroke-width: 1.1; stroke-dasharray: 7 6; }
+  .axr   { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; }
+  .axb   { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; }
+  .mag   { fill: none; stroke: var(--mag); stroke-width: 1.3; }
+  .proj  { fill: none; stroke: #b48ad8; stroke-width: .8; stroke-dasharray: 2 4; }
+  .dash  { stroke-dasharray: 7 5; }
+  .dot   { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  .arrow { marker-end: url(#arr); }
+  .face  { fill: rgba(140, 200, 120, .28); stroke: none; }
+  .faceb { fill: rgba(44, 139, 230, .16); stroke: none; }
+  .facer { fill: rgba(222, 80, 96, .16); stroke: none; }
+  text { font-family: Helvetica, Arial, sans-serif; fill: var(--ink); }
+  text.redt { fill: var(--red); }
+  text.magt { fill: var(--mag); }
+  text.bluet { fill: var(--blue); }
+  text.greyt { fill: #7a7a7a; }
+  text.blk { fill: #000; }
+  text.serif { font-family: "Times New Roman", Georgia, serif; }
+  .tool { fill: none; stroke: #6f7782; stroke-width: 3; stroke-linecap: round; }
+  .tool2 { fill: #c8ced6; stroke: #6f7782; stroke-width: 1.2; }
+  .ruler { fill: rgba(120, 160, 210, .16); stroke: rgba(70, 110, 160, .55); stroke-width: 1; }
+  .pencil { fill: #2b2b2b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>TOT Pairs and their Axes<br><span style="font-size:.66em">From the TOT to a 14-TOT Tetrahelix</span>
+    <small>Projective Geometry Method used here invented by Joseph Matto, AIA <span style="font-size:.82em;opacity:.8">Copyright 1993</span></small></h1></header>
+  <div class="stage">
+    <svg id="svg" viewBox="-440 -460 930 630" preserveAspectRatio="xMidYMid meet" aria-label="Construction animation">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9" fill="none" stroke="#d42a2a" stroke-width="1.3"/>
+        </marker>
+      </defs>
+      <g id="world"></g>
+      <g id="tools"></g>
+    </svg>
+    <div class="sheet-name" id="sheetName"></div>
+    <a class="fs-btn" id="fsBtn" href="tot-pair-axes.html" target="_blank" rel="noopener" title="Show the animation full page">Full page ⤢</a>
+  </div>
+  <div class="cap"><h2 id="capTitle"></h2><p id="capText"></p></div>
+  <div class="bar">
+    <button id="bRestart" title="Start again">⟲</button>
+    <button id="bPrev" title="Previous step (←)">◀︎◀︎</button>
+    <button id="bPlay" title="Play / pause (space)">❚❚</button>
+    <button id="bNext" title="Next step (→)">▶︎▶︎</button>
+    <span id="stepNo"></span>
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+      <input id="scrub" type="range" min="0" max="1000" step="1" value="0">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <select id="speed" title="Speed"><option value=".5">½×</option><option value=".75">¾×</option><option value="1" selected>1×</option><option value="1.5">1½×</option><option value="2">2×</option><option value="3">3×</option></select>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+if (/[?&]embed/.test(location.search)) document.body.classList.add('embed');
+
+/* ======================================================================
+   Engine: a timeline of actions; the picture at any time t is rebuilt
+   from scratch (so the scrubber can jump anywhere).
+   World units: circle radius = 1.  S px per unit, y up.
+   ====================================================================== */
+const S = 100, NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg'), world = document.getElementById('world'), toolsG = document.getElementById('tools');
+const X = (p) => p[0] * S, Y = (p) => -p[1] * S;
+const f2 = (n) => (Math.round(n * 100) / 100);
+const pt = (p) => f2(X(p)) + ' ' + f2(Y(p));
+const ease = (p) => p <= 0 ? 0 : p >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * p);
+const lerp = (a, b, p) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
+const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const polar = (c, r, a) => [c[0] + r * Math.cos(rad(a)), c[1] + r * Math.sin(rad(a))];
+
+let T = 0, parDepth = 0, parMax = 0;
+const actions = [], objects = [], steps = [], sheets = [];
+let curSheet = null, curView = null;
+
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || curSheet.g).appendChild(e);
+  return e;
+}
+function act(dur, apply, o = {}) {
+  const a = { start: T, dur: Math.max(dur, 0.001), apply, tool: o.tool || null, cam: o.cam || null };
+  actions.push(a);
+  if (parDepth) parMax = Math.max(parMax, T + dur); else T += dur;
+  return a;
+}
+const wait = (d) => { if (!parDepth) T += d; };
+function par(fn) { const t0 = T; parDepth++; const pm = parMax; parMax = T; fn(); const end = parMax; parDepth--; parMax = Math.max(pm, end); T = t0; if (!parDepth) T = end; else parMax = Math.max(parMax, end); }
+function seqIn(fn) { // sequential block inside a par()
+  const d = parDepth; parDepth = 0; const t0 = T; fn(); const end = T; parDepth = d; if (d) { parMax = Math.max(parMax, end); T = t0; }
+}
+function sheet(name, view) {
+  const g = mk('g', { 'data-sheet': name }, world);
+  if (sheets.length) sheets[sheets.length - 1].end = T;
+  curSheet = { name, g, start: T, end: Infinity };
+  sheets.push(curSheet);
+  curView = view.slice();
+  act(0.001, () => {}, { cam: { from: view, to: view } });
+}
+function camera(view, dur = 1.6) { const from = curView.slice(); curView = view.slice(); par(() => act(dur, () => {}, { cam: { from, to: view } })); }
+function step(title, text) { steps.push({ start: T, title, text, sheet: curSheet.name }); }
+
+/* ---- objects (begin → actions → end each frame) ---- */
+function obj(o) { o.sheet = curSheet; objects.push(o); return o; }
+function Line(a, b, cls) {
+  const e = mk('path', { class: cls });
+  return obj({ e, a, b, p: null, lp: -1, begin() { this.p = null; },
+    set(p) { this.p = p; },
+    end() {
+      if (this.p === null) { if (this.lp !== -1) { e.style.display = 'none'; this.lp = -1; } return; }
+      if (this.p !== this.lp) { e.style.display = ''; e.setAttribute('d', 'M' + pt(a) + 'L' + pt(lerp(a, b, Math.max(this.p, 0.0001)))); this.lp = this.p; }
+    } });
+}
+function Arc(c, r, a0, a1, cls) {
+  const e = mk('path', { class: cls });
+  return obj({ e, p: null, lp: -1, begin() { this.p = null; }, set(p) { this.p = p; },
+    end() {
+      if (this.p === null) { if (this.lp !== -1) { e.style.display = 'none'; this.lp = -1; } return; }
+      if (this.p !== this.lp) {
+        const span = (a1 - a0) * this.p, n = Math.max(2, Math.ceil(Math.abs(span) / 2));
+        let d = '';
+        for (let i = 0; i <= n; i++) d += (i ? 'L' : 'M') + pt(polar(c, r, a0 + span * i / n));
+        e.style.display = ''; e.setAttribute('d', d); this.lp = this.p;
+      }
+    } });
+}
+function Fade(e) { // generic element faded by opacity
+  e.style.display = 'none';
+  return obj({ e, p: null, lp: -1, begin() { this.p = null; }, set(p) { this.p = p; },
+    end() {
+      if (this.p === null) { if (this.lp !== -1) { e.style.display = 'none'; this.lp = -1; } return; }
+      if (this.p !== this.lp) { e.style.display = ''; e.style.opacity = this.p; this.lp = this.p; }
+    } });
+}
+/* a custom object: render(state) is called with whatever the actions set */
+function Custom(init, render) {
+  const g = mk('g', {});
+  return obj({ g, st: null, key: '', begin() { this.st = null; },
+    set(k, v) { if (!this.st) this.st = Object.assign({}, init); this.st[k] = v; },
+    end() {
+      if (!this.st) { if (this.key !== '') { g.style.display = 'none'; this.key = ''; } return; }
+      const key = JSON.stringify(this.st);
+      if (key !== this.key) { g.style.display = ''; while (g.firstChild) g.removeChild(g.firstChild); render(g, this.st); this.key = key; }
+    } });
+}
+
+/* ---- drawing verbs ---- */
+const SLOW = 1.25;   // drawing speed: every tracing, arc swing and compass setting takes 25% longer (21 Nov)
+function line(a, b, cls = 'ink', dur = 0.6, o = {}) {
+  dur *= SLOW;
+  const L = Line(a, b, cls + (o.arrow ? ' arrow' : ''));
+  act(dur, (p) => L.set(ease(p)), { tool: o.tool === false ? null : { type: 'ruler', a, b } });
+  return L;
+}
+function arc(c, r, a0, a1, cls = 'con', dur = 0.8, o = {}) {
+  dur *= SLOW;
+  const A = Arc(c, r, a0, a1, cls);
+  act(dur, (p) => A.set(ease(p)), { tool: o.tool === false ? null : { type: 'compass', c, r, a0, a1 } });
+  return A;
+}
+const circle = (c, r, cls = 'ink', dur = 2, o = {}) => arc(c, r, 0, 360, cls, dur, o);
+function measure(c, q, dur = 0.8) { dur *= SLOW; act(dur, () => {}, { tool: { type: 'measure', c, q } }); }
+function fadeEl(e, dur = 0.4) { const F = Fade(e); act(dur, (p) => F.set(p)); return F; }
+function mark(p, kind = 'dot', dur = 0.3, sz = 1) {
+  const g = mk('g', {});
+  const x = X(p), y = Y(p);
+  if (kind === 'dot') mk('circle', { cx: x, cy: y, r: 3.2 * sz, fill: '#1b1b1e' }, g);
+  if (kind === 'reddot') mk('circle', { cx: x, cy: y, r: 3.2 * sz, fill: '#d42a2a' }, g);
+  if (kind === 'cross') { mk('path', { class: 'ink', d: `M${x - 9 * sz} ${y}H${x + 9 * sz}M${x} ${y - 9 * sz}V${y + 9 * sz}` }, g); }
+  if (kind === 'ring') { mk('circle', { cx: x, cy: y, r: 6 * sz, class: 'ink' }, g); mk('path', { class: 'ink', d: `M${x - 10 * sz} ${y}H${x + 10 * sz}M${x} ${y - 10 * sz}V${y + 10 * sz}` }, g); }
+  if (kind === 'yel') { mk('circle', { cx: x, cy: y, r: 6 * sz, fill: '#f4e04d', stroke: '#1b1b1e', 'stroke-width': 1 }, g); }
+  return fadeEl(g, dur);
+}
+function label(p, text, o = {}) {
+  const t = mk('text', { x: X(p), y: Y(p), 'font-size': o.size || 15, 'text-anchor': o.anchor || 'middle', 'dominant-baseline': 'middle', class: o.cls || '' });
+  if (o.rot) t.setAttribute('transform', `rotate(${o.rot} ${X(p)} ${Y(p)})`);
+  if (o.weight) t.setAttribute('font-weight', o.weight);
+  const lines = String(text).split('\n');
+  if (lines.length === 1) t.textContent = text;
+  else lines.forEach((ln, i) => { const s = mk('tspan', { x: X(p), dy: i ? '1.2em' : (-(lines.length - 1) * 0.6) + 'em' }, t); s.textContent = ln; });
+  return fadeEl(t, o.dur || 0.4);
+}
+function poly(points, cls, dur = 0.4) {
+  const e = mk('path', { class: cls, d: 'M' + points.map(pt).join('L') + 'Z' });
+  return fadeEl(e, dur);
+}
+function polyline(points, cls = 'bold', each = 0.45) { for (let i = 0; i < points.length - 1; i++) line(points[i], points[i + 1], cls, each); }
+function dimV(x, y0, y1, text, o = {}) { // vertical dimension string
+  par(() => {
+    line([x - 0.08, y0], [x + 0.08, y0], 'thin', 0.25, { tool: false });
+    line([x - 0.08, y1], [x + 0.08, y1], 'thin', 0.25, { tool: false });
+    line([x, y0], [x, y1], 'thin', 0.6);
+  });
+  label([x + (o.dx || 0.2), (y0 + y1) / 2], text, { size: o.size || 20, cls: 'serif', anchor: 'start' });
+}
+function dimAlong(a, b, off, text, o = {}) { // dimension parallel to a→b, offset sideways by off
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), n = [-dy / L, dx / L];
+  const A = add(a, [n[0] * off, n[1] * off]), B = add(b, [n[0] * off, n[1] * off]);
+  par(() => {
+    line(add(a, [n[0] * off * .25, n[1] * off * .25]), add(A, [n[0] * .07 * Math.sign(off), n[1] * .07 * Math.sign(off)]), 'thin', 0.3, { tool: false });
+    line(add(b, [n[0] * off * .25, n[1] * off * .25]), add(B, [n[0] * .07 * Math.sign(off), n[1] * .07 * Math.sign(off)]), 'thin', 0.3, { tool: false });
+    line(A, B, 'thin', 0.6);
+  });
+  const m = lerp(A, B, 0.5), lo = o.lo || 0.2;
+  label(add(m, [n[0] * lo * Math.sign(off), n[1] * lo * Math.sign(off)]), text, { size: o.size || 20, cls: o.cls || 'serif' });
+}
+/* bisect: perpendicular through the centre of a circle, by two pairs of arcs */
+function perpendicular(c, r, quick = 1) {
+  const W = [c[0] - r, c[1]], E = [c[0] + r, c[1]], R = 1.5 * r, h = Math.sqrt(R * R - r * r), a = deg(Math.atan2(h, r));
+  line([c[0] - 1.25 * r, c[1]], [c[0] + 1.25 * r, c[1]], 'con', 0.9 * quick);
+  measure(W, [W[0] + R, W[1]], 0.6 * quick);
+  arc(W, R, a - 9, a + 9, 'con', 0.5 * quick); arc(W, R, -a - 9, -a + 9, 'con', 0.5 * quick);
+  arc(E, R, 180 - a - 9, 180 - a + 9, 'con', 0.5 * quick); arc(E, R, 180 + a - 9, 180 + a + 9, 'con', 0.5 * quick);
+  line([c[0], c[1] - h - 0.1], [c[0], c[1] + h + 0.1], 'con', 0.9 * quick);
+}
+
+/* ---- 3-D helpers ---- */
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; } };
+function reflect(p, a, b, c) { const n = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a))); return v3.sub(p, v3.mul(n, 2 * v3.dot(v3.sub(p, a), n))); }
+function grow(T4, n) { const V = T4.slice(); while (V.length < n) { const k = V.length; V.push(reflect(V[k - 4], V[k - 3], V[k - 2], V[k - 1])); } return V; }
+function growBoth(T4, back, fwd) { let V = grow(T4, 4 + fwd); for (let i = 0; i < back; i++) V.unshift(reflect(V[3], V[0], V[1], V[2])); return V; }
+const roty = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]]; };
+
+const s2 = Math.SQRT2, s3 = Math.sqrt(3);
+const TH = Math.atan(Math.sqrt(2 / 3));          // the pivot angle, 39.2315°
+const BASE = [[-s3 / 2, -0.5, 0], [s3 / 2, -0.5, 0], [0, 1, 0], [0, 0, s2]];   // tetrahedron, edge √3, base in the unit circle
+const pivot = (a) => BASE.map((p) => roty(p, -a));
+const TOT = pivot(TH).slice().sort((p, q) => p[2] - q[2]);    // vertices 1..4 by height
+const HEL = grow(TOT, 12);
+const AX = [0, 0.1];                                          // helix axis in plan (x, y)
+const RISE = s3 / Math.sqrt(10);
+
+/* ======================================================================
+   SHEET 2 — the pivot angle about the Y axis
+   ====================================================================== */
+sheet('Sheet 1 · Tilt Angle about the Y Axis', [-330, -330, 660, 450]);
+const tetElev = Custom({ a: 0, draw: 1, plan: 0 }, (g, st) => {
+  const V = pivot(st.a), E = [[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]];
+  const n = Math.round(st.draw * 6);
+  E.slice(0, n).forEach(([i, j]) => mk('path', { class: (i === 2 && j === 3) ? 'ink dash' : 'bold', d: 'M' + pt([V[i][0], V[i][2]]) + 'L' + pt([V[j][0], V[j][2]]) }, g));
+  if (st.draw >= 1) V.forEach((v) => mk('circle', { cx: X([v[0], v[2]]), cy: Y([v[0], v[2]]), r: 3, fill: '#1b1b1e' }, g));
+});
+step('1 · The elevation, on its axes', 'Bring the elevation of the tetrahedron across and set it on X, Y, Z axes. The Y axis points straight at you, through the foot of the apex.');
+par(() => {
+  line([0, -0.75], [0, 2.85], 'red dot', 1.0, { tool: false });
+  line([-2.4, 0], [2.4, 0], 'red dot', 1.0, { tool: false });
+});
+par(() => { label([0.12, 2.95], 'Z', { size: 14, cls: 'redt', anchor: 'start' }); label([-2.55, 0], 'X', { size: 14, cls: 'redt' }); label([0.16, -0.22], 'Y', { size: 14, cls: 'redt', anchor: 'start' }); });
+act(1.6, (p) => tetElev.set('draw', ease(p)));
+mark([0, 0], 'ring', 0.3, 0.8);
+label([1.75, -0.42], 'Elevation View', { size: 22.6, weight: 700 });   // view titles: 22.5 bold on every sheet
+wait(0.4);
+
+step('2 · The tilt angle', 'Take the edge of the triangle (√3) in the compass and lay it up the Z axis from Y.');
+measure([-s3 / 2, 0], [s3 / 2, 0], 0.9);
+arc([0, 0], s3, 0, 90, 'con', 1.3);
+mark([0, s3], 'dot');
+step('2 · The tilt angle', 'Construct a perpendicular to the Z axis at that point: swing a small arc to cut the axis above and below it, then equal arcs from those two cuts. The ruler goes through the crossing of the arcs and the point.');
+{
+  const A = [0, s3], r = 0.4, R = 0.7, xh = -Math.sqrt(R * R - r * r), U = [0, s3 + r], D = [0, s3 - r];
+  measure(A, U, 0.5);
+  arc(A, r, 78, 102, 'con', 0.45); arc(A, r, 258, 282, 'con', 0.45);
+  par(() => { mark(U, 'dot', 0.3, 0.7); mark(D, 'dot', 0.3, 0.7); });
+  measure(U, [U[0] + R, U[1]], 0.5);
+  const aU = deg(Math.atan2(-r, xh)), aD = deg(Math.atan2(r, xh));
+  arc(U, R, aU - 10, aU + 10, 'con', 0.5); arc(D, R, aD - 10, aD + 10, 'con', 0.5);
+  mark([xh, s3], 'dot', 0.3, 0.8);
+}
+step('2 · The tilt angle', 'Lay the straightedge through the crossing and the point: the line across is perpendicular to Z. Take the height of the tetrahedron (√2) and lay it across from that point. Join Y to the new point: that line sets the tilt.');
+line([0.25, s3], [-1.75, s3], 'con', 0.8);
+measure([0, 0], [0, s2], 0.8);
+arc([0, s3], s2, 170, 190, 'con', 0.6);
+mark([-s2, s3], 'dot');
+const bdir = [-s2 / Math.sqrt(5), s3 / Math.sqrt(5)];
+line([-bdir[0] * 0.75, -bdir[1] * 0.75], [bdir[0] * 2.75, bdir[1] * 2.75], 'blue', 1.1);
+dimAlong([0, s3], [-s2, s3], 0.22, '√2', { size: 16, lo: 0.14 });
+step('2 · The tilt angle', 'The angle between Z and the blue line has tangent √2 / √3. This angle — 39.23152048° — turns out to be the arc tangent of √(2/3).');
+arc([0, 0], 0.62, 90, 90 + deg(TH), 'mag', 0.8, { tool: false });
+label(polar([0, 0], 0.86, 90 + deg(TH) / 2), '39.23°', { size: 14, cls: 'magt serif' });
+label([1.55, 2.55], 'tan θ = √2 / √3\nθ = arctan √(2/3)\n= 39.23152048°', { size: 15, cls: 'serif' });
+wait(0.6);
+
+step('3 · Tilt about the Y Axis', 'Tilt the whole tetrahedron about the Y axis by that angle. The apex swings down onto the blue line.');
+arc([0, 0], 1.72, 92, 90 + deg(TH), 'red arrow', 0.8, { tool: false });
+act(3.2, (p) => tetElev.set('a', TH * ease(p)));
+par(() => {   // what the tilted tetrahedron is called, under "Elevation View"
+  label([1.75, -0.67], 'T.O.T.', { size: 18.75, weight: 700 });   // as "Radius = 1" on Sheet 1
+  label([1.75, -0.8], 'Tetrahedral Oriented Tetrahedron', { size: 9.75 });
+  /* √3 along the edge from corner 1 to corner 3, which after the tilt lies flat in the picture (true length) */
+  { const a = [TOT[0][0], TOT[0][2]], b = [TOT[2][0], TOT[2][2]], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), m = lerp(a, b, 0.74), n = [Math.sin(ang), -Math.cos(ang)];
+    label(add(m, [n[0] * 0.17, n[1] * 0.17]), '√3', { size: 19.2, weight: 700, cls: 'serif', rot: -deg(ang) }); }
+});
+wait(0.4);
+step('3 · Tilt about the Y Axis', 'Project each corner across: the four corners now sit at four exactly equal levels. This is the TOT — the TetraHelix-Oriented Tetrahedron.');
+{
+  const Z = TOT.map((v) => v[2]);
+  par(() => { TOT.forEach((v, i) => line([v[0], v[2]], [-2.1, v[2]], 'grey', 0.9, { tool: false })); });
+  par(() => { for (let i = 0; i < 3; i++) line([-2.1, Z[i] + 0.06], [-2.1, Z[i + 1] - 0.06], 'bold', 0.5, { tool: false }); });
+  par(() => { TOT.forEach((v, i) => label([v[0] + (v[0] > 0 ? 0.17 : -0.17), v[2] + 0.13], String(i + 1), { size: 15, weight: 600 })); });
+  par(() => { for (let i = 0; i < 3; i++) label([-2.22, (Z[i] + Z[i + 1]) / 2], 'Equal', { size: 12, cls: 'greyt', rot: -90 }); });   // one beside each bold segment, reading upward
+}
+wait(1.2);
+step('4 · Down into plan', 'Drop the corners into plan. They all land on one circle, centred on the Z axis: the cylinder of the tetrahelix.');
+camera([-330, -330, 660, 760], 1.6);
+wait(1.0);
+{
+  const PY = -3.05, pl = (v) => [v[0], PY + v[1]];
+  label([1.75, PY], 'Plan View', { size: 22.6, weight: 700 });
+  par(() => { TOT.forEach((v) => line([v[0], v[2] - 0.05], add(pl(v), [0, 0.05]), 'proj', 1.3, { tool: false })); });
+  par(() => { TOT.forEach((v) => mark(pl(v), 'dot', 0.4)); });
+  const E = [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3], [0, 3]];
+  E.forEach(([i, j]) => line(pl(TOT[i]), pl(TOT[j]), 'ink', 0.35));
+  par(() => { TOT.forEach((v, i) => { const c = [AX[0], PY + AX[1]], d = [v[0] - AX[0], v[1] - AX[1]], L = Math.hypot(d[0], d[1]); label(add(pl(v), [d[0] / L * 0.2, d[1] / L * 0.2]), String(i + 1), { size: 14, weight: 600 }); }); });
+  const C = [AX[0], PY + AX[1]];
+  mark(C, 'ring', 0.3, 0.8);
+  measure(C, pl(TOT[0]), 0.7);
+  circle(C, 0.9, 'ink', 1.6);
+  line([0, 0.0], [0, PY + 1.1], 'red', 1.0, { tool: false });
+  step('4 · Down into plan', 'Each step from one corner to the next rises one level and turns 131.81° around the axis.');
+  const a1 = deg(Math.atan2(TOT[0][1] - AX[1], TOT[0][0] - AX[0]));
+  arc(C, 1.15, a1, a1 - 131.81, 'mag arrow', 1.2, { tool: false });
+  label(polar(C, 1.42, a1 - 66), '131.81°', { size: 13, cls: 'magt serif' });
+}
+wait(2.2);
+
+
+/* ======================================================================
+   SHEET 2 — TOT pairs and their axes, grown to 14 TOTs
+   ====================================================================== */
+{
+  const H = grow(TOT, 17);                                      // vertices 1..17 (index 0..16)
+  const EV = (v) => [v[0], v[2]];                               // elevation: x across, z up (the helix axis is x = 0)
+  const PC = [3.5, 0.9], PS = 1.6, PL = (v) => [PC[0] + (v[0] - AX[0]) * PS, PC[1] + (v[1] - AX[1]) * PS];
+  const cen = (k) => [0, 1, 2, 3].reduce((a, i) => v3.add(a, H[k + i]), [0, 0, 0]).map((x) => x / 4);   // centroid of the TOT whose first corner is k
+  const COL = ['axr', 'axb'];
+  const PN = (k) => { const q = PL(H[k]), d = [q[0] - PC[0], q[1] - PC[1]], l = Math.hypot(d[0], d[1]) || 1; return [q[0] + d[0] / l * 0.22, q[1] + d[1] / l * 0.22]; };   // a plan corner's number, just outside the circle
+  const openDot = (p, d = 0.3) => { const g = mk('g', {}); mk('circle', { cx: X(p), cy: Y(p), r: 6.5, fill: '#fbfaf6', stroke: '#1b1b1e', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }, g); return fadeEl(g, d); };
+  const view = (top) => [-240, -(top + 0.9) * 100, 800, (top + 0.9 + 1.5) * 100];
+  sheet('Sheet 2 · TOT Pairs and their Axes', view(3.2));
+  step('5 · Start from the TOT', 'The TOT in elevation (left) and in plan (right), its corners numbered by height. Its centroid, the point at the centre of its four corners, is marked with an open dot.');
+  par(() => {
+    line([0, -1.0], [0, 9.0], 'grey dash', 1.0, { tool: false });
+    label([0, -1.15], 'Elevation View', { size: 22, weight: 700 });
+    label([PC[0], PC[1] - 0.9 * PS - 0.6], 'Plan View', { size: 22, weight: 700 });
+    circle(PC, 0.9 * PS, 'grey', 1.0, { tool: false });
+    mark(PC, 'cross', 0.3, 0.8);
+  });
+  {
+    const E = [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3], [0, 3]];
+    par(() => {
+      seqIn(() => E.forEach(([i, j]) => line(EV(H[i]), EV(H[j]), 'ink', 0.3, { tool: false })));
+      seqIn(() => E.forEach(([i, j]) => line(PL(H[i]), PL(H[j]), 'ink', 0.3, { tool: false })));
+    });
+    par(() => { for (let i = 0; i < 4; i++) { label(add(EV(H[i]), [H[i][0] > 0 ? 0.17 : -0.17, 0.1]), String(i + 1), { size: 13, weight: 600 }); label(PN(i), String(i + 1), { size: 13, weight: 600 }); } });
+    par(() => { openDot(EV(cen(0))); openDot(PL(cen(0))); });
+  }
+  wait(0.8);
+  let top = 3.2;
+  for (let k = 4; k < H.length; k++) {
+    const n = k - 2, pair = k - 3, col = COL[(pair - 1) % 2], slow = k <= 5 ? 1 : 0.55;
+    if (k === 4) step('6 · The first TOT Pair', 'Add TOT 2 on the top face of TOT 1 (mirror corner 1 through that face to get corner 5). Together they make the first TOT Pair.');
+    if (k === 5) step('7 · The next pair', 'Add TOT 3 to the face of TOT 2. TOTs 2 and 3 are the next pair; their axis, from corner 2 to corner 6, is drawn in blue and runs through the centroids of TOTs 2 and 3.');
+    if (k === 6) step('8 · Keep going', 'Each new TOT makes a new pair with the one before it. Every pair has its axis through its two farthest corners and both centroids, red and blue in turn.');
+    if (k === 12) step('8 · Keep going', 'The axes climb with the tetrahelix, each turned around the central axis from the one before, just as each new corner is.');
+    if (H[k][2] + 0.6 > top) { top = H[k][2] + 0.9; camera(view(top), 0.9 * slow + 0.3); }
+    const f = [H[k - 3], H[k - 2], H[k - 1]];
+    const F1 = poly(f.map(EV), 'face', 0.35), F2 = poly(f.map(PL), 'face', 0.35);
+    par(() => {
+      [[k, k - 1], [k, k - 2], [k, k - 3]].forEach(([i, j]) => line(EV(H[i]), EV(H[j]), 'ink', 0.6 * slow, { tool: false }));
+      [[k, k - 1], [k, k - 2], [k, k - 3]].forEach(([i, j]) => line(PL(H[i]), PL(H[j]), 'ink', 0.6 * slow, { tool: false }));
+    });
+    par(() => { label(add(EV(H[k]), [H[k][0] > 0 ? 0.17 : -0.17, 0.1]), String(k + 1), { size: 13, weight: 600 }); label(PN(k), String(k + 1), { size: 13, weight: 600 }); });
+    if (k === 4) step('6 · The first TOT Pair', 'The pair\'s axis (red) joins its two farthest corners, 1 and 5. It passes straight through the centroids of both TOTs.');
+    par(() => {
+      line(EV(H[k - 4]), EV(H[k]), col, 1.0 * slow);
+      line(PL(H[k - 4]), PL(H[k]), col, 1.0 * slow, { tool: false });
+    });
+    par(() => { openDot(EV(cen(k - 3))); openDot(PL(cen(k - 3))); });
+    label(add(EV(H[k]), [H[k][0] > 0 ? 0.75 : -0.75, 0.3]), n + ' TOTs', { size: 13, cls: 'greyt' });
+    act(0.35, (p) => { F1.set(1 - p); F2.set(1 - p); });
+    wait(0.5 * slow);
+  }
+  step('9 · Fourteen TOTs', 'Fourteen TOTs and thirteen TOT-Pair axes, red and blue in turn, each through the centroids of its two TOTs.');
+  wait(3.0);
+}
+
+/* ======================================================================
+   SHEET 3 — the same, turned in space
+   ====================================================================== */
+{
+  const H = grow(TOT, 17).map((v) => [v[0] - AX[0], v[1] - AX[1], v[2]]);
+  const c0 = H.reduce((a, v) => v3.add(a, v), [0, 0, 0]).map((x) => x / H.length);
+  const cen = (k) => [0, 1, 2, 3].reduce((a, i) => v3.add(a, H[k + i]), [0, 0, 0]).map((x) => x / 4);
+  sheet('Sheet 3 · Turned in Space', [-520, -560, 1040, 1120]);
+  const v = Custom({ yaw: 0, a: 0, vec: 0 }, (g, st) => {
+    const pitch = rad(14), cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+    const pr = (q) => { const d = v3.sub(q, c0); const x = cy * d[0] - sy * d[1], y = sy * d[0] + cy * d[1]; return { p: [x, d[2] * Math.cos(pitch) - y * Math.sin(pitch)], z: y * Math.cos(pitch) + d[2] * Math.sin(pitch) }; };
+    const P = H.map(pr), segs = [];
+    for (let k = 1; k < H.length; k++) for (let j = Math.max(0, k - 3); j < k; j++) segs.push({ a: P[j].p, b: P[k].p, z: (P[j].z + P[k].z) / 2, col: '#1b1b1e', w: 1, axis: false });
+    const na = Math.round(st.a * (H.length - 4));
+    for (let k = 4; k < 4 + na; k++) segs.push({ a: P[k - 4].p, b: P[k].p, z: (P[k - 4].z + P[k].z) / 2 - 0.5, col: (k - 3) % 2 ? '#d42a2a' : '#2c8be6', w: 2.4, axis: true });
+    segs.sort((p, q) => q.z - p.z);
+    segs.forEach((s) => mk('path', { d: 'M' + pt(s.a) + 'L' + pt(s.b), fill: 'none', stroke: s.col, 'stroke-width': s.axis ? s.w : (s.z < 0 ? 1.6 : 0.8), 'stroke-opacity': s.axis ? 1 : (s.z < 0 ? 0.9 : 0.35), 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round' }, g));
+    const nv = Math.floor(st.vec + 1e-6);   // light dotted vectors from each TOT's centroid to its four corners, bottom TOT first
+    for (let k = 0; k < Math.min(nv, H.length - 3); k++) { const c = pr(cen(k)).p; for (let i = 0; i < 4; i++) mk('path', { d: 'M' + pt(c) + 'L' + pt(P[k + i].p), fill: 'none', stroke: '#6d6d6d', 'stroke-width': 1, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round', 'stroke-opacity': 0.8, 'vector-effect': 'non-scaling-stroke' }, g); }
+    for (let k = 0; k < Math.min(H.length - 3, na + 1); k++) { const c = pr(cen(k)).p; mk('circle', { cx: X(c), cy: Y(c), r: 5.5, fill: '#fbfaf6', stroke: '#1b1b1e', 'stroke-width': 1.4, 'vector-effect': 'non-scaling-stroke' }, g); }
+  });
+  step('10 · Turned in space', 'The fourteen-TOT tetrahelix turning on its own axis, with its TOT-Pair axes (red and blue) and the TOT centroids (open dots).');
+  act(2.5, (p) => v.set('a', ease(p)));
+  const TURN = 15, SPIN = 30, GROW = 14, AFTER = 40;   // seconds: one turn; turning before the vectors; adding them; turning after
+  par(() => {
+    act(SPIN + GROW + AFTER, (p) => { v.set('a', 1); v.set('yaw', p * (SPIN + GROW + AFTER) / TURN * 2 * Math.PI); });
+    seqIn(() => {
+      wait(SPIN);
+      step('11 · From each centroid to its corners', 'Light dotted lines from each TOT\'s centroid to its four corners, starting with the bottom TOT and working up.');
+      act(GROW, (p) => v.set('vec', 1 + p * 13.999));
+      step('11 · From each centroid to its corners', 'All fourteen TOTs, each with its centroid joined to its four corners, and the TOT-Pair axes running through the centroids.');
+      act(AFTER, () => v.set('vec', 14));
+    });
+  });
+}
+
+/* ======================================================================
+   SHEET 4 — the three helices on the cylinder
+   ====================================================================== */
+{
+  const H = grow(TOT, 17).map((v) => [v[0] - AX[0], v[1] - AX[1], v[2]]);
+  const zc = (H[0][2] + H[H.length - 1][2]) / 2, R = 0.9;      // the cylinder the tetrahelix sits in (edge √3: radius 0.9)
+  const th = H.map((v) => Math.atan2(v[1], v[0]));
+  const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+  /* helix type s joins vertex k to vertex k + s, turning the short way round: s = 1 the flattest, s = 3 the steepest */
+  const KIND = [{ s: 1, col: '#e08a00', name: 'Helix 1' }, { s: 2, col: '#2e9b4f', name: 'Helix 2' }, { s: 3, col: '#8a3fd1', name: 'Helix 3' }];
+  const strands = KIND.map(({ s }, n) => {   // one helix of each kind: Helix 1 from corner 1, Helix 2 from corner 2, Helix 3 from corner 3
+    const out = [];
+    for (let k0 = n; k0 <= n; k0++) {
+      const pts = [];
+      for (let k = k0; k + s < H.length; k += s) {
+        const d = wrap(th[k + s] - th[k]);
+        for (let i = 0; i < 24; i++) { const t = i / 24; pts.push([R * Math.cos(th[k] + d * t), R * Math.sin(th[k] + d * t), H[k][2] + (H[k + s][2] - H[k][2]) * t]); }
+      }
+      const last = H.length - 1 - ((H.length - 1 - k0) % s); pts.push([R * Math.cos(th[last]), R * Math.sin(th[last]), H[last][2]]);
+      out.push(pts);
+    }
+    return out;
+  });
+  const degTurn = KIND.map(({ s }) => Math.abs(deg(wrap(th[s] - th[0]))));
+  sheet('Sheet 4 · Three Helices on the Cylinder', [-520, -560, 1040, 1120]);
+  const v = Custom({ yaw: 0, h1: 0, h2: 0, h3: 0, cyl: 0 }, (g, st) => {
+    const pitch = rad(14), cy = Math.cos(st.yaw), sy = Math.sin(st.yaw);
+    const pr = (q) => { const x = cy * q[0] - sy * q[1], y = sy * q[0] + cy * q[1], z = q[2] - zc; return { p: [x, z * Math.cos(pitch) - y * Math.sin(pitch)], z: y * Math.cos(pitch) + z * Math.sin(pitch) }; };
+    if (st.cyl > 0) {   // the cylinder: two outlines and the end ellipses
+      const zt = H[H.length - 1][2] + 0.3, zb = H[0][2] - 0.3, ell = (z) => { let d = ''; for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI; d += (i ? 'L' : 'M') + pt(pr([R * Math.cos(a), R * Math.sin(a), z]).p); } return d; };
+      [ell(zt), ell(zb), 'M' + pt(pr([R * cy, -R * sy, zb]).p) + 'L' + pt(pr([R * cy, -R * sy, zt]).p), 'M' + pt(pr([-R * cy, R * sy, zb]).p) + 'L' + pt(pr([-R * cy, R * sy, zt]).p)]
+        .forEach((d) => mk('path', { d, fill: 'none', stroke: '#9a9a9a', 'stroke-width': 1, 'stroke-opacity': 0.7 * st.cyl, 'vector-effect': 'non-scaling-stroke' }, g));
+    }
+    const P = H.map(pr), segs = [];
+    for (let k = 1; k < H.length; k++) for (let j = Math.max(0, k - 3); j < k; j++) segs.push({ d: 'M' + pt(P[j].p) + 'L' + pt(P[k].p), z: (P[j].z + P[k].z) / 2, col: '#1b1b1e', w: 1, o: 0.35 });
+    [st.h1, st.h2, st.h3].forEach((f, n) => {
+      if (f <= 0) return;
+      strands[n].forEach((pts) => {
+        const m = Math.max(2, Math.round(pts.length * f));
+        for (let i = 1; i < m; i++) { const a = pr(pts[i - 1]), b = pr(pts[i]); segs.push({ d: 'M' + pt(a.p) + 'L' + pt(b.p), z: (a.z + b.z) / 2 - 0.01, col: KIND[n].col, w: 3, o: 1 }); }
+      });
+    });
+    segs.sort((p, q) => q.z - p.z);
+    segs.forEach((sg) => mk('path', { d: sg.d, fill: 'none', stroke: sg.col, 'stroke-width': sg.z < 0 ? sg.w : sg.w * 0.55, 'stroke-opacity': sg.z < 0 ? sg.o : sg.o * 0.45, 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round' }, g));
+    P.forEach((q) => mk('circle', { cx: X(q.p), cy: Y(q.p), r: 3, fill: '#1b1b1e', 'fill-opacity': q.z < 0 ? 1 : 0.4 }, g));
+    // key
+    KIND.forEach((k, n) => { const y0 = 4.6 - n * 0.42; mk('path', { d: 'M' + pt([-5.05, y0]) + 'L' + pt([-4.6, y0]), stroke: k.col, 'stroke-width': 4, 'stroke-opacity': [st.h1, st.h2, st.h3][n] > 0 ? 1 : 0.15, 'vector-effect': 'non-scaling-stroke' }, g); const t = mk('text', { x: X([-4.5, y0]), y: Y([-4.5, y0]), 'font-size': 18, 'dominant-baseline': 'middle', opacity: [st.h1, st.h2, st.h3][n] > 0 ? 1 : 0.3 }, g); t.textContent = k.name + ' — from corner ' + (n + 1) + ', every ' + ['', 'second ', 'third '][n] + 'corner, ' + degTurn[n].toFixed(1) + '° a step'; });
+  });
+  const TURN = 15;
+  step('12 · The cylinder', 'The fourteen-TOT tetrahelix inside the imaginary cylinder that touches every one of its corners.');
+  par(() => {
+    act(2 + 6 + 6 + 6 + 30, (p) => v.set('yaw', p * (2 + 6 + 6 + 6 + 30) / TURN * 2 * Math.PI));
+    seqIn(() => {
+      act(2, (p) => v.set('cyl', ease(p)));
+      step('13 · Helix 1, the flattest', 'Helix 1 starts at corner 1 and runs to each next corner up, turning ' + degTurn[0].toFixed(2) + '° around the cylinder at every step. It is the flattest, and it passes through every corner.');
+      act(6, (p) => { v.set('cyl', 1); v.set('h1', ease(p)); });
+      step('14 · Helix 2, steeper', 'Helix 2 starts at corner 2 and joins every second corner (2, 4, 6 …), turning ' + degTurn[1].toFixed(2) + '° a step, and the other way round: steeper.');
+      act(6, (p) => v.set('h2', ease(p)));
+      step('15 · Helix 3, the steepest', 'Helix 3 starts at corner 3 and joins every third corner (3, 6, 9 …), turning only ' + degTurn[2].toFixed(2) + '° a step: the steepest, running nearly straight up the tetrahelix.');
+      act(6, (p) => v.set('h3', ease(p)));
+      step('16 · All three on the cylinder', 'The three helices on the surface of the cylinder, starting from corners 1, 2 and 3: flattest, steeper, steepest.');
+      act(30, () => {});
+    });
+  });
+}
+const TOTAL = T;
+sheets[sheets.length - 1].end = Infinity;
+
+/* ======================================================================
+   Tools overlay (compass / straightedge)
+   ====================================================================== */
+const tool = { compass: null, ruler: null, pencil: null };
+function drawTool(info) {
+  while (toolsG.firstChild) toolsG.removeChild(toolsG.firstChild);
+  if (!info) return;
+  const p = info.p;
+  if (info.type === 'ruler') {
+    const a = info.a, b = info.b, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, u = [dx / L, dy / L], n = [-u[1], u[0]];
+    const w = 0.16, e = 0.18, side = n[1] < 0 ? -1 : 1;
+    const c0 = add(a, [-u[0] * e, -u[1] * e]), c1 = add(b, [u[0] * e, u[1] * e]);
+    const q = (c, k) => add(c, [n[0] * k * side, n[1] * k * side]);
+    mk('path', { class: 'ruler', d: 'M' + pt(q(c0, 0.012)) + 'L' + pt(q(c1, 0.012)) + 'L' + pt(q(c1, w)) + 'L' + pt(q(c0, w)) + 'Z' }, toolsG);
+    const e2 = lerp(a, b, p);
+    mk('circle', { cx: X(e2), cy: Y(e2), r: 4, class: 'pencil' }, toolsG);
+  } else {
+    let N, Pp;
+    if (info.type === 'compass') { N = info.c; Pp = polar(info.c, info.r, info.a0 + (info.a1 - info.a0) * p); }
+    else { N = info.c; Pp = lerp(info.c, info.q, p); }
+    const d = Math.hypot(Pp[0] - N[0], Pp[1] - N[1]), Lg = Math.max(0.62 * d, 0.6), M = lerp(N, Pp, 0.5);
+    let nx = 0, ny = 1;
+    if (d > 1e-6) { nx = -(Pp[1] - N[1]) / d; ny = (Pp[0] - N[0]) / d; if (ny < 0) { nx = -nx; ny = -ny; } }
+    const h = Math.sqrt(Math.max(Lg * Lg - d * d / 4, 0.01)), H = [M[0] + nx * h, M[1] + ny * h];
+    mk('path', { class: 'tool', d: 'M' + pt(N) + 'L' + pt(H) + 'L' + pt(Pp) }, toolsG);
+    mk('path', { class: 'tool', d: 'M' + pt(H) + 'L' + pt([H[0] + nx * 0.2, H[1] + ny * 0.2]), 'stroke-width': 5 }, toolsG);
+    mk('circle', { class: 'tool2', cx: X(H), cy: Y(H), r: 5 }, toolsG);
+    mk('circle', { cx: X(N), cy: Y(N), r: 2.5, fill: '#6f7782' }, toolsG);
+    mk('circle', { cx: X(Pp), cy: Y(Pp), r: 4, class: 'pencil' }, toolsG);
+  }
+}
+
+/* ======================================================================
+   Render & controls
+   ====================================================================== */
+const capTitle = document.getElementById('capTitle'), capText = document.getElementById('capText'), sheetName = document.getElementById('sheetName');
+const stepNo = document.getElementById('stepNo');
+let lastStep = -1, lastSheet = null, lastVB = '';
+function render(t) {
+  for (const s of sheets) {
+    const on = t >= s.start && t < s.end;
+    const op = on ? Math.min(1, (t - s.start) / 0.6 + 0.001) : 0;
+    s.g.style.display = on ? '' : 'none';
+    s.g.style.opacity = op;
+  }
+  for (const o of objects) if (t >= o.sheet.start && t < o.sheet.end) o.begin(); else o.begin();
+  let toolInfo = null, view = null;
+  for (const a of actions) {
+    if (a.start > t) continue;
+    const p = Math.min(1, (t - a.start) / a.dur);
+    a.apply(p, t);
+    if (a.tool && t < a.start + a.dur) toolInfo = Object.assign({}, a.tool, { p: ease(p) });
+    if (a.cam) { const e = ease(p); view = a.cam.from.map((v, i) => v + (a.cam.to[i] - v) * e); }
+  }
+  for (const o of objects) o.end();
+  drawTool(toolInfo);
+  if (view) { const vb = view.map((v) => v.toFixed(1)).join(' '); if (vb !== lastVB) { svg.setAttribute('viewBox', vb); lastVB = vb; } }
+  let si = 0; for (let i = 0; i < steps.length; i++) if (steps[i].start <= t + 1e-6) si = i;
+  if (si !== lastStep) { capTitle.textContent = steps[si].title; capText.textContent = steps[si].text; lastStep = si; }
+  const sh = steps[si].sheet; if (sh !== lastSheet) { sheetName.textContent = sh; lastSheet = sh; }
+  stepNo.textContent = (si + 1) + ' / ' + steps.length;
+}
+
+let t = 0, playing = true, speed = 1, last = performance.now();
+const scrub = document.getElementById('scrub'), bPlay = document.getElementById('bPlay');
+scrub.max = Math.round(TOTAL * 10);
+function setPlaying(v) { playing = v; bPlay.textContent = v ? '❚❚' : '▶︎'; last = performance.now(); }
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing) { t += dt * speed; if (t >= TOTAL) { t = TOTAL; setPlaying(false); } }
+  render(t);
+  scrub.value = Math.round(t * 10);
+  requestAnimationFrame(frame);
+}
+scrub.addEventListener('input', () => { t = scrub.value / 10; });
+bPlay.addEventListener('click', () => { if (!playing && t >= TOTAL) t = 0; setPlaying(!playing); });
+document.getElementById('bRestart').addEventListener('click', () => { t = 0; setPlaying(true); });
+const curIdx = () => { let si = 0; for (let i = 0; i < steps.length; i++) if (steps[i].start <= t + 0.05) si = i; return si; };
+const goStep = (i) => { i = Math.max(0, Math.min(steps.length - 1, i)); t = steps[i].start + 0.01; };
+document.getElementById('bPrev').addEventListener('click', () => { const i = curIdx(); goStep(t - steps[i].start > 1.2 ? i : i - 1); });
+document.getElementById('bNext').addEventListener('click', () => goStep(curIdx() + 1));
+document.getElementById('speed').addEventListener('change', (e) => { speed = parseFloat(e.target.value); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); bPlay.click(); }
+  if (e.key === 'ArrowRight') document.getElementById('bNext').click();
+  if (e.key === 'ArrowLeft') document.getElementById('bPrev').click();
+});
+const ticks = document.getElementById('ticks');
+steps.forEach((s, i) => { const k = document.createElement('i'); k.style.left = (s.start / TOTAL * 100) + '%'; if (!i || s.sheet !== steps[i - 1].sheet) k.className = 'sheet'; k.title = s.title; k.addEventListener('click', () => goStep(i)); ticks.appendChild(k); });
+/* "Full page": inside the site it opens the animation on a page of its own; on its own page it fills the screen */
+{
+  const fb = document.getElementById('fsBtn');
+  if (!document.body.classList.contains('embed') && fb) {
+    if (document.documentElement.requestFullscreen) {
+      fb.removeAttribute('target'); fb.textContent = 'Full screen ⤢';
+      fb.addEventListener('click', (e) => { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
+      document.addEventListener('fullscreenchange', () => { fb.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen ⤢'; });
+    } else fb.style.display = 'none';
+  }
+}
+render(0);
+if (document.body.classList.contains('embed') && 'IntersectionObserver' in window) {   // embedded in a page: wait until it is scrolled into view
+  setPlaying(false);
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { if (t === 0) setPlaying(true); io.disconnect(); } }, { threshold: 0.5 });
+  io.observe(document.querySelector('.stage'));
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

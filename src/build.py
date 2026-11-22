@@ -23,7 +23,7 @@ OUTLINE = [
     ('Part I · The Awakening', [('PRE', 'An Art Portfolio for Architecture Schools', 'pre-kundalini-artwork.html'), ('P1', 'Kundalini Crisis', 'part-1-kundalini-crisis.html'),
         ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'),
         ('SKETCH', '2D Exploratory & Inception Sketches', '2d-exploratory-inception-sketches.html')]),
-    ('Part II · The Geometry', [('P2', 'Geometry Unified across Dimensions', 'part-2-the-geometry.html'),
+    ('Part II · The Geometry', [('P2', 'Geometric Unity Across Dimensions', 'part-2-the-geometry.html'),
         ('TETRA', 'Tetrahedron Fascination', 'tetrahedron-fascination.html'),
         ('MODEL', '3D Exploration Models', '3d-exploration-models.html'),
         ('BUILD', 'Tetrawave Build Sequence', 'tetrawave-build-sequence.html'),
@@ -193,7 +193,7 @@ def toc(current):
     return '\n'.join(out)
 
 # Temporary working links in the header (set DEV_LINKS = '' to remove them from every page)
-DEV_LINKS = ('<span class="tl-dev"><button type="button" class="tb-btn" aria-expanded="false" title="ToolBox (Ctrl+Option+T turns it on and off)">ToolBox ▾</button><span class="tb-menu"><a href="#edit" data-edit-toggle title="Edit: drag pictures and text boxes, resize pictures by their handles, then Save">Edit</a><a href="#upload" data-upload-toggle title="Upload: a tray to drop pictures and PDFs onto, then drag them onto the page">Upload</a><a href="#guide" data-guide-toggle title="Vertical alignment guide">Guide</a><a href="#symmetry" data-sym-toggle title="Symmetry guides: a centre line and two lines equally either side">Symmetry</a><a href="#margins" data-margins-toggle title="Margins: fixed lines on the page, centre at 490 (the page centre) and dotted margins 400 either side (span 800)">Margins</a><a href="#grid" data-grid-toggle title="Sorting grid: every picture on the site, by page and picture number">Grid</a><a href="#type" data-typepal-toggle title="Fonts: floating palette of every lettering style">Fonts</a><a href="#ruler" data-ruler-toggle>Ruler</a>'
+DEV_LINKS = ('<span class="tl-dev"><button type="button" class="tb-btn" aria-expanded="false" title="ToolBox (Ctrl+Option+T turns it on and off)">ToolBox ▾</button><span class="tb-menu"><a href="#edit" data-edit-toggle title="Edit: drag pictures and text boxes, resize pictures by their handles, then Save">Edit</a><a href="#text" data-text-add title="Text: click anywhere on the page to add a new text box there and type in it">Text</a><a href="#upload" data-upload-toggle title="Upload: a tray to drop pictures and PDFs onto, then drag them onto the page">Upload</a><a href="#guide" data-guide-toggle title="Vertical alignment guide">Guide</a><a href="#symmetry" data-sym-toggle title="Symmetry guides: a centre line and two lines equally either side">Symmetry</a><a href="#margins" data-margins-toggle title="Margins: fixed lines on the page, centre at 490 (the page centre) and dotted margins 400 either side (span 800)">Margins</a><a href="#grid" data-grid-toggle title="Media Matrix: every picture on the site, by page and picture number">Media Matrix</a><a href="#type" data-typepal-toggle title="Fonts: floating palette of every lettering style">Fonts</a><a href="#ruler" data-ruler-toggle>Ruler</a>'
              '<a href="#" data-tools-off class="tb-off" title="Hide the ToolBox in this browser (Ctrl+Option+T brings it back)">Turn ToolBox off</a></span></span>')
 # Before the page draws: show the ToolBox only if it was turned on in this browser (see js/toolbox.js)
 TOOLS_FLAG = "<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('tw-tools')==='on')document.documentElement.classList.add('tools-on')}catch(e){}</script>"   # 'js' set before anything draws, so timed fade-ins never flash
@@ -239,7 +239,7 @@ def shell(key, title, body, home=False, bgvideo='video/background.mp4', bgposter
   </div>
   <a class="tl-link" href="contact.html"{' aria-current="page"' if key=='CONTACT' else ''}>Contact</a>
   {DEV_LINKS}
-  {'<button class="toc-open" type="button">Contents</button>' if home else '<div class="toc-box"><button class="toc-open" type="button">Contents</button>' + (f'<p class="addr">{address(key)}</p>' if address(key) else '') + '</div>'}
+  {'' if home else '<div class="toc-box">' + ('' if key == 'PRE' else '<button class="toc-open" type="button">Contents</button>') + (f'<p class="addr">{address(key)}</p>' if address(key) else '') + '</div>'}
   {'' if home else '<a class="brand" href="index.html"><span>TetraWave</span><small>&amp; The StarGate Poems · 1987–1990</small></a>'}
 </div>'''
     if home:
@@ -252,14 +252,15 @@ def shell(key, title, body, home=False, bgvideo='video/background.mp4', bgposter
         prev = SEQ[i - 1] if i else None
         nxt = SEQ[i + 1] if i + 1 < len(SEQ) else None
         nav = '<nav class="pager">' + \
-            (f'<a class="prev" href="{FILES[prev]}"><small>Previous</small>{E(TITLES[prev])}</a>' if prev else '<span></span>') + \
+            (f'<a class="prev" href="{FILES[prev]}"><small>Previous</small>{E(TITLES[prev])}</a>' if prev else ('<a class="prev" href="index.html"><small>Previous</small>Home</a>' if key == 'PRE' else '<span></span>')) + \
             (f'<a class="next" href="{FILES[nxt]}"><small>Next</small>{E(TITLES[nxt])}</a>' if nxt else '<span></span>') + '</nav>'
-        # the same two links, small, just under the header line: Previous under the TetraWave name, Next under the Part/Section address
+        # the same two links, small, just under the header line: "Back" boxed under About Me, "Next" boxed under Contact
         topnav = '<nav class="pager-top" aria-label="Previous and next">' + \
-            (f'<a class="prev" href="{FILES[prev]}" title="Previous: {E(TITLES[prev])}"><span class="arw">‹</span>{E(TITLES[prev])}</a>' if prev else '') + \
-            (f'<a class="next" href="{FILES[nxt]}" title="Next: {E(TITLES[nxt])}">{E(TITLES[nxt])}<span class="arw">›</span></a>' if nxt else '') + '</nav>'
+            (f'<a class="prev" href="{FILES[prev]}" title="Previous: {E(TITLES[prev])}">Previous</a>' if prev else ('<a class="prev" href="index.html" title="Previous: Home">Previous</a>' if key == 'PRE' else '')) + \
+            (f'<a class="next" href="{FILES[nxt]}" title="Next: {E(TITLES[nxt])}">Next</a>' if nxt else '') + '</nav>'
         header += topnav
     foot = '' if home else f'<footer class="foot"><p>Joseph Matto Architect AIA · TetraWave</p><p class="hint">Tip: add <code>#files</code> to this page’s address to see every image’s file name.</p></footer>'
+    if key in PAGE_END: body += '\n' + PAGE_END[key]   # extra sections after the page's own layout
     return head + header + toc(key) + f'\n<main class="page">\n{body}\n</main>\n{nav}\n{foot}\n<script src="js/toolbox.js?v={VER}" defer></script>\n<script src="js/site.js?v={VER}" defer></script>\n<script src="js/ruler.js?v={VER}" defer></script>\n<script src="js/typepal.js?v={VER}" defer></script>\n<script src="js/guide.js?v={VER}" defer></script>\n<script src="js/symmetry.js?v={VER}" defer></script>\n<script src="js/margins.js?v={VER}" defer></script>\n<script src="js/sortgrid.js?v={VER}" defer></script>\n<script src="js/edit.js?v={VER}" defer></script>\n</body>\n</html>\n'
 
 # ---- Pages --------------------------------------------------------------
@@ -536,12 +537,15 @@ NO_FADE = {'TETRA', 'P2'}
 NEW_PAGES = {'GOLD', 'DRAW2D'}
 
 # Extra space (px) between a page's lowest item and the Previous / Next blocks, on top of the usual 40px
-LATE_PICTURES = {'SKETCH': '7000,2000'}   # page: 'start ms, fade ms' after the page opens
+PAGE_END = {'TILT': '<section class="explorer" aria-label="Tetrahelix Explorer">\n<h2 class="explorer-title">Tetrahelix Explorer</h2>\n<p class="explorer-sub">Turn the models with the mouse: a single column in its cylinder with a ring at each vertex, right- and left-handed columns crossing at 90°, and the 4-arm star. <a href="tetrahelix-explorer.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame" src="tetrahelix-explorer.html?embed" title="Tetrahelix Explorer: interactive 3D models" loading="lazy"></iframe>\n</section>\n<section class="explorer" aria-label="Enantiomorphic Tetrahelices Crossing at Right Angles" style="margin-top:1000px">\n<h2 class="explorer-title">Enantiomorphic Tetrahelices Crossing at Right Angles</h2>\n<p class="explorer-sub">The construction drawn step by step with compass and straightedge: from a circle of radius 1 to the TOT, face-bonded pairs, the extended tetrahelix, and a left- and right-handed tetrahelix crossing at 90°. <a href="tetra-construction.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame anim-frame" src="tetra-construction.html?embed" title="Animation: drawing the tetrahedron and tetrahelix with compass and straightedge" loading="lazy"></iframe>\n</section>'}   # P2-S5: the Tetrahelix Explorer, then the construction animation (tetrahelix-explorer.html) at the foot of the page
+LATE_PICTURES = {'SKETCH': '7750,2000'}   # 20 Nov: 0.75 s after "Harmonic Induction" is in (5.5-7 s)
+LATE_TEXT = {'SKETCH': ['T:IdeationIntuitiveSketches']}   # P1-S5: "Ideation & Intuitive Sketches" fades in with the later pictures   # page: 'start ms, fade ms' after the page opens
 # a picture shown in two stages: (page, picture, overlay with its first part, overlay 'start,fade' ms, rest of the picture 'start,fade' ms)
 STAGED = [('SKETCH', 'images/SKETCH/SKETCH-13_knapkin-energy-sketch-only.jpg', 'images/SKETCH/SKETCH-13b_knapkin-words.png', '0,4000', '4000,2000'),
-          ('SKETCH', 'images/SKETCH/SKETCH-14_screenshot-2026-11-13-at-3-17-36-pm.jpg', 'images/SKETCH/SKETCH-14b_napkin-words.png', '0,4000', '4000,2000')]   # (the napkin with your yellow highlights, which replaced the first)   # the napkin: "Sound", "Light" and "Frequency" there at once; fade in over 4 s; the rest of the napkin fades in at 4-6 s
+          ('SKETCH', 'images/SKETCH/SKETCH-14_screenshot-2026-11-13-at-3-17-36-pm.jpg', 'images/SKETCH/SKETCH-14b_napkin-words.png', '0,4000', '6000,2000'),
+          ('SKETCH', 'images/SKETCH/SKETCH-15_knapkin-energy-sketch-3.jpg', 'images/SKETCH/SKETCH-15b_knapkin-words.png', '0,4000', '6000,2000')]   # 15 Nov: the third napkin (Knapkin Energy Sketch-3); rest of the napkin at 6-8 s   # (the napkin with your yellow highlights, which replaced the first)   # the napkin: "Sound", "Light" and "Frequency" there at once; fade in over 4 s; the rest of the napkin fades in at 4-6 s
 CANVAS_PAD = {'MODEL': 100, 'POST': 1000}
-FADE_OUT = {'COIL': {'NT:mw8fl61pbibu': '1500,7200'}}   # the line 'Words from No-where !!??': stays 1.5 s, fades 7.2 s
+FADE_OUT = {}   # (17 Nov: 'Words from No-where !!??' removed from StarCoil)
 # Sub-heading standard (set 5 Nov 2026 from Part II, Section 1): the top of a sub-heading's capitals sits 37px (3/8 inch)
 # below the baseline of the page title. Each value is how far that page's content moves up (negative = down) to meet it.
 SUBHEAD_SHIFT = {'SKETCH': -4, 'MODEL': 19, 'P3': 34, 'PRE': 58, 'POST': 58, 'HELIX': 36, 'TETRA': 25, 'BUILD': 36, 'TILT': -7, 'TORUS': 46}   # pages with no fade-ins at all
@@ -557,7 +561,7 @@ HOOKS = {
                                else ';--d:3075ms;--dur:775ms' if it['t'] == 'D'
                                else ';--d:250ms;--dur:2325ms' if 330 <= it['b'][0] < 480 else ''},
     # StarCoil: the right-hand column is dimmed so the poem on the left reads as primary
-    'COIL': {'text': coil_text, 'style': lambda it: ';--d:3000ms;--dur:1500ms' if it['t'] == 'D'   # PDF button: waits 3 s, then fades in over 1.5 s (only its icon is dimmed, in site.css)
+    'COIL': {'text': coil_text, 'style': lambda it: ';--d:12000ms;--dur:1500ms' if it['t'] == 'D'   # PDF button: waits 12 s (after the opening statement's time), then fades in over 1.5 s (only its icon is dimmed, in site.css)
              else ';filter:opacity(.55);--align-star:1' if it['t'] == 'I' and it['b'][0] == 813   # Egyptian adept (see js/site.js)
              else ';filter:opacity(.55)' if it['b'][0] >= 480
              else ';--text:#ffffff;--axis:202.1' if it.get('poem') == 'L'   # poem, left column: bright white
@@ -613,6 +617,10 @@ for part, pages in OUTLINE[1:]:
                     at, dur = LATE_PICTURES[key].split(',')
                     body = re.sub(rf'(data-eid="{re.escape(eid)}"[^>]*?style=")', lambda m: m.group(1) + f'--at:{int(at)/1000}s;--dur:{int(dur)/1000}s;', body, count=1)
                     body = body.replace(f'data-eid="{eid}"', f'data-eid="{eid}" data-late="{LATE_PICTURES[key]}"', 1)
+                for eid in LATE_TEXT.get(key, []):   # text that fades in with those pictures
+                    at, dur = LATE_PICTURES[key].split(',')
+                    body = re.sub(rf'(data-eid="{re.escape(eid)}"[^>]*?style=")', lambda m: m.group(1) + f'--at:{int(at)/1000}s;--dur:{int(dur)/1000}s;', body, count=1)
+                    body = body.replace(f'data-eid="{eid}"', f'data-eid="{eid}" data-late="{LATE_PICTURES[key]}"', 1)
             if key in NO_FADE:   # everything on this page is there as it opens: no fades or delays
                 body = re.sub(r' data-(?:anim|seq)="[^"]*"', '', body)
         else:
@@ -624,18 +632,18 @@ for part, pages in OUTLINE[1:]:
 hp, hw, hh = IMG[canon('9c79f0_2e6f0d49e6d44dbdadb504a7e448352e~mv2.png')]
 # The Spinor picture (replaced 4 Nov 2026; the earlier one is kept in images/HOME as HOME-01_...)
 # 10 Nov 2026: new Spinor picture from Joe (HOME-04; full-size original in originals/HOME). HOME-02 and the re-centred HOME-03 are kept.
-hp, hw, hh = 'images/HOME/HOME-04_spinor-tetrahelix-phi.jpg', 1400, 1394
+hp, hw, hh = 'images/HOME/HOME-05_spinor-centred-on-phi.jpg', 1389, 1389   # HOME-04 re-cropped so the Phi disc is dead centre (20 Nov)
 home = f'''<section class="hero">
   <div class="hero-text" id="heroText">
-  <p class="hero-small" data-anim="fade" style="--d:250ms"><span class="hs-big"><b class="cap">T</b>etra<b class="cap">W</b>ave</span><span>&amp;</span><span>The StarGate Poems</span></p>
+  <p class="hero-small" data-anim="fade" style="--d:250ms"><a class="hs-big" href="prelude.html" title="Enter"><b class="cap">T</b>etra<b class="cap">W</b>ave</a><span>&amp;</span><span>The StarGate Poems</span></p>
   <h1 class="hero-title"><span data-anim="fade" style="--d:2100ms;--dur:1500ms">Discoveries</span><span class="ht-2" data-anim="fade" style="--d:3950ms;--dur:2550ms">In Tetrahedral Geometry</span></h1>
   <p class="hero-credit" data-anim="fade" style="--d:7100ms">Joseph Matto Architect AIA</p>
   </div>
   <!-- The "Spinor" -->
-  <a class="hero-mark" id="mark" href="part-2-the-geometry.html" aria-label="Enter: Part II, The Geometry" data-anim="spin" data-file="{hp}">
+  <a class="hero-mark" id="mark" href="pre-kundalini-artwork.html" aria-label="Enter: Part I, Section 1" data-anim="spin" data-file="{hp}">
     <img src="{hp}" width="{hw}" height="{hh}" alt="TetraWave symbol: a tetrahelix framework inside a circle and triangle">
   </a>
-  <a class="hero-enter" href="pre-kundalini-artwork.html" data-anim="fade" style="--d:1600ms">Enter</a>
+  <a class="hero-enter" href="pre-kundalini-artwork.html" data-anim="fade" style="--d:8500ms">Enter</a>
 </section>'''
 open(os.path.join(OUT, 'index.html'), 'w').write(shell('HOME', 'Discoveries in Tetrahedral Geometry', home, home=True))
 

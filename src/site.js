@@ -4,10 +4,36 @@ document.documentElement.classList.add('js');
 // Home: the opening (Spinor, titles, galaxy, music) waits for introGo(). If the browser lets the page play sound by
 // itself (e.g. arriving from another page of the site), it starts at once; if not (a fresh open or a refresh), a dark
 // opening screen asks for one click, which starts the Spinor and the music together. Other pages start at once.
+// Page titles: one size for every page, the largest at which the Part II, Section 1 title
+// ("Geometric Unity Across Dimensions") fits on one line in the title column (css: --fs-title).
+{
+  const FIT_TEXT = 'Geometric Unity Across Dimensions', MAX = 40, MIN = 26;
+  const fitTitle = () => {
+    const t = document.querySelector('main .page-title'); if (!t) return;
+    const probe = document.createElement('span');
+    probe.className = 'page-title'; probe.textContent = FIT_TEXT;
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;width:auto;max-width:none;margin:0;font-size:' + MAX + 'px';
+    document.body.appendChild(probe);
+    const w = probe.getBoundingClientRect().width; probe.remove();
+    const room = Math.min(800, t.parentElement.clientWidth - 32) - 4;   // the 800px title column, less a hair
+    const size = Math.max(MIN, Math.min(MAX, Math.floor(MAX * room / w * 10) / 10, 0.044 * innerWidth));
+    document.documentElement.style.setProperty('--fs-title', size + 'px');
+  };
+  fitTitle(); addEventListener('resize', fitTitle); addEventListener('load', fitTitle);
+  if (document.fonts) document.fonts.ready.then(fitTitle);
+}
 const IS_HOME = document.body.classList.contains('home');
 let introGo;
 const intro = new Promise((res) => { introGo = res; });
 if (!IS_HOME) introGo();
+// Unbroken music: once the soundtrack is playing, the page you are on stays open (hidden) as the music player and the
+// pages you move to open in a full-window frame over it, so the music never stops between pages (see the end of this file).
+// TW_FRAMED: this page is showing inside that frame.
+let TW_FRAMED = false; try { TW_FRAMED = window.name === 'tw-frame' && window.top !== window; } catch (e) { /* no access */ }
+// a refresh while a framed page showed (opened from the folder, the address reads ...#tw=page.html): reopen that page
+if (!TW_FRAMED && location.hash.startsWith('#tw=')) {
+  try { const to = decodeURIComponent(location.hash.slice(4)); if (/^[\w.-]+\.html?$/.test(to)) location.replace(to); } catch (e) { /* ignore */ }
+}
 // the black cover put on the home page by the HTML itself (so the galaxy never flashes up first): lift it as the opening starts
 {
   const cover = document.getElementById('tw-cover');
@@ -16,6 +42,45 @@ if (!IS_HOME) introGo();
     intro.then(() => { document.documentElement.classList.add('tw-intro'); lift(); });   // the galaxy fades up from black
     setTimeout(() => { if (cover.isConnected && !document.getElementById('tw-gate')) lift(); }, 4000);   // safety net
   }
+}
+
+// StarCoil: an opening line fades in quickly, stays 16 s, fades out quickly, and only then does the rest of the
+// page start (the explosion of words, the poem, "Words from No-where", the PDF button and the page title).
+// INTRO_MS is how long everything else waits (0 on every other page, and with reduced motion).
+const COIL_INTRO = document.querySelector('.coil-intro');
+const INTRO_IN = 600, INTRO_STAY = 14000, INTRO_OUT = 600, INTRO_GAP = 1000;   // stays 14 s before the poem rolls down (was 16 s, originally 4 s); then 1 s of just the galaxy before the explosion of words
+const INTRO_MS = COIL_INTRO && COIL_INTRO.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? INTRO_IN + INTRO_STAY + INTRO_OUT + INTRO_GAP : 0;
+if (INTRO_MS) {
+  const INTRO_LINGER = 12000, LINE_OUT = 5000;   // stays 12 s longer (was 11 s), then fades out slowly over 5 s (20 Nov)   // the statement itself stays 9 s longer (was 6 s), over the incoming words; nothing else moves
+  // the statement fades in, holds, then fades out slowly over LINE_OUT; its last line lingers LAST_EXTRA longer before
+  // it fades (its own fade, the same length, starting LAST_EXTRA later). The fades are set on the lines themselves, a
+  // moment after the page opens, so that a copy of the text put back by the Edit tool gets them too.
+  const LAST_SHOW = 44000, LAST_EXTRA = 26000, FADE_AT = INTRO_IN + INTRO_STAY + INTRO_LINGER, END = FADE_AT + LINE_OUT + LAST_EXTRA;
+  COIL_INTRO.animate([{ opacity: 0 }, { opacity: 1, offset: INTRO_IN / END }, { opacity: 1, offset: (END - 50) / END }, { opacity: 0 }],
+    { duration: END, easing: 'linear', fill: 'forwards' });
+  const t0 = performance.now();
+  const fadeLines = () => {
+    if (document.body.classList.contains('tw-editing')) return;
+    const box = COIL_INTRO.querySelector('.txt') || COIL_INTRO, lines = [...box.children];
+    const last = [...lines].reverse().find((p) => p.textContent.replace(/\u00a0/g, ' ').trim());
+    const now = performance.now() - t0;
+    lines.forEach((p) => {
+      p.getAnimations().forEach((x) => x.cancel());
+      if (p === last) {   // the last line: hidden until LAST_SHOW, fades in over 1 s, holds, then fades like the rest
+        const out = FADE_AT + LAST_EXTRA, end = out + LINE_OUT;
+        p.animate([{ opacity: 0 }, { opacity: 0, offset: LAST_SHOW / end }, { opacity: 1, offset: (LAST_SHOW + 1000) / end }, { opacity: 1, offset: out / end }, { opacity: 0 }],
+          { duration: end, delay: -now, easing: 'linear', fill: 'forwards' });
+        return;
+      }
+      p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LINE_OUT, delay: FADE_AT - now, easing: 'linear', fill: 'both' });
+    });
+  };
+  fadeLines(); setTimeout(fadeLines, 0); setTimeout(fadeLines, 600);
+  let fq = 0; new MutationObserver(() => { clearTimeout(fq); fq = setTimeout(fadeLines, 50); }).observe(COIL_INTRO, { childList: true, subtree: true });
+  const pt = document.querySelector('.page-title'); if (pt) pt.animate([{ opacity: 0 }, { opacity: 0 }], { duration: INTRO_MS });   // the page title stays hidden meanwhile (phones too)
+  document.querySelectorAll('.canvas [data-anim]').forEach((el) => {   // fades on the page wait for the opening line
+    const d = parseFloat(getComputedStyle(el).getPropertyValue('--d')) || 0; el.style.setProperty('--d', (d + INTRO_MS) + 'ms');
+  });
 }
 
 // Fade In / Spin In when an element scrolls into view (like Wix's animations)
@@ -51,8 +116,34 @@ intro.then(() => document.querySelectorAll('[data-anim]:not([data-seq])').forEac
 
 // Contents menu
 const toc = document.getElementById('toc');
+// Contents header row: "Previous" on the left, "Contents" centred, "Next" on the right. Back and Next go where this
+// page's own Back / Next go; on the splash page (nothing before it) Back simply closes the Contents, and Next is
+// Part I, Section 1. Back carries .toc-close, so it also closes the Contents and takes the focus when it opens.
+{
+  const oldClose = toc.querySelector('.toc-close'), title = toc.querySelector('.toc-title');
+  const pt = document.querySelector('.pager-top');
+  const prevA = pt && pt.querySelector('.prev'), nextA = pt && pt.querySelector('.next');
+  const nextHref = nextA ? nextA.getAttribute('href') : (IS_HOME ? 'prelude.html' : null);
+  const row = document.createElement('div'); row.className = 'toc-head';
+  const mk = (cls, href, label, tip) => { const a = document.createElement('a'); a.className = 'toc-nav ' + cls; a.textContent = label;
+    if (href) { a.href = href; if (tip) a.title = tip; } else a.classList.add('none'); return a; };
+  const back = mk('toc-back toc-close', prevA ? prevA.getAttribute('href') : '#', 'Previous', prevA ? prevA.title : 'Back to this page');
+  if (!prevA) back.addEventListener('click', (e) => e.preventDefault());
+  const next = mk('toc-next', nextHref, 'Next', nextA ? nextA.title : (nextHref ? 'Next: Prelude' : ''));
+  if (oldClose) oldClose.remove();
+  if (title) { title.parentNode.insertBefore(row, title); row.append(back, title, next); }
+}
 document.querySelectorAll('.toc-open').forEach((b) => b.addEventListener('click', () => { toc.hidden = false; toc.querySelector('.toc-close').focus(); }));
 toc.querySelector('.toc-close').addEventListener('click', () => { toc.hidden = true; });
+// Splash page: a click on the centre of the Spinor opens the Table of Contents (anywhere else on it, Enter as before)
+{
+  const sp = document.getElementById('mark');
+  if (sp && document.body.classList.contains('home')) sp.addEventListener('click', (e) => {
+    const r = sp.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) > 0.2 * Math.min(r.width, r.height)) return;   // the centre: a circle 40% of the symbol's width
+    e.preventDefault(); toc.hidden = false; toc.querySelector('.toc-close').focus();
+  });
+}
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden = true; });
 
 // Add #files to the address to label each image with its file path
@@ -81,9 +172,14 @@ window.addEventListener('hashchange', files); files();
 // Sound button in the top line (plays the "White Winds" track)
 const snd = document.getElementById('sound'), sbtn = document.querySelector('.sound-btn');
 if (snd && sbtn) {
-  sbtn.addEventListener('click', () => { if (snd.paused) snd.play().catch(() => {}); else snd.pause(); });
-  snd.addEventListener('play', () => sbtn.setAttribute('aria-pressed', 'true'));
+  // played with the button, the track plays once to its natural end, fading out over its last END_FADE seconds, and stops
+  snd.loop = false; snd.removeAttribute('loop');
+  let sndManual = !IS_HOME;   // on the splash page the track plays automatically until the Sound button is used
+  sbtn.addEventListener('click', () => { sndManual = true; if (snd.paused) snd.play().catch(() => {}); else snd.pause(); });
+  const manualFade = () => { if (snd.paused || !sndManual) return; try { snd.volume = endLeft(snd) * leaveGain(); } catch (e) {} requestAnimationFrame(manualFade); };
+  snd.addEventListener('play', () => { sbtn.setAttribute('aria-pressed', 'true'); if (sndManual) requestAnimationFrame(manualFade); });
   snd.addEventListener('pause', () => sbtn.setAttribute('aria-pressed', 'false'));
+  snd.addEventListener('ended', () => sbtn.setAttribute('aria-pressed', 'false'));
 }
 
 // Home: the top line moves down by 2/5 of the free space above the title text; the text block is
@@ -160,9 +256,80 @@ if (homeVid) {
   intro.then(() => { const p = homeVid.play(); if (p && p.catch) p.catch(() => {}); });
 }
 
+// The splash page's soundtrack carries on as the visitor moves to other pages, to the end of the track, and fades
+// out over its last END_FADE seconds. Each page hands the playing position to the next (sessionStorage, this tab
+// only); the next page picks up from the same moment, allowing for the time the page took to load. If a browser
+// will not play sound on the new page until it is clicked, it picks up (at the right moment) on the first click or key.
+// Using the Sound button stops the carried soundtrack and plays the track as before.
+const TW_CARRY = 'tw-carry', END_FADE = 10, CARRY_PEAK = 0.5, CARRY_WATER_AT = 28.0, CARRY_WATER_IN = 10.0;
+const endLeft = (a) => { const d = a.duration; return d && isFinite(d) ? Math.max(0, Math.min(1, (d - a.currentTime) / END_FADE)) : 1; };
+const carrySave = (t, src) => { try { if (src) sessionStorage.setItem(TW_CARRY, JSON.stringify({ t, src, at: Date.now() })); } catch (e) { /* storage unavailable */ } };
+// Seamless page changes: on a link to another page of the site, the soundtrack dips out over LEAVE_MS before the
+// page changes, and on the next page it comes back in over RESUME_MS, at the same volume it was playing at.
+const LEAVE_MS = 250, RESUME_MS = 400;
+let leavingAt = 0;
+const leaveGain = () => leavingAt ? Math.max(0, 1 - (performance.now() - leavingAt) / LEAVE_MS) : 1;
+const soundPlaying = () => [window.twWater, window.twCarry, document.getElementById('sound')].some((a) => a && !a.paused && !a.ended && a.volume > 0.001);
+document.addEventListener('click', (e) => {
+  const l = e.target.closest && e.target.closest('a[href]');
+  if (!l || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || l.target === '_blank' || l.hasAttribute('download')) return;
+  const u = new URL(l.href, location.href);
+  const sitePage = u.origin === location.origin && /\.html?$|\/$/.test(u.pathname);
+  const toHome = sitePage && /\/(index\.html?)?$/.test(u.pathname);
+  if (TW_FRAMED) {   // inside the music frame: other pages open here; the splash page and other sites take the whole window
+    if (sitePage && !toHome) return;
+    e.preventDefault(); parent.postMessage({ tw: 'go', href: u.href }, '*'); return;
+  }
+  if (!sitePage || u.pathname === location.pathname || !soundPlaying()) return;
+  e.preventDefault();
+  if (toHome) twGo(u.href);   // the splash page plays its own opening and soundtrack
+  else twFrameOpen(u.href);   // the music carries on, unbroken
+});
+addEventListener('pageshow', () => { leavingAt = 0; });   // back to this page (e.g. the Back button): full volume again
+const carryClear = () => { try { sessionStorage.removeItem(TW_CARRY); } catch (e) { /* storage unavailable */ } };
+if (!document.body.classList.contains('home') && !TW_FRAMED) {
+  let carry = null; try { carry = JSON.parse(sessionStorage.getItem(TW_CARRY) || 'null'); } catch (e) { /* none */ }
+  carryClear();
+  if (carry && carry.src) {
+    const a = new Audio(); a.preload = 'auto'; a.src = carry.src; window.twCarry = a;
+    const now = () => carry.t + (Date.now() - carry.at) / 1000;   // where the track has got to by now
+    const vol = () => {   // still fading up (the water's 10 s rise), then steady, then the end fade
+      const r = Math.max(0, Math.min(1, (a.currentTime - CARRY_WATER_AT) / CARRY_WATER_IN)), fs = r * r * (3 - 2 * r);
+      const rise = r >= 1 ? CARRY_PEAK : CARRY_PEAK * Math.pow(0.0158 / CARRY_PEAK, 1 - fs);   // exactly the splash page's curve
+      const back = playedAt ? Math.min(1, (performance.now() - playedAt) / RESUME_MS) : 0;
+      return Math.min(rise, CARRY_PEAK * endLeft(a)) * back * leaveGain();
+    };
+    let stopped = false, playedAt = 0;
+    const tick = () => { if (stopped || a.paused) return; try { a.volume = vol(); } catch (e) {} requestAnimationFrame(tick); };
+    const start = () => {
+      if (stopped) return Promise.resolve();
+      try { a.currentTime = now(); } catch (e) { /* not seekable yet */ }
+      if (a.duration && a.currentTime >= a.duration - 0.3) { stopped = true; return Promise.resolve(); }   // it has already ended
+      try { a.volume = vol(); } catch (e) {}
+      return a.play();
+    };
+    const onTouch = (e) => {
+      if (e.target && e.target.closest && e.target.closest('.sound-btn')) return;
+      ['pointerdown', 'keydown', 'touchstart'].forEach((t) => removeEventListener(t, onTouch, true));
+      start().catch(() => {});
+    };
+    a.addEventListener('playing', () => { playedAt = performance.now(); requestAnimationFrame(tick); });
+    a.addEventListener('ended', () => { stopped = true; });
+    a.addEventListener('loadedmetadata', () => {
+      start().catch(() => ['pointerdown', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, onTouch, true)));
+    }, { once: true });
+    addEventListener('pagehide', () => {   // pass it on to the next page (or keep the place if it is still waiting for a click)
+      if (stopped) return;
+      if (!a.paused) carrySave(a.currentTime, a.currentSrc || a.src); else carrySave(now(), carry.src);
+    });
+    const sb = document.querySelector('.sound-btn');
+    if (sb) sb.addEventListener('click', () => { stopped = true; a.pause(); carryClear(); }, true);   // the Sound button takes over
+  }
+}
+
 // Home: the soundtrack ("White Winds") starts 0.85 s after the Spinor starts turning, 1 s into the track, fades up from very soft to 50% over 2 s,
-// holds, and fades down over the last 2.5 s before the drums (6.6-9.1 s), ending as the Spinor stops; the drums are left out and the quieter
-// sounds after them (the water lapping against a boat, from 28 s of the track) start 3 s before the wind ends, fade up over 10 s and play on to the end of the track. Browsers only allow sound once the visitor has
+// holds, and from halfway through the wind fades down over its second half (5.0-9.1 s), ending as the Spinor stops; the drums are left out and the quieter
+// sounds after them (the water lapping against a boat, from 28 s of the track) start 6 s before the wind ends, fade up over 10 s and play on to the end of the track. Browsers only allow sound once the visitor has
 // interacted with the page, so if starting at once is refused the opening screen asks for a click. Using the Sound button cancels
 // the automatic volume changes (full volume, repeating, as before).
 let galaxyHasStopped = false;
@@ -171,12 +338,13 @@ function galaxyStopped() {
   galaxyHasStopped = true;
   document.dispatchEvent(new Event('tw:galaxy-stopped'));
 }
+if (homeVid) carryClear();   // the splash page plays its own soundtrack
 if (homeVid && snd) {
   const SKIP = 1, FADE_IN = 2.0, PEAK = 0.5, IN_FROM = 0.0158;   // fade-in: from about 1.6% up to 50% over 2 s
-  // The wind (1-9.1 s of the track) fades up over 2 s and down over 2.5 s (PEAK in between); at its end the
+  // The wind (1-9.1 s of the track) fades up over 2 s and, from halfway through, down over its second half (about 4 s); at its end the
   // drums (9.1-27 s) are left out: the quieter sounds that follow them (the water lapping against a boat, from 28 s) start
-  // 3 s before the wind has finished fading, fading up over 10 s, and play on to the end of the track.
-  const WIND_END = 9.08, FADE_OUT = 2.5, WATER_AT = 28.0, WATER_LEAD = 3.0, WATER_IN = 10.0;   // the water starts 3 s before the wind ends (overlapping its fade-out) and fades up over 10 s
+  // 6 s before the wind has finished fading, fading up over 10 s, and play on to the end of the track.
+  const WIND_END = 9.08, FADE_OUT = (WIND_END - SKIP) / 2, WATER_AT = 28.0, WATER_LEAD = 6.0, WATER_IN = 10.0;   // the water starts 6 s before the wind ends (was 5.5 s, originally 3 s) (overlapping its fade-out) and fades up over 10 s
   let water = null, crossed = false;   // a second copy of the track, started at the water
   const loadWater = () => {
     if (water) return;
@@ -185,7 +353,7 @@ if (homeVid && snd) {
   };
   const rise = (s, dur = FADE_IN) => { const f = Math.max(0, Math.min(1, s / dur)), fs = f * f * (3 - 2 * f); return f >= 1 ? PEAK : PEAK * Math.pow(IN_FROM / PEAK, 1 - fs); };   // the 2 s fade-up curve
   let auto = true;   // false once the visitor uses the Sound button themselves
-  if (sbtn) sbtn.addEventListener('click', () => { auto = false; snd.volume = 1; snd.loop = true; if (water) water.pause(); }, true);
+  if (sbtn) sbtn.addEventListener('click', () => { auto = false; snd.volume = 1; snd.loop = false; if (water) water.pause(); }, true);
   const skip = () => { if (snd.currentTime < SKIP) try { snd.currentTime = SKIP; } catch (e) { /* not seekable yet */ } };
   if (snd.readyState >= 1) skip(); else snd.addEventListener('loadedmetadata', skip, { once: true });
   let done = false;   // the automatic play has faded out
@@ -195,23 +363,30 @@ if (homeVid && snd) {
     if (!auto) { snd.volume = 1; return; }
     if (snd.paused) return;
     const t = snd.currentTime;
-    if (t >= WIND_END - WATER_LEAD && !crossed) {   // the water comes in 3 s before the wind has faded away (skipping the drums)
+    if (t >= WIND_END - WATER_LEAD && !crossed) {   // the water comes in 6 s before the wind has faded away (skipping the drums)
       loadWater(); crossed = true;
       try { water.volume = IN_FROM; } catch (e) {} const p = water.play(); if (p && p.catch) p.catch(() => {}); requestAnimationFrame(waterFade);
     }
     if (t >= WIND_END) { snd.pause(); done = true; return; }   // the wind is done: it stops before the drums
-    if (t > WIND_END - 4) loadWater();   // get the water copy ready a few seconds ahead
+    if (t > WIND_END - WATER_LEAD - 2) loadWater();   // get the water copy ready a few seconds ahead
     // fade-up over the first 2 s; fade-down (the same curve, mirrored) over the last 2.5 s of the wind
-    try { snd.volume = Math.min(rise(t - SKIP), rise(WIND_END - t, FADE_OUT)); } catch (e) { /* volume fixed on this device */ }
+    try { snd.volume = Math.min(rise(t - SKIP), rise(WIND_END - t, FADE_OUT)) * leaveGain(); } catch (e) { /* volume fixed on this device */ }
     requestAnimationFrame(fade);
   };
   // the water fades up over 10 s (the same curve, stretched) and then plays on at PEAK to the end of the track
   const waterFade = () => {
     if (!auto || !water) return;
     const t = water.currentTime - WATER_AT;
-    try { water.volume = rise(t, WATER_IN); } catch (e) {}
-    if (t < WATER_IN) requestAnimationFrame(waterFade);
+    try { water.volume = Math.min(rise(t, WATER_IN), PEAK * endLeft(water)) * leaveGain(); } catch (e) {}
+    if (!water.paused && !water.ended) requestAnimationFrame(waterFade);   // keeps going: the last seconds fade out (endLeft)
   };
+  // leaving the splash page while the soundtrack is playing: hand it to the next page, which carries on from
+  // the same moment (TW_CARRY, below). If the wind is still playing, the next page starts at the water.
+  addEventListener('pagehide', () => {
+    if (!auto) return;
+    if (water && !water.paused && !water.ended) carrySave(water.currentTime, water.currentSrc || water.src);
+    else if (!done && !snd.paused) carrySave(WATER_AT, snd.currentSrc || (snd.querySelector('source') || {}).src || '');
+  });
   snd.addEventListener('play', () => { if (auto) requestAnimationFrame(fade); });
   const begin = () => { if (!auto || done || galaxyHasStopped) return; skip(); snd.loop = false; try { snd.volume = 0; } catch (e) {} return snd.play(); };   // starts silent, fades in, plays once
   snd.addEventListener('ended', () => { if (auto) done = true; });
@@ -285,7 +460,7 @@ const layoutCanvas = () => {
       for (const [b, g] of grow) if (b <= o.y + 4) shift += g;
       o.e.style.top = (o.y + shift) + 'px';
       const real = o.e.offsetHeight;
-      if (o.e.hasAttribute('data-text') && real > o.h + 2) grow.push([o.y + o.h, real - o.h]);
+      if (o.e.hasAttribute('data-text') && !o.e.classList.contains('coil-intro') && real > o.h + 2) grow.push([o.y + o.h, real - o.h]);
       bottom = Math.max(bottom, o.y + shift + Math.max(real, o.h));
     }
     const pad = 40 + (+c.dataset.pad || 0);   // space under the lowest item (data-pad: extra on some pages)
@@ -389,47 +564,88 @@ for (const g of document.querySelectorAll('[data-slides]')) {
 // then fade away (e.g. "Words from No-where !!??" on StarCoil). They stay visible while editing.
 for (const el of document.querySelectorAll('[data-fadeout]')) {
   const [a, b] = el.dataset.fadeout.split(',').map(Number), stay = b === undefined ? 0 : a, fade = b === undefined ? a : b;
+  if (el.animate && !document.body.classList.contains('tw-editing') && INTRO_MS) el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: INTRO_MS });   // hidden during the opening line
   if (el.animate && !document.body.classList.contains('tw-editing'))
-    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fade || 1200, delay: stay, easing: stay ? 'cubic-bezier(.25,.1,.5,1)' : 'ease-in', fill: 'forwards' });
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fade || 1200, delay: stay + INTRO_MS, easing: stay ? 'cubic-bezier(.25,.1,.5,1)' : 'ease-in', fill: 'forwards' });
 }
 
-// StarCoil: the explosion of words from the "Star Coil" picture, set as real text (so nothing behind it but the
-// galaxy). Positions and sizes are measured on the 672 x 660 picture. The words burst out of the galaxy's core
-// (in the background video) and settle in the space between the page title and the bottom of the window,
-// centred across the galaxy.
-const BURST_WORDS = [   // [text (HTML), centre x, centre y, size] on the picture, and optionally { dx: screen px, tilt: extra degrees (clockwise) }
-  ['structure', 539, 34, 30.8, { dx: -20, tilt: 8 }], ['induces', 540, 78, 27], ['fractal <b>reactance</b>', 440, 123, 27],
-  ['Transmission remission', 465, 170, 23], ['re(a)<i>ssembles</i> dilation', 498, 206, 21],
-  ['Telemetry', 370, 266, 29], ['traction', 338, 297, 17], ['counters', 223, 301, 21], ['rarefaction', 224, 331, 21],
-  ['sinus reminds us', 125, 360, 19], ['Sculpture', 521, 305, 23], ['formation', 540, 335, 21],
-  ['positions in', 438, 365, 26], ['time us', 438, 401, 24], ['of forces', 290, 436, 29], ['mid', 290, 477, 28],
-  ['immense', 290, 518, 29], ['motion', 467, 586, 25], ['compression', 107, 122, 21], ['bi-lateral', 56, 48, 19],
-  ['remember', 82, 214, 23]];   // (10 Nov: 'structure' 30% smaller; 'remember' added on the left, two-thirds of the way up)
+// StarCoil: the explosion of words. Every word of the poem (its title, both columns and "Motion") bursts out of the
+// galaxy's core (in the background video) and lands somewhere on the screen below the header. The landing places are
+// spread evenly over the whole screen (a grid of cells, one word to a random cell, placed at random within it), so the
+// words cover the window without bunching up, yet every visit the layout, sizes and tilts are new and chaotic.
 function wordBurst(IN, HOLD, OUT) {
   const w = innerWidth, h = innerHeight, k = Math.max(w / 1920, h / 1080);
   const core = [(w - 1920 * k) / 2 + 0.508 * 1920 * k, (h - 1080 * k) / 2 + 0.478 * 1080 * k];   // the galaxy's core
-  const box = [8, 12, 635, 600], cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
-  const t = document.querySelector('.page-title'), top = Math.max(80, (t ? t.getBoundingClientRect().bottom : 150) + 24), bottom = h - 24;
-  const s = Math.min((bottom - top) / (box[3] - box[1]) * 0.94, 0.9 * w / (box[2] - box[0]));
-  const at = [core[0], (top + bottom) / 2];   // where the middle of the cloud of words settles
+  const words = [];
+  // in the order the poem reads: row by row across the two columns, from "Structure" down to "Motion", then the
+  // title's "Star Coil" last
+  const poem = (p) => document.querySelector(`[data-poem="${p}"]`), lines = (p) => [...(poem(p)?.querySelectorAll('p') || [])];
+  const Lp = lines('L'), Rp = lines('R'), add = (el) => { if (el) words.push(...el.textContent.split(/\s+/)); };
+  for (let r = 0; r < Math.max(Lp.length, Rp.length); r++) { add(Lp[r]); add(Rp[r]); }
+  add(poem('motion')); add(poem('title'));
+  const list = words.map((x) => x.replace(/^\.+|\.+$/g, '')).filter((x) => /\w/.test(x));
+  if (!list.length) return;
+  const bar = document.querySelector('.bar'), M = 16;
+  const top = (bar ? bar.getBoundingClientRect().bottom : 70) + M, left = M, W = w - 2 * M, H = h - M - top;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const base = Math.max(14, Math.min(30, Math.sqrt(W * H / list.length) * 0.17));   // the average word size, from the room per word
   const layer = document.createElement('div');
   layer.className = 'word-burst'; layer.setAttribute('aria-hidden', 'true');
   document.body.appendChild(layer);
-  // Random and chaotic: every visit each word gets its own size (on average 20% smaller than the picture, from
-  // about half to one and a third of that), a tilt, a nudge off its place and its own moment of leaving the core.
-  // At their brightest the words are 60% transparent.
-  const PEAK = 0.4, rnd = (a, b) => a + Math.random() * (b - a);
-  BURST_WORDS.forEach(([t, x, y, size, opt = {}]) => {
+  // at their brightest the words are 60% transparent
+  const PEAK = 0.4;
+  // Landing places: around the galaxy's core, thick near it and thinning outwards. The furthest words reach REACH
+  // (80%) of the way from the core to the edge of the screen in their direction. No two words overlap, so every word shows.
+  const REACH = 0.8, cx0 = Math.max(left, Math.min(left + W, core[0])), cy0 = Math.max(top, Math.min(top + H, core[1]));
+  const toEdge = (ux, uy) => Math.min(ux > 0 ? (left + W - cx0) / ux : ux < 0 ? (cx0 - left) / -ux : 1e9, uy > 0 ? (top + H - cy0) / uy : uy < 0 ? (cy0 - top) / -uy : 1e9);
+  const spans = list.map((t) => {
     const e = document.createElement('span');
-    e.innerHTML = t;
-    const px = at[0] + (x - cx) * s + rnd(-28, 28) * s + (opt.dx || 0), py = at[1] + (y - cy) * s + rnd(-16, 16) * s;
-    Object.assign(e.style, { left: px + 'px', top: py + 'px', fontSize: (size * s * 0.8 * rnd(0.55, 1.35)) + 'px' });
+    e.textContent = t;
+    e.style.fontSize = (base * (0.4 + 0.72 * Math.pow(Math.random(), 1.3))) + 'px';   // small to big; the biggest 1.12 x base
     layer.appendChild(e);
-    const dx = core[0] - px, dy = core[1] - py, lag = rnd(0, 600), tilt = rnd(-14, 14) + (opt.tilt || 0);
+    return e;
+  });
+  const placed = [], GAP = 5;
+  const overlap = (r) => placed.reduce((sum, q) => sum + Math.max(0, Math.min(r.r, q.r) - Math.max(r.l, q.l)) * Math.max(0, Math.min(r.b, q.b) - Math.max(r.t, q.t)), 0);
+  const order = spans.map((e, i) => i).sort((i, j) => spans[j].offsetWidth * spans[j].offsetHeight - spans[i].offsetWidth * spans[i].offsetHeight);   // big words first
+  const spot = [], N = order.length;
+  // two fixed places at the galaxy's core (where the Spinor sits on the splash page): "Structure", the first word,
+  // just right of the centre, and "Motion", the last word of the poem, just below it; the rest find room around them
+  const fixed = { Structure: (e) => [core[0] + e.offsetWidth / 2 + 8, core[1]], Motion: (e) => [core[0], core[1] + e.offsetHeight / 2 + 8] };
+  list.forEach((t, i) => {
+    const f = fixed[t]; if (!f || spot.some((s2, j) => s2 && list[j] === t)) return;
+    const e = spans[i], [x, y] = f(e), hw = e.offsetWidth / 2 + GAP, hh = e.offsetHeight / 2 + GAP;
+    const r = { l: x - hw, r: x + hw, t: y - hh, b: y + hh }; placed.push(r); spot[i] = { x, y, r, o: 0 };
+  });
+  const ring = order.map((i, k) => k).sort(() => Math.random() - 0.5);   // each word's turn outwards, at random (big ones not all inside)
+  order.forEach((i, k) => {
+    if (spot[i]) return;   // already placed (Structure, Motion)
+    const want = REACH * Math.pow((ring[k] + 0.5) / N, 0.75);           // its distance: many near the core, the last at REACH (80%)
+    const e = spans[i], hw = e.offsetWidth / 2 + GAP, hh = e.offsetHeight / 2 + GAP;
+    let best = null;
+    for (let n = 0; n < 160; n++) {
+      const ang = Math.random() * 2 * Math.PI, ux = Math.cos(ang), uy = Math.sin(ang);
+      const f = Math.max(0.03, Math.min(REACH, want + rnd(-1, 1) * Math.min(0.12, 0.02 + n / 900)));   // if crowded, a little in or out
+      let x = cx0 + ux * f * toEdge(ux, uy), y = cy0 + uy * f * toEdge(ux, uy);
+      x = Math.max(left + hw, Math.min(left + W - hw, x)); y = Math.max(top + hh, Math.min(top + H - hh, y));
+      const r = { l: x - hw, r: x + hw, t: y - hh, b: y + hh }, o = overlap(r);
+      if (!best || o < best.o) best = { x, y, r, o };
+      if (o === 0) break;
+    }
+    placed.push(best.r); spot[i] = best;
+  });
+  // one at a time, in the poem's own order (list above): each word bursts out of the core at its own moment, spread
+  // evenly across the same IN time, in a short flight of FLY; the last one lands as IN ends
+  const FLY = IN <= 2500 ? Math.min(700, IN * 0.45) : IN * 0.35, seq = list.map((_, i) => i);   // a longer explosion: each word fades in more slowly
+  const when = []; seq.forEach((i, n) => { when[i] = n * (IN - FLY) / Math.max(1, seq.length - 1); });
+  list.forEach((t, i) => {
+    const e = spans[i], px = spot[i].x, py = spot[i].y;
+    Object.assign(e.style, { left: px + 'px', top: py + 'px' });
+    const dx = core[0] - px, dy = core[1] - py, lag = when[i], tilt = rnd(-18, 18);
     const start = `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rnd(-90, 90)}deg) scale(.2)`;
     const home = `translate(-50%, -50%) rotate(${tilt}deg)`;
     const away = `translate(-50%, -50%) translate(${-dx * rnd(0.05, 0.14)}px, ${-dy * rnd(0.05, 0.14)}px) rotate(${tilt + rnd(-6, 6)}deg) scale(${rnd(1, 1.08)})`;
-    e.animate([{ opacity: 0, transform: start }, { opacity: PEAK, transform: home }], { duration: IN - lag, delay: lag, easing: 'cubic-bezier(.25,.55,.45,1)', fill: 'both' });   // still moving until it lands at 2 s
+    e.animate([{ opacity: 0, transform: start }, { opacity: PEAK, transform: home }], { duration: FLY, delay: lag, easing: 'cubic-bezier(.25,.55,.45,1)', fill: 'both' });   // its own short flight, at its own moment
     e.animate([{ opacity: PEAK, transform: home }, { opacity: 0, transform: away }], { duration: OUT, delay: IN + HOLD, easing: 'cubic-bezier(.35,.15,.6,1)', fill: 'forwards' });   // a slow, gentle start
   });
   setTimeout(() => layer.remove(), IN + HOLD + OUT + 200);
@@ -447,25 +663,25 @@ function wordBurst(IN, HOLD, OUT) {
     if (part('motion')) steps.push([part('motion')]);
     if (part('sig')) steps.push([part('sig')]);
     // First the explosion of words (wordBurst, below): they burst out of the galaxy's core and fade in (2 s), and the
-    // moment they land begin slowly fading out (6.5 s, so they are still fading while the poem rolls down). "Star Coil" fades in from 1.2 s to
-    // 3.0 s, stays 0.5 s on its own, and the lines roll down from 3.5 s to 6.5 s. Without the burst (phones, reduced motion): title after 0.5 s as before.
+    // moment they land begin slowly fading out (6.5 s, so they are still fading while the poem rolls down). "Star Coil" fades in (1 s later than it used to: TITLE_LATER) from 2.2 s to
+    // 4.0 s, stays 0.5 s on its own, and the lines roll down from 4.5 s to 7.5 s. Without the burst (phones, reduced motion): title after 0.5 s as before.
     const burst = innerWidth >= 700 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const B_IN = 2000, B_HOLD = 0, B_OUT = 6500, ROLL_AT = 3000;   // the fade-out begins the moment they land and lasts 6.5 s; "Star Coil" is in by 3.0 s
-    const TITLE = 1800, WAIT = burst ? ROLL_AT - TITLE : 500, PAUSE = burst ? 500 : 0, ROLL = 3000, EACH = 675, gap = (ROLL - EACH) / Math.max(1, steps.length - 2);
+    const TITLE = 1800, TITLE_LATER = 1000, WAIT = (burst ? ROLL_AT - TITLE : 500) + TITLE_LATER, PAUSE = burst ? 500 : 0, ROLL = 3000, EACH = 675, gap = (ROLL - EACH) / Math.max(1, steps.length - 2);
     steps.flat().forEach((el) => el.classList.add('poem-line'));          // hidden until the reveal starts
     // the page title ("First "Download" Transmission") waits until 8.5 s after the words have all exploded (10.5 s),
     // then fades in
     const pageTitle = document.querySelector('.page-title'), TITLE_IN = 3000;
-    if (burst && pageTitle && pageTitle.animate) pageTitle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_IN, delay: B_IN + 8500, easing: 'ease-in-out', fill: 'backwards' });
-    // 13.5 s after the roll-down is complete (20 s), the right-hand column of the poem fades to half strength (over 2 s)
-    const ROLL_END = WAIT + TITLE + PAUSE + Math.max(0, steps.length - 2) * gap + EACH, RIGHT_DIM = 0.5, DIM_AFTER = 12500, DIM_FOR = 2000;   // see-through from 19 to 21 s (was 20-22)
-    const dimRight = () => [part('R'), part('motion')].forEach((r) => { if (r && r.animate) r.animate([{ opacity: 1 }, { opacity: RIGHT_DIM }], { duration: DIM_FOR, delay: ROLL_END + DIM_AFTER, easing: 'ease-in-out', fill: 'forwards' }); });   // "Motion" dims with the right column
-    // once the right-hand column has faded, the subtitle ("A Message within a Message?") fades in quickly (0.8 s)
-    const SUB_IN = 800, sub = document.querySelector('.page-title .subtitle');
-    const showSub = () => { if (sub && sub.animate) sub.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SUB_IN, delay: ROLL_END + DIM_AFTER + DIM_FOR, easing: 'ease-out', fill: 'backwards' }); };
+    if (burst && pageTitle && pageTitle.animate) pageTitle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_IN, delay: (INTRO_MS ? 23000 + 6000 : B_IN) + 8500, easing: 'ease-in-out', fill: 'backwards' });   // 8.5 s after the words have landed
+    // 7.5 s after the roll-down is complete, the right-hand column of the poem fades to half strength (over 2 s)
+    const ROLL_END = WAIT + TITLE + PAUSE + Math.max(0, steps.length - 2) * gap + EACH, RIGHT_DIM = 0.5, DIM_AFTER = 10000, DIM_FOR = 2000, GREY_LATER = 5000, VERSE_LATER = 3000;   /* 21 Nov: greying/dim (+ subtitle) 5 s later, verses 3 s later */   /* 20 Nov: +3, +1.5, +2 s (was 3500) */   // fades 3 s sooner than before (DIM_AFTER was 10500, originally 12500)
+    const dimRight = () => [part('R'), part('motion')].forEach((r) => { if (r && r.animate) r.animate([{ opacity: 1 }, { opacity: RIGHT_DIM }], { duration: DIM_FOR, delay: ROLL_END + DIM_AFTER + GREY_LATER, easing: 'ease-in-out', fill: 'forwards' }); });   // "Motion" dims with the right column
+    // as soon as the right-hand column has faded (SUB_LATER, 0 since 20 Nov; was 4 s), the subtitle ("A Message within a Message?") fades in quickly (0.8 s)
+    const SUB_IN = 800, SUB_LATER = 0, sub = document.querySelector('.page-title .subtitle');
+    const showSub = () => { if (sub && sub.animate) sub.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SUB_IN, delay: ROLL_END + DIM_AFTER + GREY_LATER + DIM_FOR + SUB_LATER, easing: 'ease-out', fill: 'backwards' }); };
     // the right-hand column rolls down in the same white as the left, then slowly turns to its own grey (over 4 s, from
     // 9.5 s after the roll-down, i.e. 16 s), arriving just as it starts to fade to half strength
-    const GREY_AFTER = 8500, GREY_FOR = DIM_AFTER - GREY_AFTER;   // starts greying 1 s sooner than before (was 9.5 s); still grey by 13.5 s
+    const GREY_AFTER = DIM_AFTER + GREY_LATER - 4000, GREY_FOR = 4000;   /* always 4 s of greying, ending as the fade starts */   // moved 3 s sooner with the fade (was 6500, originally 8500); still a 4 s greying that ends as the fade starts
     const whiteToGrey = () => { const r = part('R'); if (!r) return; const rp0 = r.querySelector('p'), rGrey = rp0 ? getComputedStyle(rp0).color : '#d2d2d2'; r.querySelectorAll('p').forEach((p) => {
       if (!p.animate) return;
       const grey = getComputedStyle(p).color;
@@ -477,7 +693,7 @@ function wordBurst(IN, HOLD, OUT) {
   };
     // at the very end (1 s after the subtitle), half a blank line opens slowly (3 s) after lines 4, 8 and 12 of both columns,
     // so the poem reads as four verses; "Motion" and the initials move down with it
-    const VERSE_AT = ROLL_END + DIM_AFTER + DIM_FOR + 1000, VERSE_FOR = 3000;
+    const VERSE_AT = ROLL_END + DIM_AFTER + DIM_FOR + 1000 + VERSE_LATER, VERSE_FOR = 3000;
     const verses = () => setTimeout(() => {
       const box = part('L') || part('R'), col = L.length > 1 ? L : R;
       if (!box || col.length < 2) return;
@@ -487,7 +703,27 @@ function wordBurst(IN, HOLD, OUT) {
       [4, 8, 12].forEach((i) => [L[i], R[i]].forEach((p) => { if (p && p.animate) p.animate([{ paddingTop: '0px' }, { paddingTop: gap + 'px' }], t); }));
       ['motion', 'sig'].forEach((k) => { const e = part(k); if (e && e.animate) e.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${3 * gap}px)` }], t); });
     }, VERSE_AT);
-    const go = () => { if (burst) wordBurst(B_IN, B_HOLD, B_OUT); reveal(); whiteToGrey(); dimRight(); showSub(); verses(); };
+    const go = () => { reveal(); whiteToGrey(); dimRight(); showSub(); verses(); };
+    // the explosion starts about halfway through the opening statement (BURST_AT) and the words fade in slowly, all
+    // landing at the same moment as before (INTRO_MS + B_IN); everything else keeps its timing
+    // set times, from when the page opens (20 Nov): the word explosion starts at EXPLODE_AT and lasts EXPLODE_FOR; the
+    // poem starts rolling down ("Star Coil" first) POEM_AFTER after the explosion starts. Without the opening
+    // statement (reduced motion) everything starts as before.
+    const EXPLODE_AT = INTRO_MS ? 23000 : 0, EXPLODE_FOR = 6000, POEM_AFTER = 1500;   // 23 s to 29 s explosion; the poem rolls down from 24.5 s (20 Nov: 4.5 s sooner)
+    const GO_AT = INTRO_MS ? EXPLODE_AT + POEM_AFTER - WAIT : 0;   // go() runs WAIT before "Star Coil" begins to fade in
+    const burstGo = () => { if (burst) wordBurst(EXPLODE_FOR, B_HOLD, B_OUT); };
+    // the "Download" Narrative PDF button 2 s after the verse spacing has opened (VERSE_AT + VERSE_FOR after the poem
+    // starts), then the two last links (MOTION and Newton's Principia) 2 s after that; times from when the page opens
+    if (INTRO_MS) {
+      const PDF_AT = GO_AT + VERSE_AT + VERSE_FOR + 500, LINKS_AT = PDF_AT + 3500;   // PDF 0.5 s after the verses; links unchanged
+      const setD = (el, ms) => { if (el) el.style.setProperty('--d', ms + 'ms'); };
+      setD(document.querySelector('.canvas .el-D[data-anim]'), PDF_AT);
+      const motion = document.querySelector('[data-eid="T:MOTIONinTheMetaphysicsofMich"]');
+      setD(motion, LINKS_AT);
+      const mDur = motion ? parseFloat(getComputedStyle(motion).getPropertyValue('--dur')) || 1500 : 1500;
+      setD(document.querySelector('[data-eid="T:NewtonsPrincipiaandLaterMeta"]'), LINKS_AT + mDur + 1000);   // 1 s after MOTION has fully faded in
+    }
+    const start = () => { setTimeout(burstGo, EXPLODE_AT); setTimeout(go, GO_AT); };
     const reveal = () => steps.forEach((s, i) => s.forEach((el) => {
       el.classList.remove('poem-line');
       if (!el.animate) return;
@@ -495,9 +731,9 @@ function wordBurst(IN, HOLD, OUT) {
       else el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: EACH, delay: WAIT + TITLE + PAUSE + (i - 1) * gap, easing: 'ease', fill: 'backwards' });
     }));
     if ('IntersectionObserver' in window) {
-      const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: '0px 0px -8% 0px' });
+      const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '0px 0px -8% 0px' });
       o.observe(title);
-    } else go();
+    } else start();
   }
 }
 
@@ -513,3 +749,305 @@ function wordBurst(IN, HOLD, OUT) {
   }
 }
 
+
+// Automatic tour: on pages taller than the window, if the visitor isn't scrolling, the page drifts slowly down to
+// the bottom on its own. Any scrolling, click, tap or key pauses it; after TOUR_IDLE ms with nothing from the
+// visitor it carries on from wherever they are. It stops at the bottom. Pages: TOUR_PAGES ('all', or a list of page keys).
+{
+  const TOUR_PAGES = 'all';                  // every page except the splash page and TOUR_SKIP (pages that fit the window never move)
+  const TOUR_SKIP = ['COIL', 'WAVE', 'PRELUDE'];   // P1-S4 StarCoil (its own timed sequence), the Interlude and the Prelude quiz
+  const TOUR_START = 3000, TOUR_IDLE = 8000, TOUR_SPEED = 30;   // wait 3 s after the page opens (21 Nov; was 4 s); resume after 8 s idle; 30 px a second
+  const key = document.body.dataset.key;
+  if ((TOUR_PAGES === 'all' ? !document.body.classList.contains('home') && !TOUR_SKIP.includes(key) : TOUR_PAGES.includes(key)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let running = false, last = 0, y = 0, timer = 0, ours = false;
+    // the visitor's own switch: an "Auto-scroll" button in the header, top right beside the ToolBox (or in its place
+    // when the ToolBox is hidden). The site always opens with it Off; On is remembered only page to page during this visit.
+    let enabled = true; try { localStorage.removeItem('tw-autoscroll'); enabled = sessionStorage.getItem('tw-autoscroll') !== 'off'; } catch (e) { /* storage unavailable */ }   // on unless the visitor turns it off (21 Nov)
+    const tl = document.querySelector('.topline'), ab = document.createElement('button');
+    ab.type = 'button'; ab.className = 'auto-btn';
+    const show = () => { ab.textContent = 'Auto-scroll: ' + (enabled ? 'On' : 'Off'); ab.setAttribute('aria-pressed', String(enabled)); ab.classList.toggle('off', !enabled);
+      ab.title = enabled ? 'The page scrolls slowly by itself when you are not scrolling. Click to turn this off.' : 'Click to let the page scroll slowly by itself.'; };
+    ab.addEventListener('click', (e) => {
+      e.stopPropagation(); enabled = !enabled; try { sessionStorage.setItem('tw-autoscroll', enabled ? 'on' : 'off'); } catch (err) { /* storage unavailable */ }
+      show(); if (enabled) later(1000); else { running = false; clearTimeout(timer); }
+    });
+    ab.addEventListener('pointerdown', (e) => e.stopPropagation(), true);
+    show();
+    if (tl) tl.appendChild(ab);
+    const place = () => {   // just left of the ToolBox when it shows, otherwise where the ToolBox would be
+      const tb = document.querySelector('.topline > .tl-dev'), vis = tb && getComputedStyle(tb).display !== 'none';
+      ab.style.setProperty('--auto-shift', vis ? (tb.offsetWidth + 10) + 'px' : '0px');
+    };
+    place(); addEventListener('resize', place);
+    new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    const room = () => document.documentElement.scrollHeight - innerHeight;
+    const step = (t) => {
+      if (!running) return;
+      const dt = last ? Math.min(100, t - last) : 16; last = t;
+      if (document.body.classList.contains('tw-editing')) { running = false; return; }
+      y = Math.min(room(), y + TOUR_SPEED * dt / 1000);
+      ours = true; scrollTo(0, y);
+      if (y >= room() - 0.5) { running = false; return; }   // reached the bottom
+      requestAnimationFrame(step);
+    };
+    const start = () => { if (!enabled || running || room() < 40 || scrollY >= room() - 1) return; running = true; last = 0; y = scrollY; requestAnimationFrame(step); };
+    const later = (ms) => { clearTimeout(timer); timer = setTimeout(start, ms); };
+    const pause = () => { running = false; if (enabled) later(TOUR_IDLE); };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
+    addEventListener('scroll', () => { if (ours) { ours = false; return; } if (running && Math.abs(scrollY - y) > 2) pause(); }, { passive: true });
+    const TOUR_START_AT = { SKETCH: 12000 };   // pages that wait longer before scrolling (P1-S5: 12 s, while its drawings fade in)
+    later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
+  }
+}
+
+
+// ---- Unbroken music between pages ----
+// Host (the page that is playing the music): on a link to another page while the music plays, that page opens in a
+// full-window frame over this one, which stays open (hidden) so its music keeps playing. Pages inside the frame report
+// where they are, so the address bar and tab title follow along, and the browser's Back button still works.
+// The Sound button on a framed page works the host's player. The splash page and other sites take the whole window.
+let twFrame = null;
+const twHostURL = location.href, twHostTitle = document.title;
+function twGo(href) {
+  if (soundPlaying()) { leavingAt = performance.now(); setTimeout(() => { location.href = href; }, LEAVE_MS); }
+  else location.href = href;
+}
+function twSoundState() {
+  if (twFrame && twFrame.contentWindow && snd) twFrame.contentWindow.postMessage({ tw: 'sound-state', on: !snd.paused }, '*');
+}
+function twFrameOpen(href, push = true) {
+  if (twFrame) { twFrame.src = href; return; }
+  const f = document.createElement('iframe');
+  f.id = 'tw-frame'; f.name = 'tw-frame'; f.title = 'TetraWave'; f.setAttribute('allow', 'autoplay; fullscreen'); f.allowFullscreen = true;
+  f.src = href; document.body.appendChild(f); twFrame = f;
+  if (push) try { history.pushState({ twFrame: href }, ''); } catch (e) { /* history unavailable */ }
+  f.addEventListener('load', () => {
+    document.documentElement.classList.add('tw-hosting'); f.classList.add('on');
+    if (homeVid) homeVid.pause();
+    try { f.contentWindow.focus(); } catch (e) { /* ignore */ }
+  }, { once: true });
+}
+if (!TW_FRAMED) {
+  if (snd) { snd.addEventListener('play', twSoundState); snd.addEventListener('pause', twSoundState); snd.addEventListener('ended', twSoundState); }
+  addEventListener('message', (e) => {
+    if (!twFrame || e.source !== twFrame.contentWindow) return;
+    const d = e.data || {};
+    if (d.tw === 'here') {
+      if (d.title) document.title = d.title;
+      try { history.replaceState(history.state, '', d.href); }
+      catch (err) {   // opened from the folder (file://), where only the part after # may change: note the page there, so a refresh reopens it
+        try { history.replaceState(history.state, '', '#tw=' + encodeURIComponent(d.href.split('/').pop())); } catch (err2) { /* ignore */ }
+      }
+      twSoundState();
+    } else if (d.tw === 'go' && typeof d.href === 'string') twGo(d.href);
+    else if (d.tw === 'sound' && sbtn) sbtn.click();
+  });
+  addEventListener('popstate', (e) => {
+    const st = e.state;
+    if (st && st.twFrame) { if (!twFrame) twFrameOpen(st.twFrame, false); return; }
+    if (twFrame) {   // Back past the first framed page: show this page again (the music plays on)
+      twFrame.remove(); twFrame = null; document.documentElement.classList.remove('tw-hosting'); document.title = twHostTitle;
+      try { history.replaceState(null, '', twHostURL); } catch (err) { /* ignore */ }
+    }
+  });
+} else {
+  // Guest (a page inside the frame)
+  if (IS_HOME) parent.postMessage({ tw: 'go', href: location.href }, '*');   // the splash page belongs in the whole window
+  const here = () => parent.postMessage({ tw: 'here', href: location.href, title: document.title }, '*');
+  here(); addEventListener('pageshow', here); addEventListener('hashchange', here);
+  document.addEventListener('click', (e) => {
+    if (!(e.target && e.target.closest && e.target.closest('.sound-btn'))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); parent.postMessage({ tw: 'sound' }, '*');
+  }, true);
+  addEventListener('message', (e) => {
+    if (e.source !== parent) return;
+    const d = e.data || {};
+    if (d.tw === 'sound-state' && sbtn) sbtn.setAttribute('aria-pressed', d.on ? 'true' : 'false');
+  });
+}
+
+// Prelude quiz: two answer lines (inputs .quiz-in, right answers in data-accept, compared without case, spaces or
+// punctuation). A right answer underlines in gold; when both are right, "You may enter" flashes in Greek over the
+// picture of Pythagoras (.quiz-pic), with an arrow on to the next page. An answer in data-bonus (question 2: F, a
+// non-oriented "TOT") flashes "BONUS ANSWER - Get your PHd today!" over the picture and also counts as right.
+// Question 1 answered A (Randall Carlson) or B (Plato) flashes a link over the picture (data-flash; not right answers);
+// the right answer (C, Pythagoras) flashes a page to read about him, which also stays under the Greek once both are right.
+{
+  // the answer lines are looked up each time (not kept): the Edit tool can put back a saved copy of the quiz box,
+  // which brings new answer lines with it
+  const qIns = () => [...document.querySelectorAll('.quiz-in')], pic = document.querySelector('.quiz-pic');
+  if (qIns().length && pic) {
+    const norm = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+    // an answer is matched as written ("C. Pythagoras") and by its words alone ("Pythagoras"), so the choices can be
+    // re-lettered or re-ordered without breaking the answers
+    const forms = (i) => [norm(i.value), norm(i.value.replace(/^\s*[A-Z]\s*\.+\s*/, ''))].filter(Boolean);
+    const has = (list, i) => { const l = (list || '').split('|').filter(Boolean); return forms(i).some((f) => l.includes(f)); };
+    // the answers live in the page's #quiz-data (by question, in order), apart from the quiz's wording, so a text box
+    // edited in the browser can never bring back old answers; an answer line's own data-* is only a fallback
+    let QD = null; try { QD = JSON.parse(document.getElementById('quiz-data').textContent); } catch (e) { /* none: use data-* */ }
+    const qOf = (i) => QD && QD.questions[qIns().indexOf(i)];
+    const acceptOf = (i) => qOf(i) ? qOf(i).accept.join('|') : i.dataset.accept;
+    const linksOf = (i) => { if (qOf(i)) return qOf(i).links || []; try { return JSON.parse(i.dataset.flash || '[]'); } catch (e) { return []; } };
+    const readOf = (i) => qOf(i) ? qOf(i).read : i.dataset.read;
+    const bonus = () => false;   // (the bonus answer and its PhD message were retired on 19 Nov; data-bonus is ignored)
+    const right = (i) => has(acceptOf(i), i) || bonus(i);
+    let won = false, bonusShown = false, bonusUntil = 0;
+    const win = () => {
+      if (won) return; won = true;
+      const next = document.querySelector('.pager-top .next'), href = next ? next.getAttribute('href') : 'pre-kundalini-artwork.html';
+      const w = document.createElement('div'); w.className = 'quiz-win';
+      const read = qIns().map(readOf).find(Boolean);   // a page to read about Pythagoras, under the Greek
+      pic.querySelectorAll('.quiz-url').forEach((x) => x.remove());
+      w.innerHTML = `<div class="qw-row"><span class="qw-greek" lang="el">ΜΠΟΡΕΙΤΕ ΝΑ ΕΙΣΕΛΘΕΤΕ<small class="qw-trans" lang="en">(You may Pass...)</small></span><a class="qw-go" href="${href}" aria-label="You may enter: go on to the next page"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>` +
+''   /* 21 Nov: no Pythagoras link on the win; it shows while only the first answer is right */;
+      pic.appendChild(w);
+      // leaving: fade the whole window to black over 1 s, then go on (the Interlude fades in from black)
+      const goLink = w.querySelector('.qw-go');
+      if (goLink) goLink.addEventListener('click', (e) => {
+        if (goLink.dataset.faded) return;
+        e.preventDefault(); e.stopPropagation();
+        if (goLink.dataset.fading) return; goLink.dataset.fading = '1';
+        const k = document.createElement('div');
+        k.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;z-index:2147483000;transition:opacity 1s ease-in;pointer-events:none';
+        document.body.appendChild(k); void k.offsetWidth; k.style.opacity = '1';
+        try { sessionStorage.setItem('tw-fadein', '1'); } catch (err) { /* storage unavailable */ }
+        setTimeout(() => { goLink.dataset.faded = '1'; goLink.click(); }, 1000);
+      });
+      // if the visitor does not click the arrow, go on by itself once the 5 flashes are done (3.3 s) (not while editing, nor after a reset)
+      setTimeout(() => { const go = w.querySelector('.qw-go'); if (go && w.isConnected && won && !document.body.classList.contains('tw-editing')) go.click(); }, 3300);   /* 5 flashes (0.3 s in + 3 s), then fades to black and goes on */
+    };
+    // answers in data-flash (question 1: A, Randall Carlson; B, Plato) flash a link over the picture:
+    // data-flash = [[answers separated by |, link, caption (optional)], ...]. Not right answers.
+    const flashed = new WeakMap();
+    const flashUrl = (i) => {
+      const rules = linksOf(i);
+      const r = rules.find(([on]) => has(on, i));
+      if (!r) { flashed.delete(i); return; }
+      if (flashed.get(i) === r[1]) return; flashed.set(i, r[1]);
+      pic.querySelectorAll('.quiz-url').forEach((x) => x.remove());
+      const [, u, cap] = r, shown = u.replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/\//g, '/<wbr>');
+      const f = document.createElement('div'); f.className = 'quiz-win quiz-url';
+      f.innerHTML = `<a class="qw-url qw-read" href="${u}" target="_blank" rel="noopener">${cap ? `<span class="qw-cap">${cap}</span>` : ''}${shown}</a>`;
+      pic.appendChild(f);   // stays until another answer is picked
+    };
+    const check = () => {
+      const ins = qIns();
+      ins.forEach(flashUrl);
+      ins.forEach((i) => { i.classList.toggle('ok', right(i)); i.classList.toggle('bonus', bonus(i)); });
+      if (!bonusShown && ins.some(bonus)) {   // the bonus answer: its own flash first
+        bonusShown = true; bonusUntil = performance.now() + 4200;
+        const b = document.createElement('div'); b.className = 'quiz-win quiz-bonus';
+        b.innerHTML = '<span class="qw-greek qw-bonus">BONUS ANSWER<br><small>Get your PHd today!</small></span>';
+        pic.appendChild(b); setTimeout(() => b.remove(), 4200);
+      }
+      if (!won && ins.every(right)) setTimeout(win, Math.max(0, bonusUntil - performance.now()));
+    };
+    // both answer lines the same length: as long as the longer question leaves room for, after three spaces
+    const sizeLines = () => {
+      const box = document.querySelector('.quiz'); if (!box) return;
+      const rows = [...box.querySelectorAll('p.quiz-q')], gap = 3 * 5.5;   // three spaces at about 5.5px each
+      const room = Math.min(...rows.map((r) => r.clientWidth - r.querySelector('span').offsetWidth - gap));
+      box.style.setProperty('--quiz-line', Math.max(60, Math.floor(room)) + 'px');
+    };
+    sizeLines(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeLines); addEventListener('resize', sizeLines);
+    setTimeout(sizeLines, 300);   // again once a saved copy of the quiz box may have been put back
+    // answering by clicking: each choice line ("A. Randall Carlson", "G..... All of the Above") lights up under the
+    // pointer, and a click writes it onto its question's answer line (the lines themselves take no typing)
+    const CHOICE = /^\s*([A-Z])\s*\.+\s*(.+?)\s*$/;
+    const markChoices = () => {
+      document.querySelectorAll('.quiz-in').forEach((i) => { i.readOnly = true; i.tabIndex = -1; });
+      const box = document.querySelector('.quiz .txt'); if (!box) return;
+      let q = null;
+      [...box.children].forEach((p) => {
+        if (p.classList.contains('quiz-q')) { q = p; return; }
+        const m = (p.textContent || '').replace(/\u00a0/g, ' ').match(CHOICE);
+        p.classList.toggle('quiz-choice', !!(q && m));
+        if (q && m) { p.setAttribute('role', 'button'); p.tabIndex = 0; } else { p.removeAttribute('role'); p.removeAttribute('tabindex'); }
+      });
+    };
+    markChoices(); setTimeout(markChoices, 300);
+    const pick = (p) => {
+      if (document.body.classList.contains('tw-editing')) return;
+      let q = p.previousElementSibling; while (q && !q.classList.contains('quiz-q')) q = q.previousElementSibling;
+      const i = q && q.querySelector('.quiz-in'), m = (p.textContent || '').replace(/\u00a0/g, ' ').match(CHOICE); if (!i || !m) return;
+      i.value = m[1] + '. ' + m[2]; i.scrollLeft = 0;
+      check();
+      let x = q.nextElementSibling; while (x && !x.classList.contains('quiz-q')) { x.classList.toggle('picked', x === p); x.classList.toggle('right', x === p && right(i)); x = x.nextElementSibling; }
+    };
+    document.addEventListener('click', (e) => { const p = e.target.closest && e.target.closest('.quiz-choice'); if (p) pick(p); });
+    // a fresh start every time the page is shown, also when coming back to it with the Back button
+    const reset = () => {
+      qIns().forEach((i) => { i.value = ''; i.classList.remove('ok', 'bonus'); });
+      document.querySelectorAll('.quiz-choice').forEach((p) => p.classList.remove('picked', 'right'));
+      pic.querySelectorAll('.quiz-win').forEach((w) => w.remove());
+      won = false; bonusShown = false; bonusUntil = 0;
+    };
+    reset(); addEventListener('pageshow', reset);
+    document.addEventListener('keydown', (e) => { const p = e.target.closest && e.target.closest('.quiz-choice'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(p); } });
+    document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.quiz-in')) check(); });
+    document.addEventListener('keydown', (e) => {
+      const i = e.target.closest && e.target.closest('.quiz-in'); if (!i || e.key !== 'Enter') return;
+      e.preventDefault(); check(); const ins = qIns(), n = ins[ins.indexOf(i) + 1]; if (n && !right(n)) n.focus();
+    });
+  }
+}
+
+// StarCoil: a secret button. The word "WORDS" in the opening statement ("WORDS FROM NO-WHERE!", or "words" if the
+// statement has no capitals) sets off the explosion of words at once, whenever it is clicked; the page's own timing
+// carries on as usual. The word is found again whenever the statement's text is put back (the Edit tool).
+{
+  const intro = document.querySelector('.coil-intro');
+  if (intro && typeof wordBurst === 'function') {
+    const wrap = () => {
+      if (intro.querySelector('.burst-key')) return;
+      const w = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT); let hit = null, lower = null;
+      for (let n = w.nextNode(); n; n = w.nextNode()) { if (!hit && /\bWORDS\b/.test(n.data)) hit = n; if (!lower && /\bwords\b/.test(n.data)) lower = n; }
+      const n = hit || lower; if (!n) return;
+      const i = n.data.search(hit ? /\bWORDS\b/ : /\bwords\b/), word = n.splitText(i); word.splitText(5);
+      const k = document.createElement('span'); k.className = 'burst-key'; word.replaceWith(k); k.appendChild(word);
+    };
+    wrap(); setTimeout(wrap, 0); setTimeout(wrap, 400);
+    new MutationObserver(() => { if (!intro.querySelector('.burst-key')) wrap(); }).observe(intro, { childList: true, subtree: true });
+    intro.addEventListener('click', (e) => {
+      if (!e.target.closest('.burst-key') || document.body.classList.contains('tw-editing')) return;
+      if (+getComputedStyle(intro).opacity < 0.05) return;   // only while the statement is showing
+      document.querySelectorAll('.word-burst').forEach((x) => x.remove());   // start clean if one is already playing
+      wordBurst(2000, 0, 6500);
+    });
+  }
+}
+
+// Two-stage picture (P1-S5's napkin sketch): its timing, and that of the drawings that follow it (data-late), only
+// starts once its own images have loaded, so the drawings never begin before the napkin sketch is fully shown
+// (napkin words 0-4 s, sketch 6-8 s, the drawings from 9 s). If the images are slow, it starts after 6 s anyway.
+{
+  const fig = document.querySelector('.canvas figure[data-stage]');
+  // the pictures' index numbers (ToolBox on) wait until every late or two-stage picture has fully faded in
+  const timed = [...document.querySelectorAll('.canvas [data-late], .canvas figure[data-stage] > img')];
+  if (timed.length) {
+    document.documentElement.classList.add('nums-wait');
+    const endMs = Math.max(...timed.map((el) => { const cs = getComputedStyle(el); return (parseFloat(cs.getPropertyValue('--at')) || 0) + (parseFloat(cs.getPropertyValue('--dur')) || 0); })) * 1000;
+    const ready = () => setTimeout(() => document.documentElement.classList.remove('nums-wait'), endMs + 100);
+    if (document.documentElement.classList.contains('stages-go') || !fig) ready();
+    else new MutationObserver((m, o) => { if (document.documentElement.classList.contains('stages-go')) { o.disconnect(); ready(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (!fig) document.documentElement.classList.add('stages-go');
+  else {
+    let done = false; const go = () => { if (done) return; done = true; document.documentElement.classList.add('stages-go'); };
+    Promise.all([...fig.querySelectorAll('img')].map((i) => (i.complete && i.naturalWidth) ? Promise.resolve() : (i.decode ? i.decode().catch(() => {}) : new Promise((r) => { i.onload = i.onerror = r; })))).then(go);
+    setTimeout(go, 6000);
+  }
+}
+
+// Prelude: a secret way on. The tetrahedron in Pythagoras's right hand is an invisible link to the next page
+// (a hot spot over that part of the picture, which moves and scales with it).
+{
+  const pic = document.querySelector('.quiz-pic');
+  if (pic) {
+    const next = document.querySelector('.pager-top .next'), a = document.createElement('a');
+    a.className = 'tetra-key'; a.href = next ? next.getAttribute('href') : 'pre-kundalini-artwork.html'; a.setAttribute('aria-label', 'Continue');
+    a.addEventListener('click', (e) => { if (document.body.classList.contains('tw-editing')) e.preventDefault(); });
+    pic.appendChild(a);
+  }
+}

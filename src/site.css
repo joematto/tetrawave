@@ -200,7 +200,7 @@ a.wbtn:hover { color: var(--gold); }
 .doc-btn span { font: 400 15px/21px var(--body); color: #fff; white-space: nowrap; }
 [data-key="COIL"] .doc-btn img { height: 41px; }                         /* StarCoil: icon 20% smaller */
 [data-key="COIL"] .doc-btn span { font-size: 9px; line-height: 13px; color: #fff; }   /* title in bright white */
-[data-key="COIL"] .doc-btn .l1 { font-size: 18px; line-height: 22px; }                  /* "1st CONTACT" twice as big */
+[data-key="COIL"] .doc-btn .l1 { font-size: 18px; line-height: 22px; }                  /* "Download" twice as big */
 [data-key="COIL"] .doc-btn .l2 { font-size: 14.6px; line-height: 18px; }                /* "Narrative": 30% larger again (was 11.25px) */
 [data-key="COIL"] .doc-btn img { opacity: .55; }                                         /* icon stays dimmed with the right column */
 [data-key="COIL"] .doc-btn { justify-content: center; padding-top: 0; }    /* both stay centred where they were */
@@ -219,11 +219,12 @@ a.wbtn:hover { color: var(--gold); }
 
 /* Previous / next */
 .pager { max-width: 980px; margin: 0 auto 24px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
-  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); justify-content: center; gap: 16px; }   /* the pair sits at the bottom centre */
 .pager a { display: block; padding: 16px 18px; border: 1px solid var(--line); background: rgba(6,7,12,.6); text-decoration: none; font-family: var(--display); }
 .pager a:hover { border-color: var(--gold); }
 .pager small { display: block; font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.pager .next { text-align: right; }
+.pager .prev { text-align: right; }   /* Previous: right-justified, towards the centre */
+.pager .next { text-align: left; }    /* Next: left-justified, towards the centre */
 /* Small Previous / Next just under the header line */
 .pager-top { position: sticky; top: var(--bar-h, 0px); height: 0; z-index: 4; }   /* floats just under the header while the page scrolls */
 .pager-top a { position: absolute; top: 7px; max-width: calc(50% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -263,7 +264,7 @@ html.scrolled .pager-top a { background: rgba(6, 7, 12, .72); -webkit-backdrop-f
   position: relative; display: grid; place-items: center; overflow: hidden;
   width: calc(var(--D) + 12px); aspect-ratio: 1; background: #010703; }
 .hero-mark img { position: absolute; left: 50%; top: 50%; translate: -50% -50%;   /* centred, even though it is wider than the frame */
-  width: calc(var(--D) / .9136); max-width: none; height: auto; }            /* the gold circle is 91.36% of the picture's width (HOME-04) */
+  width: calc(var(--D) / .9208); max-width: none; height: auto; }            /* the gold circle is 92.08% of the picture's width (HOME-05: HOME-04 re-cropped to centre the Phi disc) */
 .hero-enter { font: 600 14px/1 var(--display); letter-spacing: .3em; text-transform: uppercase; text-decoration: none; padding: 12px 18px; }
 
 /* Entrance effects (match the Wix "Fade In" and "Spin In") */
@@ -297,8 +298,9 @@ html.scrolled .pager-top a { background: rgba(6, 7, 12, .72); -webkit-backdrop-f
   .cols > .col { flex: none !important; width: 100%; }
   .brand span { font-size: 20px; }
   .brand small { font-size: 10px; }
-  .pager { grid-template-columns: 1fr; }
-  .pager .next { text-align: left; }
+  .pager { grid-template-columns: minmax(0, 320px); }
+  .pager .prev, .pager .next { text-align: center; }   /* stacked on phones: both centred */
+  .pager > span { display: none; }
 }
 
 /* Home: the video is moved/zoomed by js so the galaxy's core sits behind the symbol */
@@ -373,5 +375,226 @@ html.scrolled .pager-top a { background: rgba(6, 7, 12, .72); -webkit-backdrop-f
 .canvas [data-late] { animation: tw-in var(--dur, 2s) ease-in-out var(--at, 7s) both; }
 .canvas figure[data-stage] > img:not(.stage-1) { animation: tw-in var(--dur, 2s) ease-in-out var(--at, 3s) both; }
 .canvas figure[data-stage] > img.stage-1 { animation: tw-in var(--dur, 0s) ease-in-out var(--at, 0s) both; }
+/* the two-stage picture (P1-S5's napkin sketch) and the late pictures wait, held at their start, until the two-stage
+   picture's own images have loaded (js/site.js adds html.stages-go); so the drawings always follow the napkin sketch */
+html.js:not(.stages-go) .canvas figure[data-stage] > img, html.js:not(.stages-go) .canvas [data-late] { animation-play-state: paused; }
 .tw-editing .canvas [data-late] { opacity: 1 !important; animation: none !important; }   /* late pictures show fully while editing */
 .tw-editing .canvas [data-stage] img { opacity: 1 !important; animation: none !important; }   /* two-stage pictures show fully while editing */
+
+/* ── Header standard (2026-11-14) ─────────────────────────────────────────────
+   1. The header line is the same height on every page.
+   2. About Me, Contact and Contents sit in identical rectangular blocks, in the style of the
+      Previous / Next blocks at the foot of the page, all the size of the Contents box (116 × 35).
+   3. Splash page: Contents is centred on the screen, just above the Sound button and label. */
+:root { --nav-w: 116px; --nav-h: 35px; --hdr-h: 67px; }
+.topline { height: var(--hdr-h); padding-top: 14px; padding-bottom: 4px; align-items: flex-start; }
+.tl-link, .toc-open { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: var(--nav-w); height: var(--nav-h); padding: 0 6px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 0; background: rgba(6,7,12,.6); }
+.tl-link:hover, .toc-open:hover { border-color: var(--gold); }
+.tl-link[aria-current] { border-color: var(--gold); }
+.toc-box { width: var(--nav-w); justify-items: center; }
+.toc-box { grid-template-columns: var(--nav-w); }
+.toc-box .addr { width: calc(100% + 40px); margin: 0 -20px; }   /* the Part/Section line no longer widens the Contents box; still centred under it */
+.tl-dev { right: calc(max(16px, env(safe-area-inset-right)) + var(--nav-w) + 20px); }
+/* Splash page: "Enter" in the same rectangle as About Me / Contact; "Table Of Contents" (no box) centred under it */
+.home .hero-enter { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: var(--nav-w); height: var(--nav-h); padding: 0 6px 0 calc(6px + .3em);   /* extra left padding balances the letter-spacing */
+  border: 1px solid var(--line); background: rgba(6,7,12,.6); color: #fff; }
+.home .hero-enter:hover { border-color: var(--gold); color: var(--gold); }
+.home .toc-home { width: auto; height: auto; border: 0; background: none; padding: 6px 4px; margin-top: 2px;
+  font: 400 14px/1 var(--display); letter-spacing: .08em; text-transform: none; color: #fff;
+  position: relative; top: calc(-1 * var(--lift, 0px)); }   /* rises with Enter */
+.home .toc-home:hover { color: var(--gold); border: 0; }
+@media (max-width: 900px) { .bar-inner .topline { height: auto; } }
+@media (max-width: 720px) { :root { --nav-w: 104px; } .tl-link { font-size: 12px; } }
+
+/* Page titles: one size on every page, set just small enough that the longest standard title
+   (Part II, Section 1, "Geometric Unity Across Dimensions") stays on one line. js/site.js measures it
+   in the real font and window and sets --fs-title; without the script the old size is used. */
+.page-title { font-size: var(--fs-title, clamp(26px, 4.4vw, var(--fs-section))); }
+
+/* Contents list: all lettering white; a link turns light gold when the pointer is over it,
+   and the site's gold while it is being clicked */
+.toc, .toc .toc-title, .toc .toc-part-name, .toc .idx, .toc li a, .toc li a[aria-current], .toc .toc-close { color: #fff; }
+.toc li a:hover, .toc li a:hover .idx, .toc .toc-close:hover { color: var(--pale); }
+.toc li a:active, .toc li a:active .idx, .toc .toc-close:active { color: var(--gold); }
+
+/* Back / Next just under the header line: small rectangles, Back directly under "About Me", Next directly under
+   "Contact" (same width, centred under them). The Sound button sits on the page centre, so each box is
+   half the Sound button + the header gap + its own width from the centre. */
+:root { --tl-gap: clamp(28px, 7vw, 96px); }
+.topline { gap: var(--tl-gap); }
+.pager-top a { top: 7px; width: var(--nav-w); height: 24px; max-width: none; padding: 0; margin: 0; box-sizing: border-box;
+  justify-content: center; font: 400 12px/1 var(--display); letter-spacing: .08em; color: #fff; opacity: 1;
+  border: 1px solid var(--line); border-radius: 0; background: rgba(6,7,12,.6); }
+.pager-top a:hover { color: var(--gold); border-color: var(--gold); }
+html.scrolled .pager-top a { background: rgba(6,7,12,.72); }
+.pager-top .prev { left: calc(50% - 19px - var(--tl-gap) - var(--nav-w)); }
+.pager-top .next { right: auto; left: calc(50% + 19px + var(--tl-gap)); }
+.toc-box:not(:has(.toc-open)) .addr { margin-top: calc(var(--nav-h) + 5px); }   /* P1 S1 has no Contents box: the Part/Section line stays where it was */
+
+/* Contents: "Back" left, "Contents" centred, "Next" right (the row is made by js/site.js) */
+.toc-inner { width: min(760px, 100%); }
+.toc-head { display: grid; grid-template-columns: var(--nav-w) 1fr var(--nav-w); align-items: center; gap: 12px; margin: 4px 0 24px; }
+.toc-head .toc-title { margin: 0; text-align: center; }
+.toc-nav { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--nav-w); height: 24px;
+  font: 400 12px/1 var(--display); letter-spacing: .08em; color: #fff; text-decoration: none; padding: 0; text-transform: none; border-radius: 0; float: none;
+  border: 1px solid var(--line); background: rgba(6,7,12,.6); }
+.toc .toc-nav:hover { color: var(--pale); border-color: var(--gold); }
+.toc .toc-nav:active { color: var(--gold); }
+.toc-nav.none { visibility: hidden; }
+
+/* Back / Next under the header: outer edges on the page margins, 400px either side of the page centre
+   (the dotted lines of the ToolBox "Margins" guide; they scale with the page on narrower windows) */
+.pager-top .prev { left: calc(50% - min(400px, 40.8163%)); }
+.pager-top .next { left: calc(50% + min(400px, 40.8163%) - var(--nav-w)); }
+
+/* StarCoil: the opening line, shown alone for a few seconds before the explosion of words (js/site.js, COIL_INTRO).
+   It is an ordinary text box on the page, so the Edit tool can move it and edit its words; its style is on the paragraph. */
+.js .coil-intro { opacity: 0; pointer-events: none; }
+.tw-editing .coil-intro { opacity: 1 !important; pointer-events: auto; }   /* always showing while editing */
+.tw-editing .page-title { pointer-events: none; }   /* so the opening line under the title can be clicked while editing */
+@media (prefers-reduced-motion: reduce) { .coil-intro { display: none; } }
+
+/* Auto-scroll on/off (js/site.js): top right, just left of the ToolBox (where the ToolBox sits when it is hidden) */
+.auto-btn { position: absolute; top: 21px; right: calc(max(16px, env(safe-area-inset-right)) + var(--nav-w) + 20px + var(--auto-shift, 0px));
+  font: 400 11px/1 var(--body); letter-spacing: .06em; color: var(--pale); background: rgba(6,7,12,.6); border: 1px solid var(--line);
+  border-radius: 3px; padding: 6px 9px; cursor: pointer; white-space: nowrap; }
+.auto-btn:hover { border-color: var(--gold); color: #fff; }
+.auto-btn.off { color: var(--muted); }
+@media (min-width: 1240px) {   /* wide windows: centred directly above the Next box, still in the header */
+  .auto-btn { right: auto; left: calc(50% + min(400px, 40.8163%) - var(--nav-w) / 2); transform: translateX(-50%); }
+}   /* narrower windows keep it beside the ToolBox / Contents so it never runs into them */
+@media (max-width: 699px) { .auto-btn { top: auto; bottom: -34px; right: 50%; transform: translateX(50%); z-index: 5; } }   /* phones: centred just under the header line, between Previous and Next */
+
+/* P2-S5: the Tetrahelix Explorer (tetrahelix-explorer.html) embedded at the foot of the page */
+.explorer { max-width: 1180px; margin: 40px auto 48px; padding: 0 max(16px, env(safe-area-inset-left)); text-align: center; }
+.explorer-title { font: 400 clamp(24px, 4.2vw, var(--fs-phead))/1.25 var(--display); color: var(--gold); letter-spacing: .05em; margin: 0 0 8px; }
+.explorer-sub { max-width: 800px; margin: 0 auto 16px; color: var(--pale); font-size: 15px; }
+.explorer-sub a { color: var(--gold); white-space: nowrap; }
+.explorer-frame { display: block; width: 100%; height: 760px; border: 1px solid var(--line); border-radius: 10px; background: #05060b; }
+@media (max-width: 820px) { .explorer-frame { height: 1250px; } }
+
+/* Unbroken music: the page that plays the music stays open underneath; the page you moved to fills the window in a frame */
+#tw-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; z-index: 2147483647; background: #000; visibility: hidden; }
+#tw-frame.on { visibility: visible; }
+html.tw-hosting, html.tw-hosting body { overflow: hidden !important; }
+html.tw-hosting body > :not(#tw-frame) { visibility: hidden !important; }
+
+/* Prelude quiz (js/site.js): answer lines after the two questions, and "You may enter" in Greek over Pythagoras */
+.quiz-in { font: 400 18px/1.2 var(--body); color: #fff; background: transparent; border: 0; border-bottom: 1px solid rgba(233,226,207,.7);
+  width: 150px; padding: 2px 4px; outline: none; vertical-align: baseline; }
+.quiz-in:focus { border-bottom-color: var(--gold); }
+.quiz-in.ok { border-bottom: 2px solid var(--gold); color: var(--gold); }
+.quiz .txt p { margin: 0 0 .35em; }
+.quiz-win { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 3;
+  background: rgba(5,6,11,.35); pointer-events: none; }
+.quiz-win .qw-greek { font: 600 clamp(22px, 2.6vw, 34px)/1.1 var(--display); color: #ffd98a; letter-spacing: .06em; text-align: center;
+  text-shadow: 0 0 12px rgba(0,0,0,.9), 0 0 24px rgba(239,176,58,.7); animation: qw-flash .55s ease-in-out 0s 5 alternate both; max-width: 75%; }
+.quiz-win .qw-go { pointer-events: auto; font: 400 44px/1 var(--display); color: #ffd98a; text-decoration: none; border: 1px solid var(--gold);
+  border-radius: 50%; width: 58px; height: 58px; display: grid; place-items: center; background: rgba(5,6,11,.75);
+  animation: qw-flash .55s ease-in-out 0s 5 alternate both; }
+.quiz-win .qw-go:hover { background: rgba(201,162,74,.25); }
+@keyframes qw-flash { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qw-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.tw-editing .quiz-win { display: none; }
+.quiz-in.bonus { border-bottom: 2px solid #8fd3ff; color: #8fd3ff; }
+.quiz-bonus .qw-bonus { color: #bfe6ff; text-shadow: 0 0 12px rgba(0,0,0,.9), 0 0 24px rgba(108,196,255,.8); }
+.quiz-bonus .qw-bonus small { display: block; margin-top: 10px; font-size: .62em; letter-spacing: .04em; }
+.quiz-bonus { animation: qw-fadeout .6s ease-in 3.6s both; }
+@keyframes qw-fadeout { to { opacity: 0; } }
+/* question rows: text flush left with the picture, answer lines flush right with it, both lines the same length
+   (--quiz-line: the room left on the longer question after three spaces, measured in js/site.js) */
+.quiz .txt p.quiz-q { display: flex; align-items: baseline; }
+.quiz .txt p.quiz-q .quiz-in { margin-left: auto; flex: 0 0 auto; width: var(--quiz-line, 90px); min-width: 0; }
+.quiz-url { }   /* a link stays until another answer is picked */
+.qw-url { pointer-events: auto; font: 600 clamp(13px, 1.2vw, 17px)/1.3 var(--body); color: #ffd98a; text-align: center; overflow-wrap: anywhere;
+  max-width: 94%; padding: 10px 12px; background: rgba(5,6,11,.8); border: 1px solid var(--gold); border-radius: 6px; text-decoration: none;
+  animation: qw-in .3s ease-out both; }   /* the links simply appear (no blinking) */
+.qw-url:hover { text-decoration: underline; }
+.qw-cap { display: block; margin-bottom: 6px; font: 600 1.15em/1.2 var(--display); letter-spacing: .04em; color: #fff; }
+.quiz-win:not(.quiz-url):not(.quiz-bonus) { flex-direction: column; gap: 18px; }
+.quiz-win .qw-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+.quiz-win .qw-read { animation: qw-in .6s ease-out 2.75s both; }
+/* Prelude quiz: answers are chosen by clicking a choice line (no answer lines shown): light gold under the pointer,
+   bold gold once a right answer is picked */
+.quiz .quiz-in { display: none; }
+.quiz .quiz-choice { cursor: pointer; transition: color .15s; }
+.quiz .quiz-choice:hover, .quiz .quiz-choice:focus-visible, .quiz .quiz-choice.picked { color: #f3d9a0; outline: none; }
+.quiz .quiz-choice.right { color: #e9b949; font-weight: 700; }
+.tw-editing .quiz .quiz-choice { cursor: inherit; color: inherit; }
+/* StarCoil: the secret "WORDS" button in the opening statement looks like the rest of the text */
+.coil-intro .burst-key { pointer-events: auto; cursor: default; }
+.tw-editing .coil-intro .burst-key { cursor: inherit; }
+.quiz-win .qw-greek .qw-trans { display: block; margin-top: 8px; font: 400 .5em/1.2 var(--display); letter-spacing: .05em; color: #f3d9a0; }
+.quiz-win .qw-go svg { display: block; }   /* a drawn arrow, exactly centred in its circle */
+.quiz-win .qw-read { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 15px; width: max-content; max-width: 94%; }   /* bottoms line up at his toes; a taller box grows upwards   /* down at Pythagoras's toes */
+/* the Greek words (and translation) simply appear; only the arrow blinks twice */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek { animation: qw-in .3s ease-out both; }
+.quiz-win .qw-read { animation: qw-in .3s ease-out both; }
+/* "You may Enter": the Greek (and translation) dead centre on the picture, the arrow centred just under it */
+.quiz-win .qw-row { position: relative; display: block; width: auto; text-align: center; }
+.quiz-win .qw-row .qw-greek { display: block; max-width: none; }
+.quiz-win .qw-row .qw-go { position: absolute; top: calc(100% + 14px); left: 0; right: 0; margin: 0 auto; }
+/* Prelude: the secret hot spot over the tetrahedron in Pythagoras's hand (js/site.js) - no sign of it at all */
+.quiz-pic .tetra-key { position: absolute; left: 36%; top: 0; width: 22%; height: 9%;   /* the Tetractys over his head (21 Nov; was the tetrahedron in his hand) */ z-index: 4; cursor: default; }
+.tw-editing .quiz-pic .tetra-key { display: none; }
+/* Splash page: the word TetraWave at the top is also a way in (to the Prelude) */
+.hero-small a.hs-big { color: inherit; text-decoration: none; }
+html.nums-wait body:not(.tw-editing) .img-no { visibility: hidden; }   /* index numbers wait until the late pictures are all in (js/site.js) */
+/* P2-S5: the compass-and-straightedge construction animation (tetra-construction.html), after the Explorer */
+.anim-frame { height: 820px; background: #0c0e16; }
+@media (max-width: 820px) { .anim-frame { height: 640px; } }
+/* Prelude win (21 Nov): the Greek "You may Enter" and its translation flash like an arcade game, colours cycling
+   in hard steps with a pulsing glow, until the page moves on */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek { animation: qw-in .3s ease-out both; }   /* the Greek stays steady (21 Nov) */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek .qw-trans { animation: qw-five-t 3s steps(1, end) .3s 1 both; }   /* "(You may Enter)" and the arrow flash 5 times together */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-go { animation: qw-in .3s ease-out both, qw-five-a 3s steps(1, end) .3s 1 both; }
+@keyframes qw-five-t {
+  0%  { color: #ffffff; text-shadow: 0 0 8px #fff, 0 0 22px #ffe680, 0 0 40px #ffd000; }
+  10% { color: #6b5a3a; text-shadow: none; }
+  20% { color: #ff4fd8; text-shadow: 0 0 6px #ff4fd8, 0 0 20px #c000ff, 0 0 36px #8000ff; }
+  30% { color: #6b5a3a; text-shadow: none; }
+  40% { color: #6ff3ff; text-shadow: 0 0 6px #6ff3ff, 0 0 20px #00b7ff, 0 0 36px #0060ff; }
+  50% { color: #6b5a3a; text-shadow: none; }
+  60% { color: #ffd98a; text-shadow: 0 0 6px #ffb300, 0 0 18px #ff8c00, 0 0 32px #ff5e00; }
+  70% { color: #6b5a3a; text-shadow: none; }
+  80% { color: #ffffff; text-shadow: 0 0 8px #fff, 0 0 22px #ffe680, 0 0 40px #ffd000; }
+  90%, 100% { color: #f3d9a0; text-shadow: none; }
+}
+@keyframes qw-five-a {
+  0%  { color: #ffffff; border-color: #ffffff; filter: drop-shadow(0 0 8px #ffe680) drop-shadow(0 0 16px #ffd000); }
+  10% { color: #6b5a3a; border-color: #6b5a3a; filter: none; }
+  20% { color: #ff4fd8; border-color: #ff4fd8; filter: drop-shadow(0 0 8px #ff4fd8) drop-shadow(0 0 16px #8000ff); }
+  30% { color: #6b5a3a; border-color: #6b5a3a; filter: none; }
+  40% { color: #6ff3ff; border-color: #6ff3ff; filter: drop-shadow(0 0 8px #6ff3ff) drop-shadow(0 0 16px #0060ff); }
+  50% { color: #6b5a3a; border-color: #6b5a3a; filter: none; }
+  60% { color: #ffd98a; border-color: #ffd98a; filter: drop-shadow(0 0 8px #ffb300) drop-shadow(0 0 16px #ff5e00); }
+  70% { color: #6b5a3a; border-color: #6b5a3a; filter: none; }
+  80% { color: #ffffff; border-color: #ffffff; filter: drop-shadow(0 0 8px #ffe680) drop-shadow(0 0 16px #ffd000); }
+  90%, 100% { color: #ffd98a; border-color: var(--gold); filter: none; }
+}
+@keyframes qw-arcade {
+  0%   { color: #ffd98a; text-shadow: 0 0 6px #ffb300, 0 0 18px #ff8c00, 0 0 32px #ff5e00; }
+  25%  { color: #ffffff; text-shadow: 0 0 8px #fff, 0 0 22px #ffe680, 0 0 40px #ffd000; }
+  50%  { color: #ff4fd8; text-shadow: 0 0 6px #ff4fd8, 0 0 20px #c000ff, 0 0 36px #8000ff; }
+  75%  { color: #6ff3ff; text-shadow: 0 0 6px #6ff3ff, 0 0 20px #00b7ff, 0 0 36px #0060ff; }
+}
+@keyframes qw-arcade-t {
+  0%   { color: #ffffff; } 25% { color: #ffd98a; } 50% { color: #6ff3ff; } 75% { color: #ff4fd8; }
+}
+@media (prefers-reduced-motion: reduce) { .quiz-win .qw-greek, .quiz-win .qw-greek .qw-trans, .quiz-win .qw-go { animation: none !important; } }
+/* Prelude win (21 Nov): "(You may Enter)" and the arrow sit 35px lower; the Greek stays where it is */
+.quiz-win .qw-greek .qw-trans { position: relative; top: 35px; }
+.quiz-win .qw-row .qw-go { top: calc(100% + 49px); }
+/* P2-S5 (22 Nov): the Tetrahelix Explorer and the construction animation as page items (el-F) the Edit tool can move
+   and resize; the frame fills whatever is left under the title */
+.canvas > .el-F { display: flex; }
+.canvas > .el-F .explorer-in { display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; }
+.canvas > .el-F .explorer-frame { flex: 1 1 auto; height: auto; min-height: 200px; }
+.tw-editing .canvas > .el-F iframe { pointer-events: none; }   /* so the frame can be dragged while editing */
+@media (max-width: 699px) { .canvas > .el-F { height: auto !important; } .canvas > .el-F .explorer-frame { height: 640px; flex: none; } }
+.explorer-title .explorer-subline { display: block; margin-top: 6px; font-size: .55em; letter-spacing: .04em; color: var(--pale); }   /* P2-S5: a smaller line under a frame's title */
+.canvas > .explorer-head { text-align: center; }   /* P2-S5: the Explorer's title and line, an editable text box above its frame */
+.canvas > .explorer-head .explorer-sub { margin-bottom: 0; }

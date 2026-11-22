@@ -13,6 +13,10 @@
 //  · Drag a picture (JPG, PNG, GIF, WebP) or a PDF from the desktop onto the page to add it there (a PDF
 //    shows its first page). It can then be moved and resized like any other picture. Delete (or Backspace)
 //    removes the selected item from the page.
+//  · Add text (Edit panel button, or Text in the ToolBox): click anywhere on the page and a new text box
+//    appears there, ready to type in. Click outside it (or Esc) to finish; a box left empty disappears.
+//  · Move to page (Edit panel): select pictures or text boxes, pick a page from "Move to page…", and they leave
+//    this page and appear on that one at the same place, ready to drag into position. Cmd+Z here takes them back.
 //  · Copy and paste: click a text box, then Cmd+C copies it and Cmd+V pastes a copy (on this page or any
 //    other), which can be moved and edited like the rest; Cmd+X cuts. Text copied from anywhere else pastes as
 //    a new text box. While typing in a box, pasted text takes the style of the paragraph it goes into.
@@ -55,6 +59,7 @@
     if (g) r.g = g; else if (o.g) r.g = '';
     if (v.z !== undefined && (o.isNew || +v.z !== +o.z)) r.z = +v.z;   // moved to the front / back
     if (o.isNew && o.isText) Object.assign(r, { new: 'text', html: v.html !== undefined ? v.html : o.html });
+    else if (o.isNew && o.moved) Object.assign(r, { new: 'moved', src: o.src, imgStyle: o.imgStyle, from: o.from });
     else if (o.isNew) Object.assign(r, { new: true, name: o.name, pw: o.pw, ph: o.ph });
     r.t = Date.now();   // when it was made: once a saved file containing it has been built in, the browser forgets it
     return r;
@@ -90,11 +95,17 @@
   const mediaGet = (id) => mem.has(id) ? Promise.resolve(mem.get(id)) : tx('readonly', (st) => st.get(id)).catch(() => null);
   const mediaDel = (id) => { mem.delete(id); tx('readwrite', (st) => st.delete(id)).catch(() => {}); };
   const COVER = 'left:0;top:0;width:100%;height:100%;object-fit:cover';
+  // on a page whose pictures fade in late (P1-S5: after the napkin sketch), a picture added here fades in with them
+  const lateLike = (f) => {
+    const ref = canvas && canvas.querySelector('figure[data-late]'); if (!ref) return;
+    f.dataset.late = ref.dataset.late;
+    ['--at', '--dur'].forEach((k) => { const v = ref.style.getPropertyValue(k); if (v) f.style.setProperty(k, v); });
+  };
   function makeNew(id, v, m) {
     const f = document.createElement('figure');
     f.className = 'el el-I'; f.dataset.eid = id; f.dataset.file = '(new) ' + m.name;
     const img = document.createElement('img'); img.alt = ''; img.setAttribute('style', COVER); img.src = m.data;
-    f.appendChild(img); f.style.zIndex = 900; canvas.appendChild(f);
+    f.appendChild(img); f.style.zIndex = 900; lateLike(f); canvas.appendChild(f);
     orig.set(id, { x: NaN, y: NaN, w: NaN, h: NaN, isNew: true, name: m.name, pw: m.w, ph: m.h, imgStyle: COVER });
     els.push(f); byId.set(id, f); apply(f, v);
     return f;
@@ -108,8 +119,18 @@
     els.push(d); byId.set(id, d); apply(d, v);
     return d;
   }
+  function makeMoved(id, v) {   // a picture moved here from another page of the site (its own file)
+    const f = document.createElement('figure');
+    f.className = 'el el-I'; f.dataset.eid = id; f.dataset.file = v.src;
+    const img = document.createElement('img'); img.alt = ''; img.setAttribute('style', v.imgStyle || COVER); img.src = v.src;
+    f.appendChild(img); f.style.zIndex = 900; lateLike(f); canvas.appendChild(f);
+    orig.set(id, { x: NaN, y: NaN, w: NaN, h: NaN, isNew: true, moved: true, src: v.src, from: v.from, imgStyle: v.imgStyle || COVER });
+    els.push(f); byId.set(id, f); apply(f, v);
+    return f;
+  }
   function restoreNew(id, v) {
     if (v.new === 'text') { makeNewText(id, v); relayout(); return; }
+    if (v.new === 'moved') { makeMoved(id, v); relayout(); return; }
     mediaGet(id).then((m) => {
       if (m) { makeNew(id, v, m); relayout(); return; }
       delete all[KEY][id]; if (!Object.keys(all[KEY]).length) delete all[KEY]; save(all);
@@ -269,7 +290,16 @@
     if (!Object.keys(p).length) delete all[k];
   }
   if (builtUpTo) save(all);
+  // items listed in data-edits-built are already part of this page's file (built in by hand): forget them here only
+  const builtIds = (document.body.dataset.editsBuilt || '').split(/\s+/).filter(Boolean);
+  if (builtIds.length && all[KEY]) { builtIds.forEach((x) => { const [id, upTo] = x.split('@'), v = all[KEY][id]; if (v && (!upTo || (v.t || 0) <= +upTo)) { if (v.new) mediaDel(id); delete all[KEY][id]; } }); if (!Object.keys(all[KEY]).length) delete all[KEY]; save(all); }   // id@time: only the edit made by then
   if (canvas && all[KEY]) {
+    // items brought here by an earlier Move to page kept their old height and can sit far below the end of this
+    // page: bring each such batch up to the top, arranged as it was
+    const ownBottom = Math.max(0, ...els.map((e) => (+e.dataset.y || 0) + (+e.dataset.h || 0)));
+    const batches = {};
+    for (const [id, v] of Object.entries(all[KEY])) if (/^MV:/.test(id) && v.new && !v.hide) (batches[v.t] = batches[v.t] || []).push(v);
+    for (const b of Object.values(batches)) { const top = Math.min(...b.map((v) => v.y)); if (top > ownBottom + 100) b.forEach((v) => { v.y = v.y - top + 40; }); }
     for (const [id, v] of Object.entries(all[KEY])) {
       const e = byId.get(id), o = orig.get(id);
       if (!e && v.new) { restoreNew(id, v); continue; }       // a dropped picture not yet built in
@@ -284,6 +314,9 @@
   const css = `
 .tw-editing .canvas [data-anim] { opacity: 1 !important; transition: none !important; animation: none !important; }
 .tw-editing .canvas > .el[data-eid] { cursor: move; }
+.tw-placing, .tw-placing * { cursor: crosshair !important; }   /* Add text: crosshair everywhere on the page until the click */
+.tw-placing #tw-edit, .tw-placing #tw-edit *, .tw-placing header, .tw-placing header * { cursor: auto !important; }
+.tw-placing .canvas { outline: 1px dashed rgba(240,160,32,.6); outline-offset: 4px; }
 .tw-editing .canvas > .el[data-eid]:hover { outline: 1px dashed rgba(90,170,255,.75); outline-offset: 0; }
 .tw-editing .canvas > .el.tw-selected:hover, .tw-editing .canvas > .el.tw-selected { outline: none; }
 .tw-editing .canvas > .el[data-eid] * { user-select: none; -webkit-user-select: none; }
@@ -324,6 +357,10 @@
 #tw-edit b { font-weight: 600; letter-spacing: .04em; }
 #tw-edit .e-sel { margin: 6px 0 8px; font: 500 11px/1.4 ui-monospace, Menlo, monospace; color: #9fd0ff; min-height: 2.8em; word-break: break-all; }
 #tw-edit .e-tip { color: #a9b3c4; font-size: 11px; margin: 0 0 8px; }
+#tw-edit .e-move { margin-top: 6px; align-items: center; }
+#tw-edit .e-move select { max-width: 100%; font: 500 11px/1.2 system-ui, sans-serif; padding: 5px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,.28); background: #1b1f2a; color: #fff; }
+#tw-edit .e-go { display: block; margin-top: 6px; color: #7fc0ff; font: 500 11px/1.3 system-ui, sans-serif; text-decoration: none; }
+#tw-edit .e-go[hidden] { display: none; }
 #tw-edit .e-row { display: flex; gap: 6px; flex-wrap: wrap; }
 #tw-edit button { font: 500 11px/1 system-ui, sans-serif; padding: 6px 9px; border-radius: 4px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; }
 #tw-edit button:hover { background: rgba(255,255,255,.16); }
@@ -331,7 +368,7 @@
 #tw-edit button.on { background: #f0a020; border-color: #f0a020; color: #111; }
 #tw-edit button.off { background: rgba(255,255,255,.02); color: #9aa6b8; border-style: dashed; }
 #tw-edit button:disabled { opacity: .4; cursor: default; }`;
-  let on = false, panel = null, sel = null, box = null, sels = [], several = false;
+  let on = false, panel = null, sel = null, box = null, sels = [], several = false, placing = false;
   // snapping to the page centre and other items' edges: on unless switched off (remembered in this browser)
   let snapOn = true; try { snapOn = localStorage.getItem('tw-snap') !== 'off'; } catch (e) { /* storage unavailable */ }
   const snapLabel = () => 'Snap: ' + (snapOn ? 'On' : 'Off');   // several: 'Select several' button is on   // sel: the item clicked; sels: everything selected
@@ -520,6 +557,12 @@
   function onDown(ev) {
     if (!on || ev.button !== 0 || innerWidth < 700) return;
     if (ev.target.closest('#tw-edit,#tw-tbar')) return;
+    if (placing) {   // Add text: a new box where the click lands, ready to type in
+      if (ev.target.closest('header,.pager,.pager-top,.toc,#tw-upload')) return;   // anywhere on the page itself, beside the column too
+      ev.preventDefault(); ev.stopPropagation();
+      if (editing) endText();
+      placeText(ev.clientX, ev.clientY); return;
+    }
     if (editing && inEdit(ev.target)) return;
     if (editing) endText();
     const handle = ev.target.closest('#tw-sel i');
@@ -671,11 +714,67 @@
     relayout(); select(d);
     panelTip('Pasted as a new text box. Drag it into place; double-click to edit it.');
   }
+  function startPlacing(onOff = !placing) {   // Add text: the next click on the page places a new text box
+    placing = onOff && innerWidth >= 700;
+    document.body.classList.toggle('tw-placing', placing);
+    const b = panel && panel.querySelector('[data-a=addtext]'); if (b) b.classList.toggle('on', placing);
+    panelTip(placing ? 'Click anywhere on the page to put a new text box there (Esc cancels).' : TIP);
+  }
+  function placeText(cx, cy) {
+    startPlacing(false);
+    const c = canvas.getBoundingClientRect(), s = scale(), w = 300;
+    const x = Math.round((cx - c.left) / s), y = Math.round((cy - c.top) / s);
+    const id = 'NT:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const v = { x, y, w, h: 30, html: '<p><br></p>' };
+    const d = makeNewText(id, v);
+    commit(d, { ...v, html: txtOf(d).innerHTML }, null);
+    relayout(); select(d); startText(d);
+  }
+  // ---- Move to page ----
+  const sitePages = () => [...document.querySelectorAll('#toc li a[href$=".html"]')].map((a) => {
+    const k = a.querySelector('.k'), idx = a.querySelector('.idx');
+    const name = [...a.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+    return { key: k ? k.textContent.trim() : '', file: a.getAttribute('href'), name, where: idx ? idx.title : '' };
+  }).filter((p) => p.key && p.key !== KEY && !['HOME', 'ABOUT', 'CONTACT'].includes(p.key));
+  async function moveTo(dest) {
+    const list = sels.length ? sels.slice() : sel ? [sel] : [];
+    if (!list.length) { panelTip('Select the picture(s) or text box(es) to move first, then pick the page.'); return; }
+    if (editing) endText();
+    all = load();
+    const there = (all[dest.key] = all[dest.key] || {}), placed = [], steps = [], t = Date.now();
+    const gmap = {};
+    const top = Math.min(...list.map((e) => stateOf(e).y)), dy = 40 - top;   // they arrive at the top of the other page, arranged as they were
+    for (const e of list) {
+      const st = stateOf(e), o = orig.get(e.dataset.eid), id = 'MV:' + t.toString(36) + Math.random().toString(36).slice(2, 6);
+      const base = { x: st.x, y: st.y + dy, w: st.w, h: st.h, z: st.z, t };
+      if (st.g) base.g = gmap[st.g] || (gmap[st.g] = 'g' + t.toString(36) + Math.random().toString(36).slice(2, 4));   // groups stay together
+      if (isText(e)) there[id] = { ...base, new: 'text', html: st.html };
+      else if (o.isNew && !o.moved) {   // a picture dropped in earlier and not yet built in: take its file along
+        const m = await mediaGet(e.dataset.eid); if (!m) continue;
+        await mediaPut(id, m); there[id] = { ...base, new: true, name: o.name, pw: o.pw, ph: o.ph, ...(st.fit ? { fit: st.fit } : {}) };
+      } else {
+        const img = e.querySelector('img');
+        there[id] = { ...base, new: 'moved', src: o.moved ? o.src : img.getAttribute('src'), imgStyle: st.fit === 'cover' ? COVER : (o.imgStyle || img.getAttribute('style') || COVER), from: KEY + ':' + e.dataset.eid };
+      }
+      placed.push([dest.key, id]);
+      steps.push([e, { ...st, hide: true }, st]);
+    }
+    if (!placed.length) return;
+    save(all);
+    select(null);
+    steps.forEach(([e, v]) => apply(e, v));
+    commitMany(steps);
+    undo[undo.length - 1].moved = placed;   // Cmd+Z here also takes them off the other page
+    relayout(); place();
+    panelTip(`Moved ${placed.length === 1 ? 'it' : placed.length + ' items'} to the top of ${dest.name}. Open that page and turn on Edit to drag ${placed.length === 1 ? 'it' : 'them'} into place, then Save. Cmd+Z here takes ${placed.length === 1 ? 'it' : 'them'} back.`);
+    const go = panel && panel.querySelector('.e-go'); if (go) { go.href = dest.file + '#edit'; go.textContent = 'Go to ' + dest.name + ' →'; go.hidden = false; }
+  }
   const onCopyEv = (e) => onCopy(e, false), onCutEv = (e) => onCopy(e, true);
 
   function onKey(ev) {
     if (!on) return;
     if (editing) { if (ev.key === 'Escape') { ev.preventDefault(); endText(); } return; }
+    if (placing && ev.key === 'Escape') { ev.preventDefault(); startPlacing(false); return; }
     if ((ev.metaKey || ev.ctrlKey) && ev.code === 'KeyZ') { ev.preventDefault(); (ev.altKey || ev.shiftKey) ? doRedo() : doUndo(); return; }   // Cmd+Z undo; Option+Cmd+Z (or Shift+Cmd+Z) redo
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'g') { ev.preventDefault(); ev.shiftKey ? ungroupSel() : groupSel(); return; }
     if ((ev.metaKey || ev.ctrlKey) && sel && (ev.code === 'BracketRight' || ev.code === 'BracketLeft')) {
@@ -690,7 +789,7 @@
       commitMany(list.map((e) => { const st = stateOf(e), v = { ...st, hide: true }; apply(e, v); return [e, v, st]; }));
       relayout(); return;
     }
-    if (!sel || !/^Arrow/.test(ev.key) || /input|textarea/i.test(ev.target.tagName)) return;
+    if (!sel || !/^Arrow/.test(ev.key) || /input|textarea|select/i.test(ev.target.tagName)) return;
     ev.preventDefault();
     const d = ev.shiftKey ? 10 : 1, ddx = ev.key === 'ArrowLeft' ? -d : ev.key === 'ArrowRight' ? d : 0, ddy = ev.key === 'ArrowUp' ? -d : ev.key === 'ArrowDown' ? d : 0;
     commitMany(sels.map((e) => { const st = stateOf(e), v = { ...st, x: st.x + ddx, y: st.y + ddy }; apply(e, v); return [e, v, st]; }));
@@ -710,6 +809,7 @@
   }
   function doUndo() {   // Cmd+Z: step back one change (remembering it, so Option+Cmd+Z can bring it back)
     const u = undo.pop(); if (!u) return panelTip('Nothing to undo.');
+    if (u.moved) { all = load(); u.moved.forEach(([pg, id]) => { if (all[pg]) { delete all[pg][id]; if (!Object.keys(all[pg]).length) delete all[pg]; } }); save(all); }   // a Move to page: take back the copies there
     const back = [];
     for (const step of (u.many || [u])) {
       const e = byId.get(step.id), o = orig.get(step.id); if (!e || !o) continue;
@@ -915,7 +1015,8 @@
     editing = null; saved = null;
     if (bar) bar.style.display = 'none';
     const v = stateOf(e);
-    if (v.html !== before.html) commit(e, v, before);
+    if (orig.get(e.dataset.eid).isNew && !t.textContent.trim() && !t.querySelector('img')) { v.hide = true; apply(e, v); select(null); }   // a new box left empty goes away
+    if (v.html !== before.html || v.hide) commit(e, v, before);
     relayout(); place(); label();
     if (panel) panel.querySelector('.e-tip').textContent = TIP;
   }
@@ -931,15 +1032,18 @@
     panel = document.createElement('div'); panel.id = 'tw-edit';
     panel.innerHTML = `<b>EDIT</b> · ${KEY}<div class="e-sel"></div>
       <p class="e-tip">${TIP}</p>
-      <div class="e-row"><button type="button" data-a="snap" title="Snapping to the page centre and to other items' edges (hold Option while dragging to skip it once)">${snapLabel()}</button><button type="button" data-a="several" title="While on, each click adds or removes an item (same as Shift-click)">Select several</button><button type="button" data-a="group" title="Group the selected items (Cmd+G)">Group</button><button type="button" data-a="ungroup" title="Ungroup (Cmd+Shift+G)">Ungroup</button>
+      <div class="e-row"><button type="button" data-a="snap" title="Snapping to the page centre and to other items' edges (hold Option while dragging to skip it once)">${snapLabel()}</button><button type="button" data-a="addtext" title="Add text: click anywhere on the page to put a new text box there">Add text</button><button type="button" data-a="several" title="While on, each click adds or removes an item (same as Shift-click)">Select several</button><button type="button" data-a="group" title="Group the selected items (Cmd+G)">Group</button><button type="button" data-a="ungroup" title="Ungroup (Cmd+Shift+G)">Ungroup</button>
       <button type="button" data-a="front" title="Bring to front, in front of everything (Cmd+Shift+])">To front</button><button type="button" data-a="back" title="Send to back, behind everything (Cmd+Shift+[)">To back</button><button type="button" data-a="forward" title="Forward one step, past the next overlapping item (Cmd+])">Forward</button><button type="button" data-a="backward" title="Back one step, behind the next overlapping item (Cmd+[)">Backward</button>
       <button type="button" data-a="undo" title="Undo the last change (Cmd+Z)">Undo</button><button type="button" data-a="redo" title="Redo the change last undone (Option+Cmd+Z)">Redo</button><button type="button" data-a="reset">Reset page</button>
-      <button type="button" data-a="save">Save</button><button type="button" data-a="close">Done</button></div>`;
+      <button type="button" data-a="save">Save</button><button type="button" data-a="close">Done</button></div>
+      <div class="e-row e-move"><select data-move title="Move the selected picture(s) or text box(es) to another page"><option value="">Move to page…</option>${sitePages().map((p, i) => `<option value="${i}">${p.where ? p.where.replace(/Part (IV|I{1,3}), Section /, (_, r) => 'P' + ({ I: 1, II: 2, III: 3, IV: 4 })[r] + ' S') + ' · ' : ''}${p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('')}</select><a class="e-go" hidden></a></div>`;
     document.body.appendChild(panel);
     panel.querySelector('[data-a=snap]').classList.toggle('off', !snapOn);
+    const ms = panel.querySelector('[data-move]');
+    ms.addEventListener('change', () => { const pg = sitePages()[+ms.value]; ms.value = ''; if (pg) moveTo(pg); });
     panel.addEventListener('click', (e) => {
       const a = e.target.closest('button'); if (!a) return;
-      ({ snap: () => { snapOn = !snapOn; try { localStorage.setItem('tw-snap', snapOn ? 'on' : 'off'); } catch (err) { /* storage unavailable */ } a.textContent = snapLabel(); a.classList.toggle('off', !snapOn); panelTip(snapOn ? 'Snapping is on: items line up with the page centre and other items. Hold Option while dragging to skip it once.' : 'Snapping is off: items move freely, to the half pixel. Arrow keys nudge 1px (Shift 10px).'); }, several: () => { several = !several; a.classList.toggle('on', several); a.textContent = several ? 'Select several: ON' : 'Select several'; panelTip(several ? 'Click items to add or remove them from the selection. Click the button again to finish.' : TIP); }, group: groupSel, ungroup: ungroupSel, front: () => layer('front'), back: () => layer('back'), forward: () => layer('forward'), backward: () => layer('backward'), undo: doUndo, redo: doRedo, reset: resetPage, save: download, close: hide })[a.dataset.a]();
+      ({ snap: () => { snapOn = !snapOn; try { localStorage.setItem('tw-snap', snapOn ? 'on' : 'off'); } catch (err) { /* storage unavailable */ } a.textContent = snapLabel(); a.classList.toggle('off', !snapOn); panelTip(snapOn ? 'Snapping is on: items line up with the page centre and other items. Hold Option while dragging to skip it once.' : 'Snapping is off: items move freely, to the half pixel. Arrow keys nudge 1px (Shift 10px).'); }, addtext: () => startPlacing(), several: () => { several = !several; a.classList.toggle('on', several); a.textContent = several ? 'Select several: ON' : 'Select several'; panelTip(several ? 'Click items to add or remove them from the selection. Click the button again to finish.' : TIP); }, group: groupSel, ungroup: ungroupSel, front: () => layer('front'), back: () => layer('back'), forward: () => layer('forward'), backward: () => layer('backward'), undo: doUndo, redo: doRedo, reset: resetPage, save: download, close: hide })[a.dataset.a]();
     });
     if (innerWidth < 700) panel.querySelector('.e-tip').textContent = 'Widen the window to edit (the page stacks on phones).';
     addEventListener('pointerdown', onDown, true); addEventListener('keydown', onKey); addEventListener('click', blockClick, true); addEventListener('dblclick', onDbl, true);
@@ -951,7 +1055,7 @@
   function hide() {
     if (!on) return;
     endText(); if (bar) { bar.remove(); bar = null; }
-    several = false;
+    several = false; placing = false; document.body.classList.remove('tw-placing');
     if (sel) sel.classList.remove('tw-selected');
     on = false; editOn = false; sel = null; clearGuides();
     document.body.classList.remove('tw-editing');
@@ -983,10 +1087,13 @@
   document.addEventListener('click', (e) => {
     const u = e.target.closest('[data-upload-toggle]');
     if (u) { e.preventDefault(); tray ? trayClose() : trayOpen(); return; }
+    const at = e.target.closest('[data-text-add]');
+    if (at) { e.preventDefault(); if (!on) open(); startPlacing(true); return; }
     const t = e.target.closest('[data-edit-toggle]');
     if (t) { e.preventDefault(); on ? hide() : open(); }
   });
   if (location.hash === '#edit') open();
+  if (location.hash === '#text') { open(); startPlacing(true); history.replaceState(null, '', location.pathname + location.search); }
   if (location.hash === '#upload') trayOpen();
   addEventListener('hashchange', () => { if (location.hash === '#upload') trayOpen(); });
 })();

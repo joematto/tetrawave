@@ -99,7 +99,7 @@
     const st = document.createElement('style'); st.id = 'tw-grid-css'; st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'tw-grid'; el.tabIndex = -1;
     const pages = DATA.filter((p) => p.file), un = DATA.find((p) => !p.file);
-    el.innerHTML = `<div class="g-bar"><span class="g-title">Sorting grid · ${pages.reduce((n, p) => n + p.images.length, 0)} pictures on ${pages.length} pages · ${un ? un.images.length : 0} unassigned</span>
+    el.innerHTML = `<div class="g-bar"><span class="g-title">Media Matrix · ${pages.reduce((n, p) => n + p.images.length, 0)} pictures on ${pages.length} pages · ${un ? un.images.length : 0} unassigned</span>
       <button type="button" data-a="out" title="Zoom out (-)">−</button>
       <input type="range" min="${Math.log(ZMIN)}" max="${Math.log(ZMAX)}" step="0.01" aria-label="Zoom">
       <button type="button" data-a="in" title="Zoom in (=)">+</button><span class="g-zoom"></span>

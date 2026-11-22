@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tetrahelix Explorer · TetraWave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Source+Sans+3:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#05060b; --panel:rgba(14,16,26,.88); --line:rgba(201,162,74,.35); --gold:#c9a24a; --pale:#e9e2cf; --muted:#9a968a; --r:#6cc4ff; --l:#ef5a78; --c:#efb03a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--pale); font:400 15px/1.5 "Source Sans 3", system-ui, sans-serif; }
+  body { display:flex; flex-direction:column; min-height:100vh; }
+  header { padding:18px 22px 10px; text-align:center; }
+  h1 { margin:0; font:500 clamp(22px,3.4vw,34px)/1.15 Cinzel, Georgia, serif; color:var(--gold); letter-spacing:.05em; }
+  header p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+  .main { flex:1; display:grid; grid-template-columns: 300px 1fr; gap:14px; padding:0 14px 14px; min-height:0; }
+  aside { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; }
+  aside h2 { font:500 13px/1 "Source Sans 3"; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:14px 0 8px; }
+  aside h2:first-child { margin-top:0; }
+  .modes { display:grid; gap:6px; }
+  button { font:inherit; color:var(--pale); background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:6px; padding:7px 10px; cursor:pointer; text-align:left; }
+  button:hover { border-color:var(--gold); }
+  button.on { border-color:var(--gold); background:rgba(201,162,74,.14); color:#fff; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; }
+  .row button { text-align:center; flex:1; }
+  label.ck { display:flex; align-items:center; gap:8px; margin:5px 0; cursor:pointer; }
+  input[type=range] { width:100%; accent-color:var(--gold); }
+  .count { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; }
+  .facts { margin:0; padding:0; list-style:none; }
+  .facts li { padding:5px 0; border-bottom:1px solid rgba(201,162,74,.12); font-size:14px; }
+  .facts b { color:#fff; font-weight:500; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:12px; font-size:13px; color:var(--muted); }
+  .legend i { width:11px; height:11px; border-radius:2px; display:inline-block; }
+  #stage { position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; min-height:420px; background:radial-gradient(ellipse at 50% 45%, #10131f 0%, #05060b 70%); }
+  #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #hint { position:absolute; left:12px; bottom:10px; font-size:12.5px; color:var(--muted); pointer-events:none; }
+  #msg { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:var(--muted); padding:20px; text-align:center; }
+  [hidden] { display:none !important; }
+  #pop { position:absolute; z-index:5; min-width:230px; background:rgba(10,12,20,.96); border:1px solid var(--gold); border-radius:8px; padding:10px; font-size:13px; }
+  #pop h3 { margin:0 0 6px; font:500 14px/1.2 Cinzel, serif; color:var(--gold); }
+  #pop button { display:flex; justify-content:space-between; gap:10px; width:100%; margin:3px 0; padding:5px 8px; font-size:13px; }
+  #pop .note { color:var(--muted); }
+  #pop .bad { color:#ff8f8f; }
+  /* embedded in a page of the site (?embed): no page heading, fills its frame */
+  body.embed { min-height: 0; height: 100vh; }
+  body.embed header { display: none; }
+  body.embed .main { padding: 0; height: 100%; }
+  body.embed #stage { min-height: 0; }
+  #zoomnote { position:absolute; right:12px; top:10px; font-size:12px; color:var(--muted); pointer-events:none; }
+  @media (max-width: 820px) { .main { grid-template-columns: 1fr; } #stage { min-height:62vh; order:-1; } }
+</style>
+</head>
+<body>
+<script>if (/[?&]embed/.test(location.search)) document.body.classList.add('embed');</script>
+<header>
+  <h1>Tetrahelix Explorer</h1>
+  <p>Face-bonded “TOT”s: Tetrahelically Oriented Tetrahedra · drag to turn, scroll or pinch to zoom</p>
+</header>
+<div class="main">
+  <aside>
+    <h2>Model</h2>
+    <div class="modes">
+      <button data-mode="one" class="on">Single column, with cylinder &amp; rings</button>
+      <button data-mode="pair">Right + left columns crossing at 90°</button>
+      <button data-mode="star">4-arm star around one TOT</button>
+    </div>
+
+    <div id="oneCtl">
+      <h2>Column</h2>
+      <div class="row"><button data-hand="R" class="on">Right-handed</button><button data-hand="L">Left-handed</button></div>
+      <div class="count" style="margin-top:10px"><span>Number of TOTs</span><b id="nOut">20</b></div>
+      <input id="n" type="range" min="1" max="40" value="20">
+      <label class="ck"><input type="checkbox" id="cyl" checked> Enclosing cylinder</label>
+      <label class="ck"><input type="checkbox" id="rings" checked> A ring at each vertex height</label>
+      <label class="ck"><input type="checkbox" id="nums" checked> Vertex numbers (by height)</label>
+    </div>
+    <div id="pairCtl" hidden>
+      <h2>Columns</h2>
+      <div class="count"><span>TOTs each side of the centre</span><b id="pOut">10</b></div>
+      <input id="p" type="range" min="1" max="20" value="10">
+      <label class="ck"><input type="checkbox" id="lock" checked> Lock the axes vertical &amp; horizontal</label>
+    </div>
+    <div id="starCtl" hidden>
+      <h2>Arms</h2>
+      <div class="count"><span>TOTs in each arm</span><b id="sOut">10</b></div>
+      <input id="s" type="range" min="1" max="20" value="10">
+      <label class="ck"><input type="checkbox" id="flab" checked> Face labels (click one to grow a branch)</label>
+      <label class="ck"><input type="checkbox" id="thru"> Arms continue through the centre</label>
+      <div id="thruCtl" hidden>
+        <div class="row" style="margin-top:6px"><button data-pairing="RL" class="on">Right + Left</button><button data-pairing="RR">Right + Right</button><button data-pairing="LL">Left + Left</button></div>
+        <label class="ck"><input type="checkbox" id="lock2" checked> Lock the axes (one vertical)</label>
+      </div>
+    </div>
+
+    <label class="ck" style="margin-top:10px"><input type="checkbox" id="axes" checked> Axes</label>
+    <label class="ck"><input type="checkbox" id="spin"> Turn slowly</label>
+
+    <h2>View</h2>
+    <div class="row" id="views"></div>
+
+    <h2>Numbers <span style="text-transform:none;letter-spacing:0">(edge = 1)</span></h2>
+    <ul class="facts" id="facts"></ul>
+
+    <h2>Colours</h2>
+    <div class="legend"><span><i style="background:var(--r)"></i>Right-handed</span><span><i style="background:var(--l)"></i>Left-handed</span><span><i style="background:var(--c)"></i>Shared / centre TOT</span></div>
+  </aside>
+  <div id="stage"><div id="hint"></div><div id="zoomnote" hidden>Click the model to zoom with the scroll wheel</div><div id="pop" hidden></div><div id="msg">The 3D view could not start in this browser.</div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  if (!window.THREE || !THREE.OrbitControls) { document.getElementById('msg').style.display = 'flex'; return; }
+  const H = 1 / Math.sqrt(10), RAD = 3 * Math.sqrt(3) / 10;   // rise per vertex, cylinder radius (edge 1)
+  const COL = { R: 0x6cc4ff, L: 0xef5a78, C: 0xefb03a };
+  const s8 = Math.sqrt(8);
+  const V0 = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map((p) => new THREE.Vector3(p[0] / s8, p[1] / s8, p[2] / s8));
+
+  // geometry: a column grows by reflecting the oldest vertex of the last tetrahedron through its newest face
+  function grow(order, n) {
+    const P = order.map((i) => V0[i].clone());
+    for (let k = 0; k < n; k++) { const L = P.length; const c = P[L-3].clone().add(P[L-2]).add(P[L-1]).multiplyScalar(1/3); P.push(c.multiplyScalar(2).sub(P[L-4])); }
+    return P;
+  }
+  const column = (order, back, fwd) => grow([...order].reverse(), back).slice(4).reverse().concat(grow(order, fwd));
+  const hand = (P) => { const a = P[1].clone().sub(P[0]), b = P[2].clone().sub(P[1]), c = P[3].clone().sub(P[2]); return a.cross(b).dot(c) > 0 ? 'R' : 'L'; };
+  // the screw axis (direction, a point on it) from four consecutive vertices
+  function axisOf(P) {
+    const [a, b, c, d] = P;
+    const m = (u, v) => { const w = u.clone().cross(v); return new THREE.Matrix3().set(u.x, v.x, w.x, u.y, v.y, w.y, u.z, v.z, w.z); };
+    const A = m(b.clone().sub(a), c.clone().sub(a)), B = m(c.clone().sub(b), d.clone().sub(b));
+    const R = B.clone().multiply(A.clone().invert()), e = R.elements;   // column-major
+    const ax = new THREE.Vector3(e[5] - e[7], e[6] - e[2], e[1] - e[3]).normalize();
+    if (b.clone().sub(a).dot(ax) < 0) ax.negate();
+    // centre of the circle through the plan positions of a, b, c
+    const u = new THREE.Vector3().crossVectors(ax, Math.abs(ax.x) < .9 ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,1,0)).normalize(), w = new THREE.Vector3().crossVectors(ax, u);
+    const q = [a, b, c].map((p) => [p.dot(u), p.dot(w)]);
+    const [ax1, ay1] = q[0], [bx, by] = q[1], [cx, cy] = q[2];
+    const D = 2 * (ax1 * (by - cy) + bx * (cy - ay1) + cx * (ay1 - by));
+    const ux = ((ax1*ax1 + ay1*ay1) * (by - cy) + (bx*bx + by*by) * (cy - ay1) + (cx*cx + cy*cy) * (ay1 - by)) / D;
+    const uy = ((ax1*ax1 + ay1*ay1) * (cx - bx) + (bx*bx + by*by) * (ax1 - cx) + (cx*cx + cy*cy) * (bx - ax1)) / D;
+    const pt = u.clone().multiplyScalar(ux).add(w.clone().multiplyScalar(uy)).add(ax.clone().multiplyScalar(a.dot(ax)));
+    return { dir: ax, pt };
+  }
+
+  // scene
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { document.getElementById('msg').style.display = 'flex'; return; }
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+  if (document.body.classList.contains('embed')) {   // inside a page: the scroll wheel scrolls the page until the model is clicked
+    ctl.enableZoom = false; const zn = document.getElementById('zoomnote'); zn.hidden = false;
+    renderer.domElement.addEventListener('pointerdown', () => { ctl.enableZoom = true; zn.hidden = true; });
+    renderer.domElement.addEventListener('pointerleave', () => { ctl.enableZoom = false; zn.hidden = false; });
+  }
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const d1 = new THREE.DirectionalLight(0xffffff, 0.85); d1.position.set(6, 10, 8); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0xffffff, 0.3); d2.position.set(-7, -5, -6); scene.add(d2);
+  const world = new THREE.Group(); scene.add(world);
+  const model = new THREE.Group(); world.add(model);   // the model's own placement (Lock axes); world turns for 'Turn slowly'
+  const layers = { tets: new THREE.Group(), axes: new THREE.Group(), cyl: new THREE.Group(), rings: new THREE.Group(), nums: new THREE.Group() };
+  Object.values(layers).forEach((g) => model.add(g));
+
+  const faceIdx = [[0,1,2],[0,1,3],[0,2,3],[1,2,3]], edgeIdx = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  function addTet(T, col) {
+    const pos = []; faceIdx.forEach((f) => f.forEach((i) => pos.push(T[i].x, T[i].y, T[i].z)));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    layers.tets.add(new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: col, transparent: true, opacity: 0.58, side: THREE.DoubleSide, flatShading: true, depthWrite: false, shininess: 40 })));
+    const e = []; edgeIdx.forEach(([a, b]) => e.push(T[a].x, T[a].y, T[a].z, T[b].x, T[b].y, T[b].z));
+    const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(e, 3));
+    layers.tets.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xf3ecd8, transparent: true, opacity: 0.55 })));
+  }
+  const isCentre = (T) => T.every((p) => V0.some((v) => v.distanceTo(p) < 1e-6));
+  function addColumn(P, col, skipCentre) { for (let i = 0; i + 3 < P.length; i++) { const T = P.slice(i, i + 4); if (!(skipCentre && isCentre(T))) addTet(T, col); } }
+  function addLine(a, b, col, dashed) {
+    const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+    const l = new THREE.Line(g, dashed ? new THREE.LineDashedMaterial({ color: col, dashSize: 0.22, gapSize: 0.14 }) : new THREE.LineBasicMaterial({ color: col }));
+    if (dashed) l.computeLineDistances(); layers.axes.add(l);
+  }
+  function label(text, at) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(5,6,11,.75)'; x.beginPath(); x.arc(32, 32, 26, 0, 7); x.fill();
+    x.strokeStyle = '#c9a24a'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#ffffff'; x.font = '500 30px "Source Sans 3", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 32, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+    sp.position.copy(at); sp.scale.set(0.26, 0.26, 1); sp.renderOrder = 10; layers.nums.add(sp);
+  }
+  function clear() { Object.values(layers).forEach((g) => { while (g.children.length) { const o = g.children.pop(); o.geometry && o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } } }); }
+
+  // state
+  const S = { mode: 'one', hand: 'R', n: 20, p: 10, s: 10, pairing: 'RL', branches: {} };
+  let views = {}, bounds = null;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x, d = 3) => x.toFixed(d);
+
+  function buildOne() {
+    const order = S.hand === 'R' ? [0, 2, 1, 3] : [0, 1, 2, 3];   // (0,2,1,3) climbs right-handed, (0,1,2,3) left-handed
+    let P = grow(order, S.n - 1);
+    // stand the column up: its axis becomes vertical, the first vertex at height 0
+    const { dir, pt } = axisOf(P);
+    const q = new THREE.Quaternion().setFromUnitVectors(dir, new THREE.Vector3(0, 1, 0));
+    P = P.map((p) => p.clone().sub(pt).applyQuaternion(q));
+    const y0 = P[0].y; P.forEach((p) => { p.y -= y0; });
+    // turn it so vertex 1 faces the viewer
+    const rot = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(P[0].x, P[0].z));
+    P = P.map((p) => p.applyQuaternion(rot));
+    addColumn(P, COL[S.hand], false);
+    const top = (P.length - 1) * H;
+    addLine(new THREE.Vector3(0, -0.6, 0), new THREE.Vector3(0, top + 0.6, 0), 0xc9a24a, true);
+    // cylinder and rings
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(RAD, RAD, top, 72, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+    cyl.position.y = top / 2; layers.cyl.add(cyl);
+    const seam = (y) => { const pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(new THREE.Vector3(RAD * Math.sin(a), y, RAD * Math.cos(a))); } return pts; };
+    [0, top].forEach((y) => layers.cyl.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(seam(y)), new THREE.LineBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.45 }))));
+    P.forEach((p) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(RAD, 0.006, 6, 96), new THREE.MeshBasicMaterial({ color: 0xc9a24a, transparent: true, opacity: 0.85 }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = p.y; layers.rings.add(ring);
+    });
+    P.forEach((p, i) => label(String(i + 1), p.clone().add(new THREE.Vector3(p.x, 0, p.z).normalize().multiplyScalar(0.17))));
+    views = {
+      'Side': () => look(new THREE.Vector3(0, top / 2, 0), new THREE.Vector3(1, 0.18, 0.9), Math.max(4, (top / 2 + 0.8) / Math.tan(19 * Math.PI / 180) * 1.05)),
+      'Plan (from above)': () => look(new THREE.Vector3(0, top / 2, 0), new THREE.Vector3(0.0001, 1, 0.0001), top / 2 + 1.05 / Math.tan(3 * Math.PI / 180), 6),   // a narrow lens: the rings stack almost exactly
+      '3/4': () => look(new THREE.Vector3(0, top / 2, 0), new THREE.Vector3(1, 0.7, 1.2), Math.max(4, (top / 2 + 0.8) / Math.tan(19 * Math.PI / 180) * 1.15)),
+    };
+    const ang = Math.acos(-2 / 3) * 180 / Math.PI;
+    $('facts').innerHTML = [
+      `TOTs: <b>${S.n}</b> · vertices: <b>${P.length}</b>`,
+      `Height of the column: <b>${fmt(top)}</b>`,
+      `Rise from vertex to vertex: <b>1/√10 = ${fmt(H, 4)}</b>`,
+      `Turn from vertex to vertex: <b>${fmt(ang, 2)}°</b> (cos = −2/3)`,
+      `Cylinder radius: <b>3√3/10 = ${fmt(RAD, 4)}</b>`,
+      `Plan chord 1→4, 2→5 …: <b>${fmt(H, 4)}</b>, the same as one rise`,
+      `Edge tilts from horizontal: <b>18.43°, 39.23°, 71.57°</b> (1, 2 and 3 steps)`,
+    ].map((t) => `<li>${t}</li>`).join('');
+    $('hint').textContent = 'Tip: set 2 TOTs (a TOT-Pair) and choose Plan to see the five vertices in the order 1, 4, 2, 5, 3.';
+  }
+  function buildPair() {
+    const A = column([1, 3, 0, 2], S.p, S.p), B = column([0, 1, 2, 3], S.p, S.p);
+    addColumn(A, COL[hand(A)], true); addColumn(B, COL[hand(B)], true); addTet(V0, COL.C);
+    const a1 = axisOf(A.slice(0, 4)), a2 = axisOf(B.slice(0, 4)), L = (S.p + 1) * 0.42 + 1.2;
+    addLine(a1.pt.clone().addScaledVector(a1.dir, -L - a1.pt.dot(a1.dir)), a1.pt.clone().addScaledVector(a1.dir, L - a1.pt.dot(a1.dir)), COL.R, true);
+    addLine(a2.pt.clone().addScaledVector(a2.dir, -L - a2.pt.dot(a2.dir)), a2.pt.clone().addScaledVector(a2.dir, L - a2.pt.dot(a2.dir)), COL.L, true);
+    const gap = new THREE.Vector3().crossVectors(a1.dir, a2.dir).normalize();
+    const angle = Math.acos(Math.abs(a1.dir.dot(a2.dir))) * 180 / Math.PI;
+    const dist = Math.abs(a2.pt.clone().sub(a1.pt).dot(gap));
+    const r = (S.p + 1) * 0.9 + 2;
+    if ($('lock').checked) {
+      lockAxes(a1, a2);
+      views = {
+        'Front (along the gap)': () => look(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), r * 1.15),
+        'Down the vertical axis': () => look(new THREE.Vector3(), new THREE.Vector3(0.0001, 1, 0.0001), r * 1.15),
+        'Along the horizontal axis': () => look(new THREE.Vector3(), new THREE.Vector3(1, 0, 0.0001), r * 1.15),
+        '3/4': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), r * 1.2),
+      };
+    } else views = {
+      'Along the gap': () => look(new THREE.Vector3(), gap, r * 1.15),
+      '3/4': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), r * 1.2),
+    };
+    $('facts').innerHTML = [
+      `Each column: <b>${2 * S.p + 1}</b> TOTs, sharing the centre TOT`,
+      `Angle between the axes: <b>${fmt(angle, 2)}°</b>`,
+      `The axes miss each other by <b>${fmt(dist, 3)}</b> (√2/5)`,
+      `Each axis passes <b>${fmt(dist / 2, 3)}</b> from the centre TOT's centroid`,
+      `Between them the two columns use all <b>4 faces</b> of the centre TOT`,
+    ].map((t) => `<li>${t}</li>`).join('');
+    $('hint').textContent = $('lock').checked ? 'Locked: the right-handed axis stands vertical, the left-handed one lies horizontal, and Front looks straight down the gap between them.' : '“Along the gap” looks straight down the shortest line between the axes: there they appear to cross at 90°.';
+  }
+  // ---- faces, labels and branches (star mode) ----
+  const tetsOf = (P) => { const t = []; for (let i = 0; i + 3 < P.length; i++) t.push(P.slice(i, i + 4)); return t; };
+  function growPts(P4, n) { const P = P4.map((p) => p.clone()); for (let k = 0; k < n; k++) { const L = P.length; const c = P[L-3].clone().add(P[L-2]).add(P[L-1]).multiplyScalar(1/3); P.push(c.multiplyScalar(2).sub(P[L-4])); } return P; }
+  function overlap(A, B) {   // do two tetrahedra overlap (more than touching)?
+    const ax = [], f = (T) => [0, 1, 2, 3].map((i) => T[(i+1)%4].clone().sub(T[i]).cross(T[(i+2)%4].clone().sub(T[i])));
+    const e = (T) => [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].map(([i, j]) => T[j].clone().sub(T[i]));
+    ax.push(...f(A), ...f(B)); e(A).forEach((x) => e(B).forEach((y) => ax.push(x.clone().cross(y))));
+    for (const a of ax) { const n = a.length(); if (n < 1e-9) continue; a.multiplyScalar(1 / n);
+      const pa = A.map((p) => p.dot(a)), pb = B.map((p) => p.dot(a));
+      if (Math.max(...pa) <= Math.min(...pb) + 1e-6 || Math.max(...pb) <= Math.min(...pa) + 1e-6) return false; }
+    return true;
+  }
+  const same = (p, q) => p.distanceTo(q) < 1e-6, inTet = (p, T) => T.some((q) => same(p, q));
+  const lineAngle = (a, b) => Math.acos(Math.min(1, Math.abs(a.dot(b)))) * 180 / Math.PI;
+  let FACES = {}, STEMS = [], ALLTETS = [];
+  function faceLabel(name, at) {
+    const c = document.createElement('canvas'); c.width = 112; c.height = 56; const x = c.getContext('2d');
+    const br = S.branches[name] !== undefined;
+    x.fillStyle = br ? 'rgba(201,162,74,.92)' : 'rgba(5,6,11,.82)'; x.strokeStyle = '#c9a24a'; x.lineWidth = 3;
+    x.beginPath(); x.roundRect ? x.roundRect(4, 6, 104, 44, 12) : x.rect(4, 6, 104, 44); x.fill(); x.stroke();
+    x.fillStyle = br ? '#05060b' : '#ffffff'; x.font = '500 28px "Source Sans 3", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 56, 30);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, sizeAttenuation: false }));   // same size on screen at any zoom: zoom in to spread them apart
+    sp.position.copy(at); sp.scale.set(0.046, 0.023, 1); sp.renderOrder = 10; sp.userData.face = name; layers.nums.add(sp);
+  }
+  // columns: [{ P: vertices, c: index of the centre TOT among its TOTs }]
+  function setupFaces(columns) {
+    FACES = {}; STEMS = []; ALLTETS = [V0];
+    const cen = V0.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(0.25);
+    const addFace = (name, T, j) => {
+      const f = T.filter((_, k) => k !== j), fc = f.reduce((a, p) => a.clone().add(p), new THREE.Vector3()).multiplyScalar(1/3);
+      const tc = T.reduce((a, p) => a.clone().add(p), new THREE.Vector3()).multiplyScalar(0.25);
+      FACES[name] = { T, v: T[j], f };
+      faceLabel(name, fc.clone().add(fc.clone().sub(tc).normalize().multiplyScalar(0.13)));
+    };
+    V0.forEach((_, i) => addFace('ABCD'[i], V0, i));
+    columns.forEach(({ P, c }) => {
+      const ts = tetsOf(P);
+      ts.forEach((T, i) => { if (i !== c) ALLTETS.push(T); });
+      [ts.slice(c + 1), ts.slice(0, c).reverse()].forEach((tets) => {
+        if (!tets.length) return;
+        const miss = V0.findIndex((p) => !inTet(p, tets[0])), L = 'ABCD'[miss];
+        STEMS.push({ name: L, tets, axis: axisOf(P.slice(0, 4)).dir, hand: hand(P) });
+        [0, 1].forEach((k) => {
+          const T = tets[k]; if (!T) return;
+          const prev = k === 0 ? V0 : tets[k - 1], next = tets[k + 1];
+          let n = 0;
+          T.forEach((_, j) => {
+            const f = T.filter((_, m) => m !== j);
+            const shared = f.every((p) => inTet(p, prev)) || (next && f.every((p) => inTet(p, next)));
+            if (!shared) addFace(L + (k + 1) + 'abc'[n++], T, j);
+          });
+        });
+      });
+    });
+    layers.nums.visible = $('flab').checked;
+  }
+  const PERMS = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  function variants(name) {   // the 6 ways a column can grow out of a face: 3 right-handed, 3 left-handed
+    const F = FACES[name]; if (!F) return [];
+    const out = PERMS.map((pm) => { const P4 = [F.v, F.f[pm[0]], F.f[pm[1]], F.f[pm[2]]]; return { P4, hand: hand(P4) }; });
+    const R = out.filter((o) => o.hand === 'R'), L = out.filter((o) => o.hand === 'L');
+    R.forEach((o, i) => { o.id = 'R' + (i + 1); }); L.forEach((o, i) => { o.id = 'L' + (i + 1); });
+    return R.concat(L).map((o) => {
+      const P = growPts(o.P4, S.s).slice(1), tets = tetsOf(P), ax = axisOf(o.P4).dir;
+      const clash = tets.some((T) => ALLTETS.some((U) => overlap(T, U)));
+      let best = null; STEMS.forEach((st) => { const a = lineAngle(ax, st.axis); if (!best || a < best.a) best = { a, name: st.name }; });
+      return { ...o, P, tets, ax, clash, best };
+    });
+  }
+  function drawBranches() {
+    const lines = [];
+    Object.entries(S.branches).forEach(([name, id]) => {
+      const v = variants(name).find((o) => o.id === id); if (!v) { delete S.branches[name]; return; }
+      addColumn(v.P, COL[v.hand], false);
+      lines.push(`Branch from <b>${name}</b>: ${v.id}${v.clash ? ' · <span style="color:#ff8f8f">collides</span>' : ' · clear'}${v.best ? ` · ${fmt(v.best.a, 1)}° to stem ${v.best.name}` : ''}`);
+    });
+    return lines;
+  }
+  const pop = $('pop');
+  function openPop(name, px, py) {
+    const vs = variants(name), cur = S.branches[name];
+    pop.innerHTML = `<h3>Face ${name}</h3><div class="note">Grow ${S.s} TOTs from this face:</div>` +
+      vs.map((v) => `<button data-v="${v.id}" class="${cur === v.id ? 'on' : ''}"><span>${v.id === 'R1' || v.id === 'L1' ? '' : ''}${v.hand === 'R' ? 'Right' : 'Left'} ${v.id.slice(1)}</span><span class="${v.clash ? 'bad' : 'note'}">${v.best ? fmt(v.best.a, 1) + '° to ' + v.best.name : ''}${v.clash ? ' · collides' : ''}</span></button>`).join('') +
+      (cur ? '<button data-v="">Remove this branch</button>' : '') + '<button data-v="x">Close</button>';
+    pop.hidden = false;
+    const r = stage.getBoundingClientRect();
+    pop.style.left = Math.min(px, r.width - 250) + 'px'; pop.style.top = Math.max(8, Math.min(py, r.height - pop.offsetHeight - 8)) + 'px';
+    pop.querySelectorAll('button').forEach((b) => b.onclick = () => {
+      const v = b.dataset.v; pop.hidden = true; if (v === 'x') return;
+      if (v) S.branches[name] = v; else delete S.branches[name];
+      build(true);
+    });
+  }
+  // a click (not a drag) on a face label opens its menu
+  const ray = new THREE.Raycaster(); let downAt = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    if (S.mode !== 'star' || !layers.nums.visible) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+    const hit = ray.intersectObjects(layers.nums.children)[0];
+    if (hit && hit.object.userData.face) openPop(hit.object.userData.face, e.clientX - r.left + 10, e.clientY - r.top - 20); else pop.hidden = true;
+  });
+
+  function buildStar() {
+    $('thruCtl').hidden = !$('thru').checked;
+    if ($('thru').checked) return buildThrough();
+    const arms = [[0, 1, 2, 3], [1, 0, 2, 3], [2, 0, 1, 3], [3, 0, 1, 2]];
+    let nR = 0; arms.forEach((o) => { const P = grow(o, S.s).slice(1), h = hand(grow(o, 1)); if (h === 'R') nR++; addColumn(P, COL[h], false); });
+    addTet(V0, COL.C);
+    setupFaces(arms.map((o) => ({ P: grow(o, S.s), c: 0 })));
+    const brl = drawBranches();
+    const r = S.s * 0.55 + 2;
+    views = {
+      '3/4': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), r * 1.6),
+      'Down a 2-fold axis': () => look(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), r * 1.7),
+      'Close-up of the centre': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), 3.6),
+    };
+    $('facts').innerHTML = [
+      `<b>4 arms</b> of ${S.s} TOTs, one from each face of the centre TOT`,
+      `Each arm can grow <b>6 ways</b> (3 right-, 3 left-handed): this one shows ${nR} right and ${4 - nR} left`,
+      `All <b>1,296</b> combinations were checked to 10 TOTs: none clash`,
+      `The arms touch only at the centre TOT's own edges and corners`,
+      `Faces: <b>A–D</b> on the centre TOT; <b>A1a</b>… on the 1st and 2nd TOT of each stem`,
+      ...brl,
+    ].map((t) => `<li>${t}</li>`).join('');
+    $('hint').textContent = 'A tetrahedron has only 4 faces, so 4 arms is the most that can grow from one TOT.';
+  }
+  // place the model so axis 1 is vertical and axis 2 lies left-right (horizontal when the two are at 90°),
+  // with the midpoint of the shortest line between them at the centre and that line pointing at the viewer
+  function lockAxes(a1, a2) {
+    const y = a1.dir.clone().normalize(), z = new THREE.Vector3().crossVectors(a2.dir, a1.dir).normalize(), x = new THREE.Vector3().crossVectors(y, z);
+    const w0 = a1.pt.clone().sub(a2.pt), b = a1.dir.dot(a2.dir), dd = a1.dir.dot(w0), e = a2.dir.dot(w0), den = 1 - b * b;
+    const s1 = (b * e - dd) / den, s2 = (e - b * dd) / den;
+    const mid = a1.pt.clone().addScaledVector(a1.dir, s1).add(a2.pt.clone().addScaledVector(a2.dir, s2)).multiplyScalar(0.5);
+    const m = new THREE.Matrix4().makeBasis(x, y, z).transpose();   // world from model: rows x, y, z
+    model.quaternion.setFromRotationMatrix(m);
+    model.position.copy(mid.clone().applyMatrix4(m).negate());
+  }
+  // the star's arms joined up through the centre: opposite arms become one column, so two columns cross there
+  // (only two columns can pass through one TOT: each uses two of its four faces)
+  function buildThrough() {
+    const ORD = { RL: [[0, 1, 2, 3], [1, 3, 0, 2]], RR: [[0, 2, 1, 3], [1, 3, 0, 2]], LL: [[0, 1, 2, 3], [1, 0, 3, 2]] }[S.pairing];   // pairs that use opposite faces of the centre
+    const PA = column(ORD[0], S.s, S.s), PB = column(ORD[1], S.s, S.s);
+    addColumn(PA, COL[hand(PA)], true); addColumn(PB, COL[hand(PB)], true); addTet(V0, COL.C);
+    setupFaces([{ P: PA, c: S.s }, { P: PB, c: S.s }]);
+    const brl = drawBranches();
+    const a1 = axisOf(PA.slice(0, 4)), a2 = axisOf(PB.slice(0, 4)), L = (S.s + 1) * 0.42 + 1.2;
+    [[a1, COL[hand(PA)]], [a2, COL[hand(PB)]]].forEach(([a, c]) => addLine(a.pt.clone().addScaledVector(a.dir, -L - a.pt.dot(a.dir)), a.pt.clone().addScaledVector(a.dir, L - a.pt.dot(a.dir)), c, true));
+    const angle = Math.acos(Math.abs(a1.dir.dot(a2.dir))) * 180 / Math.PI, r = (S.s + 1) * 0.9 + 2;
+    if ($('lock2').checked) lockAxes(a1, a2);
+    const gap = $('lock2').checked ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3().crossVectors(a1.dir, a2.dir).normalize();
+    views = {
+      'Front (along the gap)': () => look(new THREE.Vector3(), gap, r * 1.15),
+      '3/4': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), r * 1.2),
+      'Close-up of the centre': () => look(new THREE.Vector3(), new THREE.Vector3(0.6, 0.5, 0.75), 3.6),
+    };
+    const nm = { RL: 'a right- and a left-handed', RR: 'two right-handed', LL: 'two left-handed' }[S.pairing];
+    $('facts').innerHTML = [
+      `The 4 arms joined into <b>2 columns</b>: ${nm}, ${2 * S.s + 1} TOTs each`,
+      `Angle between the axes: <b>${fmt(angle, 2)}°</b>${S.pairing === 'RL' ? '' : ' (cos = 3/5)'}`,
+      `Only 2 columns can pass through one TOT: each uses 2 of its 4 faces`,
+      `Right + Left cross at 90°; two of the same hand cross at 53.13°`,
+      `Faces: <b>A–D</b> on the centre TOT; <b>A1a</b>… on the 1st and 2nd TOT of each stem`,
+      ...brl,
+    ].map((t) => `<li>${t}</li>`).join('');
+    $('hint').textContent = 'Opposite arms now run on through the centre TOT as one continuous column.';
+  }
+  function look(target, dir, dist, fov = 38) { cam.fov = fov; cam.updateProjectionMatrix(); ctl.target.copy(target); cam.position.copy(target).add(dir.clone().normalize().multiplyScalar(dist)); cam.up.set(0, 1, 0); if (Math.abs(dir.clone().normalize().y) > 0.99) cam.up.set(0, 0, -1); ctl.update(); }
+
+  function build(keepView) {
+    clear(); world.rotation.set(0, 0, 0); model.position.set(0, 0, 0); model.quaternion.identity();
+    ({ one: buildOne, pair: buildPair, star: buildStar })[S.mode]();
+    $('oneCtl').hidden = S.mode !== 'one'; $('pairCtl').hidden = S.mode !== 'pair'; $('starCtl').hidden = S.mode !== 'star';
+    layers.axes.visible = $('axes').checked;
+    layers.cyl.visible = S.mode === 'one' && $('cyl').checked;
+    layers.rings.visible = S.mode === 'one' && $('rings').checked;
+    layers.nums.visible = S.mode === 'one' ? $('nums').checked : S.mode === 'star' && $('flab').checked;
+    pop.hidden = true;
+    const vb = $('views'); vb.innerHTML = '';
+    Object.keys(views).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { world.rotation.set(0, 0, 0); views[k](); [...vb.children].forEach((x) => x.classList.toggle('on', x === b)); }; vb.appendChild(b); if (!keepView && i === 0) { b.classList.add('on'); } });
+    if (!keepView) views[Object.keys(views)[0]]();
+  }
+
+  // controls
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b)); build(false); }));
+  document.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => { S.hand = b.dataset.hand; document.querySelectorAll('[data-hand]').forEach((x) => x.classList.toggle('on', x === b)); build(true); }));
+  [['n', 'nOut'], ['p', 'pOut'], ['s', 'sOut']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { S[id] = +e.target.value; $(out).textContent = e.target.value; build(true); }));
+  ['lock', 'lock2'].forEach((id) => $(id).addEventListener('change', () => build(false)));
+  $('thru').addEventListener('change', () => { S.branches = {}; build(false); });
+  $('flab').addEventListener('change', (e) => { layers.nums.visible = e.target.checked; pop.hidden = true; });
+  document.querySelectorAll('[data-pairing]').forEach((b) => b.addEventListener('click', () => { S.pairing = b.dataset.pairing; S.branches = {}; document.querySelectorAll('[data-pairing]').forEach((x) => x.classList.toggle('on', x === b)); build(true); }));
+  $('axes').addEventListener('change', (e) => { layers.axes.visible = e.target.checked; });
+  $('cyl').addEventListener('change', (e) => { layers.cyl.visible = e.target.checked; });
+  $('rings').addEventListener('change', (e) => { layers.rings.visible = e.target.checked; });
+  $('nums').addEventListener('change', (e) => { layers.nums.visible = e.target.checked; });
+
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(stage); size();
+  build(false);
+  window.twExplorer = { S, build, variants: (n) => variants(n), faces: () => Object.keys(FACES) };   // for checking from the console
+  (function loop() { requestAnimationFrame(loop); if ($('spin').checked) world.rotation.y += 0.003; ctl.update(); renderer.render(scene, cam); })();
+})();
+</script>
+</body>
+</html>
