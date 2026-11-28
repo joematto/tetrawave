@@ -39,3 +39,12 @@ The Golden Mean archive and anything in `_private/` are Joe's private material a
 ## Building in edits: buttons
 For `el-B` buttons the edit file's `html` is the whole inside of the button element (the `.wbtn` span or link, with its href), not a `.txt` box. Pasted buttons are stored as new items (`NB:` ids, `new: "button"`, with x, y, w, h and that html): build them in as `<div class="el el-B" data-eid=…>` items.
 Edited page titles are stored as `H1:title` (html = the inside of `main .page-title`, words only, x/y/w/h 0): build in by replacing the h1's inside, and update <title>, Contents and Next/Previous to match if the name changed.
+
+## Building in saved edits (28 Nov 2026)
+Edits made with the in-page Edit tool live only in Joe's browser until built into the page files; the live site
+shows only what is in the files. When Joe saves (Downloads/tetrawave-edits - <time>.json) and asks to update the
+site, build the newest file in for every page, then publish:
+`python3 src/build_in_edits.py "../Downloads/tetrawave-edits - <time>.json"` (optionally followed by page KEYs).
+It applies positions, sizes, words, titles, layers, crops and removals, writes new pictures to images/<KEY>/, and
+lists each edit in the page's data-edits-built so the browser forgets it. Check: page with saved edits applied
+(old files + localStorage) vs. the new files, side by side.
