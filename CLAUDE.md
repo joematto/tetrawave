@@ -1,0 +1,41 @@
+# Notes for Claude (TetraWave website)
+
+## "Publish" means commit + push to GitHub
+
+When Joe asks to **publish**, commit the current state of this folder and push it to
+GitHub: `origin` = https://github.com/joematto/tetrawave (branch `main`).
+(It does not mean publishing an artifact.)
+
+- Commit everything except `_to_delete/` (`originals/`, screenshots etc. are already in `.gitignore`):
+  `git add -A -- . ':(exclude)_to_delete'`
+- The site is about 100 MB in git; the largest file is ~8 MB, well within GitHub's limits
+  (100 MB per file, ~1 GB per repository recommended). Keep big masters in `originals/`.
+
+## How to push (what actually works)
+
+The Mac's SSH key (`~/.ssh`) is **not** usable from Claude's shell on this computer: that shell runs in a
+sandboxed Linux VM that cannot read `~/.ssh` and cannot open SSH connections (github.com does not even
+resolve for ssh). HTTPS `git push` from that shell is blocked too ("only git clone, git fetch and plain
+downloads from GitHub work here"). Fetch/clone from GitHub do work.
+
+What works (used 22 Nov 2026, commit 5d0c7e9):
+1. On the Mac (device shell): commit, then `git bundle create _to_delete/publish.bundle origin/main..main`
+   (git needs file-deletion permission in this folder for its lock files; ask for it once per session).
+2. Attach the repo to the cloud session with push access (`add_repo` joematto/tetrawave, access "push"),
+   shallow-clone it, stage the bundle from the Mac, then in the clone:
+   `git fetch <bundle> main:publish && git -c push.negotiate=true push origin publish:main`.
+3. Back on the Mac: `git fetch origin` (status should show `main...origin/main` in step); delete the bundle.
+
+Joe can also push himself from Terminal on the Mac: `cd ~/Documents/"Tetrawave Website" && git push`.
+Note `origin` is an HTTPS address; to use his SSH key from Terminal it would need
+`git remote set-url origin git@github.com:joematto/tetrawave.git` (not yet verified).
+
+## Golden Mean archive
+Joe keeps a running archive in "Archive - Golden Mean, Architecture & Living Forms/" (start with "00 Index.md"). When he asks to add something to it, write a new numbered note (05, 06 …) and add it to the index table. Read it when he returns to RIO/GHO, the golden ring, the 600-cell, quasicrystals, classical proportion, Fuller or living forms.
+
+## Private material (never publish)
+The Golden Mean archive and anything in `_private/` are Joe's private material and intellectual property. Both are in .gitignore: never commit, push, publish as an artifact, or share them. Anything Joe marks as his intellectual property goes in `_private/` and is treated as confidential.
+
+## Building in edits: buttons
+For `el-B` buttons the edit file's `html` is the whole inside of the button element (the `.wbtn` span or link, with its href), not a `.txt` box. Pasted buttons are stored as new items (`NB:` ids, `new: "button"`, with x, y, w, h and that html): build them in as `<div class="el el-B" data-eid=…>` items.
+Edited page titles are stored as `H1:title` (html = the inside of `main .page-title`, words only, x/y/w/h 0): build in by replacing the h1's inside, and update <title>, Contents and Next/Previous to match if the name changed.

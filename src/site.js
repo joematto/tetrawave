@@ -55,7 +55,10 @@ if (INTRO_MS) {
   // the statement fades in, holds, then fades out slowly over LINE_OUT; its last line lingers LAST_EXTRA longer before
   // it fades (its own fade, the same length, starting LAST_EXTRA later). The fades are set on the lines themselves, a
   // moment after the page opens, so that a copy of the text put back by the Edit tool gets them too.
-  const LAST_SHOW = 44000, LAST_EXTRA = 26000, FADE_AT = INTRO_IN + INTRO_STAY + INTRO_LINGER, END = FADE_AT + LINE_OUT + LAST_EXTRA;
+  // 26 Nov: the last line ("…deeper message…") now waits until 2 s after the poem has opened into verses
+  // (verses finish moving at 48.8 s from the page opening: 29.8 s roll-down end + 16 s + 3 s), so it shows at 50.8 s;
+  // its stay is kept the same length as before (LAST_EXTRA moved 6.8 s later with it)
+  const LAST_SHOW = 50800, LAST_EXTRA = 32800, FADE_AT = INTRO_IN + INTRO_STAY + INTRO_LINGER, END = FADE_AT + LINE_OUT + LAST_EXTRA;
   COIL_INTRO.animate([{ opacity: 0 }, { opacity: 1, offset: INTRO_IN / END }, { opacity: 1, offset: (END - 50) / END }, { opacity: 0 }],
     { duration: END, easing: 'linear', fill: 'forwards' });
   const t0 = performance.now();
@@ -135,12 +138,14 @@ const toc = document.getElementById('toc');
 }
 document.querySelectorAll('.toc-open').forEach((b) => b.addEventListener('click', () => { toc.hidden = false; toc.querySelector('.toc-close').focus(); }));
 toc.querySelector('.toc-close').addEventListener('click', () => { toc.hidden = true; });
-// Splash page: a click on the centre of the Spinor opens the Table of Contents (anywhere else on it, Enter as before)
+// Splash page: a click on the Φ at the very centre of the Spinor opens the Table of Contents; anywhere else on it,
+// the gold tetrahedron included, goes on to the next page (Enter) as before (28 Nov: the hidden spot was a circle 40%
+// of the symbol's width, which covered most of the tetrahedron; now just the Φ)
 {
   const sp = document.getElementById('mark');
   if (sp && document.body.classList.contains('home')) sp.addEventListener('click', (e) => {
     const r = sp.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (Math.hypot(e.clientX - cx, e.clientY - cy) > 0.2 * Math.min(r.width, r.height)) return;   // the centre: a circle 40% of the symbol's width
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) > 0.045 * Math.min(r.width, r.height)) return;   // the Φ: a circle 9% of the symbol's width
     e.preventDefault(); toc.hidden = false; toc.querySelector('.toc-close').focus();
   });
 }
@@ -756,6 +761,8 @@ function wordBurst(IN, HOLD, OUT) {
 {
   const TOUR_PAGES = 'all';                  // every page except the splash page and TOUR_SKIP (pages that fit the window never move)
   const TOUR_SKIP = ['COIL', 'WAVE', 'PRELUDE'];   // P1-S4 StarCoil (its own timed sequence), the Interlude and the Prelude quiz
+  const TOUR_SPEED_AT = { PRE: 90, P1: 45 };   // pages that scroll faster (px a second; P1-S1 90, P1-S2 45, 22 Nov)
+  const TOUR_TEXT_SLOW = { PRE: 30 };   // P1-S1: back to 30 px a second while a text box is in the middle of the window
   const TOUR_START = 3000, TOUR_IDLE = 8000, TOUR_SPEED = 30;   // wait 3 s after the page opens (21 Nov; was 4 s); resume after 8 s idle; 30 px a second
   const key = document.body.dataset.key;
   if ((TOUR_PAGES === 'all' ? !document.body.classList.contains('home') && !TOUR_SKIP.includes(key) : TOUR_PAGES.includes(key)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -765,11 +772,16 @@ function wordBurst(IN, HOLD, OUT) {
     let enabled = true; try { localStorage.removeItem('tw-autoscroll'); enabled = sessionStorage.getItem('tw-autoscroll') !== 'off'; } catch (e) { /* storage unavailable */ }   // on unless the visitor turns it off (21 Nov)
     const tl = document.querySelector('.topline'), ab = document.createElement('button');
     ab.type = 'button'; ab.className = 'auto-btn';
-    const show = () => { ab.textContent = 'Auto-scroll: ' + (enabled ? 'On' : 'Off'); ab.setAttribute('aria-pressed', String(enabled)); ab.classList.toggle('off', !enabled);
-      ab.title = enabled ? 'The page scrolls slowly by itself when you are not scrolling. Click to turn this off.' : 'Click to let the page scroll slowly by itself.'; };
+    // 26 Nov: when the visitor interrupts the scrolling (wheel, touch, click, key) the button says "Paused"; clicking it
+    // then starts the scrolling again straight away and it says "On" (it still also carries on by itself after 8 s idle)
+    let paused = false;
+    const show = () => { ab.textContent = 'Auto-scroll: ' + (enabled ? (paused ? 'Paused' : 'On') : 'Off'); ab.setAttribute('aria-pressed', String(enabled && !paused)); ab.classList.toggle('off', !enabled || paused);
+      ab.title = !enabled ? 'Click to let the page scroll slowly by itself.' : paused ? 'Paused while you scroll or click. Click to carry on scrolling now (it also carries on by itself after a few seconds).' : 'The page scrolls slowly by itself when you are not scrolling. Click to turn this off.'; };
     ab.addEventListener('click', (e) => {
-      e.stopPropagation(); enabled = !enabled; try { sessionStorage.setItem('tw-autoscroll', enabled ? 'on' : 'off'); } catch (err) { /* storage unavailable */ }
-      show(); if (enabled) later(1000); else { running = false; clearTimeout(timer); }
+      e.stopPropagation();
+      if (enabled && paused) { paused = false; show(); clearTimeout(timer); start(); return; }   // paused by the visitor: carry on now
+      enabled = !enabled; paused = false; try { sessionStorage.setItem('tw-autoscroll', enabled ? 'on' : 'off'); } catch (err) { /* storage unavailable */ }
+      show(); if (enabled) later(150); else { running = false; clearTimeout(timer); }   // turned back on: carry on scrolling straight away
     });
     ab.addEventListener('pointerdown', (e) => e.stopPropagation(), true);
     show();
@@ -782,21 +794,62 @@ function wordBurst(IN, HOLD, OUT) {
     new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     const room = () => document.documentElement.scrollHeight - innerHeight;
+    const textEls = () => [...document.querySelectorAll('.canvas > .el[data-text]')].filter((e) => (e.textContent || '').trim().length > 20);   // (looked up each time: the Edit tool may add text boxes)
+    const firstCluster = () => {   // the bottom (page y) of the first group of text boxes: boxes that follow each other with gaps under 60% of the window
+      const bx = textEls().map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; }).filter((q) => q[1] > q[0]).sort((p, q) => p[0] - q[0]);
+      if (!bx.length) return 0;
+      let end = bx[0][1];
+      for (const [t0, t1] of bx.slice(1)) { if (t0 - end > innerHeight * 0.6) break; end = Math.max(end, t1); }
+      return end;
+    };
+    const RAMP = 4000;   // every change of speed (and every start) ramps over 4 s
+    let speed = 0, rampFrom = 0, rampTo = 0, rampAt = 0;
     const step = (t) => {
       if (!running) return;
       const dt = last ? Math.min(100, t - last) : 16; last = t;
       if (document.body.classList.contains('tw-editing')) { running = false; return; }
-      y = Math.min(room(), y + TOUR_SPEED * dt / 1000);
+      let want = TOUR_SPEED_AT[key] || TOUR_SPEED;
+      if (TOUR_TEXT_SLOW[key]) {   // slow down where there is text to read: any text box on screen keeps it slow until it is completely off the top
+        const top = 0, bot = innerHeight;
+        // 26 Nov: the scroll stays slow while any text box is on the screen, and only speeds up again once the last of
+        // its text has gone off the top and is no longer visible (the 2 s-a-line allowance of 23 Nov is gone)
+        textEls().forEach((e) => {
+          const r = e.getBoundingClientRect(), on = r.height > 0 && r.bottom > top && r.top < bot;
+          if (on) want = Math.min(want, TOUR_TEXT_SLOW[key]);
+        });
+        want = Math.max(6, Math.round(want * 2) / 2);   // (half-pixel steps, so small wobbles do not restart the ramp)
+      }
+      if (want !== rampTo) { rampFrom = speed; rampTo = want; rampAt = t; }   // a new speed: ramp to it over RAMP ms
+      const f = Math.min(1, (t - rampAt) / RAMP), e = f * f * (3 - 2 * f);
+      speed = rampFrom + (rampTo - rampFrom) * e;
+      y = Math.min(room(), y + speed * dt / 1000);
       ours = true; scrollTo(0, y);
       if (y >= room() - 0.5) { running = false; return; }   // reached the bottom
       requestAnimationFrame(step);
     };
-    const start = () => { if (!enabled || running || room() < 40 || scrollY >= room() - 1) return; running = true; last = 0; y = scrollY; requestAnimationFrame(step); };
+    const start = () => { if (!enabled || running || room() < 40 || scrollY >= room() - 1) return; running = true; if (paused) { paused = false; show(); } last = 0; y = scrollY; speed = 0; rampFrom = 0; rampTo = -1; requestAnimationFrame(step); };
     const later = (ms) => { clearTimeout(timer); timer = setTimeout(start, ms); };
-    const pause = () => { running = false; if (enabled) later(TOUR_IDLE); };
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
-    addEventListener('scroll', () => { if (ours) { ours = false; return; } if (running && Math.abs(scrollY - y) > 2) pause(); }, { passive: true });
-    const TOUR_START_AT = { SKETCH: 12000 };   // pages that wait longer before scrolling (P1-S5: 12 s, while its drawings fade in)
+    const pause = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('.auto-btn')) return;   // the Auto-scroll button itself is not an interruption
+      if (running && enabled) { paused = true; show(); }
+      running = false; if (enabled) later(TOUR_IDLE);
+    };
+    // 28 Nov: when the visitor scrolls the page themselves (mouse wheel or trackpad, a finger drag, the scrollbar, or the
+    // arrow / Page / space keys), auto-scroll turns Off and stays off, page to page, until they turn it back on with
+    // the button. A click or another key only pauses it, as before.
+    const turnOff = () => {
+      if (!enabled) return;
+      enabled = false; paused = false; running = false; clearTimeout(timer);
+      try { sessionStorage.setItem('tw-autoscroll', 'off'); } catch (err) { /* storage unavailable */ }
+      show();
+    };
+    const SCROLL_KEYS = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Spacebar', 'Home', 'End'];
+    addEventListener('wheel', turnOff, { passive: true, capture: true });
+    addEventListener('touchmove', turnOff, { passive: true, capture: true });
+    addEventListener('keydown', (e) => { if (SCROLL_KEYS.includes(e.key) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '')) turnOff(); else pause(e); }, { capture: true });
+    ['touchstart', 'pointerdown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
+    addEventListener('scroll', () => { if (ours) { ours = false; return; } if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
+    const TOUR_START_AT = { SKETCH: 12000, PRE: 2000 };   // pages with their own start (P1-S5: 12 s, while its drawings fade in; P1-S1: 2 s)
     later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
   }
 }
@@ -899,7 +952,7 @@ if (!TW_FRAMED) {
       const w = document.createElement('div'); w.className = 'quiz-win';
       const read = qIns().map(readOf).find(Boolean);   // a page to read about Pythagoras, under the Greek
       pic.querySelectorAll('.quiz-url').forEach((x) => x.remove());
-      w.innerHTML = `<div class="qw-row"><span class="qw-greek" lang="el">ΜΠΟΡΕΙΤΕ ΝΑ ΕΙΣΕΛΘΕΤΕ<small class="qw-trans" lang="en">(You may Pass...)</small></span><a class="qw-go" href="${href}" aria-label="You may enter: go on to the next page"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>` +
+      w.innerHTML = `<div class="qw-row"><span class="qw-greek" lang="el">ΜΠΟΡΕΙΤΕ ΝΑ ΕΙΣΕΛΘΕΤΕ<small class="qw-trans" lang="en">(You May Enter!)</small></span><a class="qw-go" href="${href}" aria-label="You may enter: go on to the next page"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>` +
 ''   /* 21 Nov: no Pythagoras link on the win; it shows while only the first answer is right */;
       pic.appendChild(w);
       // leaving: fade the whole window to black over 1 s, then go on (the Interlude fades in from black)

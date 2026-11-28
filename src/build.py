@@ -24,16 +24,16 @@ OUTLINE = [
         ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'),
         ('SKETCH', '2D Exploratory & Inception Sketches', '2d-exploratory-inception-sketches.html')]),
     ('Part II · The Geometry', [('P2', 'Geometric Unity Across Dimensions', 'part-2-the-geometry.html'),
-        ('TETRA', 'Tetrahedron Fascination', 'tetrahedron-fascination.html'),
-        ('MODEL', '3D Exploration Models', '3d-exploration-models.html'),
+        ('TETRA', 'Tetrahedron Fascination!!', 'tetrahedron-fascination.html'),
+        ('MODEL', 'Models', '3d-exploration-models.html'),
         ('BUILD', 'Tetrawave Build Sequence', 'tetrawave-build-sequence.html'),
         ('TILT', '“TOT” Tilt Angle & Cylindrical Analysis', 'tilt-angle-analysis.html'),
         ('DRAW2D', '2D Analytical Drawings', '2d-analytical-drawings.html'),
-        ('GOLD', 'PHI is an Artifact', 'the-golden-section-is-an-artifact.html'),
+        ('GOLD', 'Is PHI an Artifact of TetraWave?', 'the-golden-section-is-an-artifact.html'),
         ('GRID', '11:11', '11-11-grid.html'),
         ('CAD', '3D Exploration CAD Models', '3d-exploration-cad-models.html'),
         ('HELIX', 'Tetra-Helix 2D Drawing Methods', 'tetra-helix-2d-drawing-methods.html')]),
-    ('Part III · One Form, Many Shapes', [('P3', 'One Form, Many Shadows', 'part-3-one-form-many-shadows.html'), ('SLICE', 'Slicing the Form', 'slicing-the-form.html'),
+    ('Part III · One Unique Form, Countless Correlations', [('P3PRE', 'Prelude', 'part-3-prelude.html'), ('P3', 'One Form, Many Shadows', 'part-3-one-form-many-shadows.html'), ('SLICE', 'Slicing the Form', 'slicing-the-form.html'),
         ('CADUC', 'Caduceus – Ida, Pingala, Sushumna', 'caduceus.html'), ('DNA', 'DNA', 'dna.html'), ('SHEN', 'Egyptian Shen', 'egyptian-shen.html'), ('CROP', 'Crop Circles', 'crop-circles.html'),
         ('GIZA', 'Pyramid of Giza', 'pyramid-of-giza.html'), ('DOME', 'Dome of the Rock', 'dome-of-the-rock.html'), ('STONE', 'Stonehenge & Thornborough', 'stonehenge-thornborough.html'),
         ('DC', 'Washington DC', 'washington-dc.html')]),
@@ -534,7 +534,7 @@ def coil_text(it, inner, a):
 NO_FADE = {'TETRA', 'P2'}
 # items that are there as the page opens and then fade out: 'fade' or 'stay,fade' in milliseconds
 # Pages made here (not on the Wix site): they start as an empty page, ready for pictures and text added with the Edit tool
-NEW_PAGES = {'GOLD', 'DRAW2D'}
+NEW_PAGES = {'GOLD', 'DRAW2D', 'P3PRE'}
 
 # Extra space (px) between a page's lowest item and the Previous / Next blocks, on top of the usual 40px
 PAGE_END = {'TILT': '<section class="explorer" aria-label="Tetrahelix Explorer">\n<h2 class="explorer-title">Tetrahelix Explorer</h2>\n<p class="explorer-sub">Turn the models with the mouse: a single column in its cylinder with a ring at each vertex, right- and left-handed columns crossing at 90°, and the 4-arm star. <a href="tetrahelix-explorer.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame" src="tetrahelix-explorer.html?embed" title="Tetrahelix Explorer: interactive 3D models" loading="lazy"></iframe>\n</section>\n<section class="explorer" aria-label="Enantiomorphic Tetrahelices Crossing at Right Angles" style="margin-top:1000px">\n<h2 class="explorer-title">Enantiomorphic Tetrahelices Crossing at Right Angles</h2>\n<p class="explorer-sub">The construction drawn step by step with compass and straightedge: from a circle of radius 1 to the TOT, face-bonded pairs, the extended tetrahelix, and a left- and right-handed tetrahelix crossing at 90°. <a href="tetra-construction.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame anim-frame" src="tetra-construction.html?embed" title="Animation: drawing the tetrahedron and tetrahelix with compass and straightedge" loading="lazy"></iframe>\n</section>'}   # P2-S5: the Tetrahelix Explorer, then the construction animation (tetrahelix-explorer.html) at the foot of the page
@@ -575,7 +575,7 @@ HOOKS = {
 
 for part, pages in OUTLINE[1:]:
     for key, title, fname in pages:
-        heading = '3D Exploration' if key == 'MODEL' else title
+        heading = title
         fade = ''   # page titles are there as the page opens, on every page (no fade)
         body = f'<h1 class="page-title"{fade}><span class="k">{key}</span>{E(heading)}</h1>\n'
         if key == 'HELIX':   # page heading reads "Drawing a 2D Tetra-Helix" (Contents keeps the section's full name)
@@ -586,10 +586,13 @@ for part, pages in OUTLINE[1:]:
             body = body.replace('<h1 class="page-title">', '<h1 class="page-title" style="position:relative;left:3px">', 1)   # (now the same size as every page title)
         if key == 'PRE':    # page heading on two lines: "An Art Portfolio", then "For Architecture Schools" at half the size (Contents keeps the full name)
             body = re.sub(r'(<span class="k">PRE</span>)[^<]*</h1>', r'\1An Art Portfolio<span class="h1-sub">For Architecture Schools</span></h1>', body, count=1)
+        if key == 'TETRA':  # "A Life-long" above the title, 60% smaller (26 Nov)
+            body = body.replace('<h1 class="page-title">', '<h1 class="page-title" style="position:relative;top:12px">', 1)   # 12px lower (28 Nov)
+            body = body.replace('<span class="k">TETRA</span>', '<span class="k">TETRA</span><span class="t-pre" style="display:block;font-size:.4em;margin-bottom:.15em">A Life-long</span>', 1)
         if key == 'GOLD':   # the Phi symbol under the title
-            body = body.replace('PHI is an Artifact</h1>', 'PHI is an Artifact<span class="phi-sym" aria-label="Phi">&#934;</span></h1>', 1)
+            body = body.replace('Is PHI an Artifact of TetraWave?</h1>', 'Is PHI an Artifact of TetraWave?<span class="phi-sym" aria-label="Phi">&#934;</span></h1>', 1)
         if key == 'COIL':   # page heading reads "First Download Transmission" (Contents keeps the section's full name)
-            body = re.sub(r'(<span class="k">COIL</span>)[^<]*</h1>', r'\1First &ldquo;Download&rdquo; Transmission!?<span class="subtitle">A Message within a Message?</span></h1>', body, count=1)
+            body = re.sub(r'(<span class="k">COIL</span>)[^<]*</h1>', r'\1First &ldquo;Download&rdquo; Transmission!?</h1>', body, count=1)
             body = body.replace('<h1 class="page-title">', '<h1 class="page-title" style="position:relative">', 1)   # the subtitle hangs below it
         if key == 'P1':   # "Crisis" fades in with the whitepaper PDF icon, after the centre photo
             # the page heading is "Kundalini" with "Energy" under it at 18 pt (the Contents menu still says "Kundalini Crisis")

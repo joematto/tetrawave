@@ -47,7 +47,7 @@
   .dash  { stroke-dasharray: 7 5; }
   .dot   { stroke-dasharray: 1.5 4; stroke-linecap: round; }
   .arrow { marker-end: url(#arr); }
-  .face  { fill: rgba(140, 200, 120, .28); stroke: none; }
+  .face  { fill: rgba(242, 204, 48, .45); stroke: none; }   /* highlight yellow, slightly see-through */
   .faceb { fill: rgba(44, 139, 230, .16); stroke: none; }
   .facer { fill: rgba(222, 80, 96, .16); stroke: none; }
   text { font-family: Helvetica, Arial, sans-serif; fill: var(--ink); }
@@ -542,6 +542,40 @@ sheets[sheets.length - 1].end = Infinity;
    Tools overlay (compass / straightedge)
    ====================================================================== */
 const tool = { compass: null, ruler: null, pencil: null };
+// 27 Nov: a simple but realistic drafting compass. A knurled handle on top of the hinge; two tapered steel legs; the
+// pivot leg ends in a fine needle point (N); the drawing leg ends in a clamp holding a sharpened pencil (wood cone,
+// graphite tip) at P. All sizes are in drawing units, so the compass scales with the sheet like the rest.
+function drawCompass(N, H, P, up) {
+  const STEEL = '#c3c9d1', EDGE = '#5b626b', DARK = '#2a2d33';
+  const poly = (pts, fill, stroke = EDGE, sw = 0.9) => mk('path', { d: 'M' + pts.map(pt).join('L') + 'Z', fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, toolsG);
+  const piece = (a, b, wa, wb, fill, stroke, sw) => {   // a tapered strip from a (width wa) to b (width wb)
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, v = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    return poly([[a[0] + v[0] * wa / 2, a[1] + v[1] * wa / 2], [b[0] + v[0] * wb / 2, b[1] + v[1] * wb / 2], [b[0] - v[0] * wb / 2, b[1] - v[1] * wb / 2], [a[0] - v[0] * wa / 2, a[1] - v[1] * wa / 2]], fill, stroke, sw);
+  };
+  // the pivot leg: steel, then a small collar and the needle
+  const nB = lerp(H, N, 0.84), nC = lerp(H, N, 0.88);
+  piece(H, nB, 0.06, 0.036, STEEL);
+  piece(nB, nC, 0.046, 0.046, '#9aa1aa');
+  mk('path', { d: 'M' + pt(nC) + 'L' + pt(N), stroke: DARK, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, toolsG);
+  // the drawing leg: steel, a clamp, then the pencil: sharpened wood and a graphite point
+  const pB = lerp(H, P, 0.64), pC = lerp(H, P, 0.72), pW = lerp(H, P, 0.93);
+  piece(H, pB, 0.06, 0.04, STEEL);
+  piece(pB, pC, 0.062, 0.062, '#8d949d');
+  piece(pC, pW, 0.05, 0.016, '#e8cc95', '#9c7d47', 0.8);   // the wood, sharpened to a cone
+  piece(pW, P, 0.016, 0.002, '#3a3a3d', '#26262a', 0.6);   // the graphite point
+  // the hinge, and the knurled handle above it
+  const T = [H[0] + up[0] * 0.26, H[1] + up[1] * 0.26], hb = [H[0] + up[0] * 0.05, H[1] + up[1] * 0.05];
+  piece(hb, T, 0.075, 0.075, '#b5bcc5');
+  const L = 0.21, v = [-up[1], up[0]];
+  for (let i = 1; i < 9; i++) {   // the knurl: fine cross-hatched grooves round the grip
+    const c = [hb[0] + up[0] * L * i / 9, hb[1] + up[1] * L * i / 9], w = 0.034, sk = 0.022;
+    mk('path', { d: 'M' + pt([c[0] - v[0] * w - up[0] * sk, c[1] - v[1] * w - up[1] * sk]) + 'L' + pt([c[0] + v[0] * w + up[0] * sk, c[1] + v[1] * w + up[1] * sk]), stroke: '#6b727b', 'stroke-width': 0.8, fill: 'none' }, toolsG);
+    mk('path', { d: 'M' + pt([c[0] + v[0] * w - up[0] * sk, c[1] + v[1] * w - up[1] * sk]) + 'L' + pt([c[0] - v[0] * w + up[0] * sk, c[1] - v[1] * w + up[1] * sk]), stroke: '#6b727b', 'stroke-width': 0.8, fill: 'none' }, toolsG);
+  }
+  piece(T, [T[0] + up[0] * 0.025, T[1] + up[1] * 0.025], 0.06, 0.045, '#9aa1aa');   // the handle's rounded cap
+  mk('circle', { cx: X(H), cy: Y(H), r: 6.5, fill: '#d6dbe1', stroke: EDGE, 'stroke-width': 1.1 }, toolsG);   // the hinge
+  mk('circle', { cx: X(H), cy: Y(H), r: 2.2, fill: EDGE }, toolsG);
+}
 function drawTool(info) {
   while (toolsG.firstChild) toolsG.removeChild(toolsG.firstChild);
   if (!info) return;
@@ -562,11 +596,7 @@ function drawTool(info) {
     let nx = 0, ny = 1;
     if (d > 1e-6) { nx = -(Pp[1] - N[1]) / d; ny = (Pp[0] - N[0]) / d; if (ny < 0) { nx = -nx; ny = -ny; } }
     const h = Math.sqrt(Math.max(Lg * Lg - d * d / 4, 0.01)), H = [M[0] + nx * h, M[1] + ny * h];
-    mk('path', { class: 'tool', d: 'M' + pt(N) + 'L' + pt(H) + 'L' + pt(Pp) }, toolsG);
-    mk('path', { class: 'tool', d: 'M' + pt(H) + 'L' + pt([H[0] + nx * 0.2, H[1] + ny * 0.2]), 'stroke-width': 5 }, toolsG);
-    mk('circle', { class: 'tool2', cx: X(H), cy: Y(H), r: 5 }, toolsG);
-    mk('circle', { cx: X(N), cy: Y(N), r: 2.5, fill: '#6f7782' }, toolsG);
-    mk('circle', { cx: X(Pp), cy: Y(Pp), r: 4, class: 'pencil' }, toolsG);
+    drawCompass(N, H, Pp, [nx, ny]);
   }
 }
 

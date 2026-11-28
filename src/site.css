@@ -454,7 +454,7 @@ html.scrolled .pager-top a { background: rgba(6,7,12,.72); }
    It is an ordinary text box on the page, so the Edit tool can move it and edit its words; its style is on the paragraph. */
 .js .coil-intro { opacity: 0; pointer-events: none; }
 .tw-editing .coil-intro { opacity: 1 !important; pointer-events: auto; }   /* always showing while editing */
-.tw-editing .page-title { pointer-events: none; }   /* so the opening line under the title can be clicked while editing */
+.tw-editing .page-title { width: fit-content; max-width: 800px; margin-left: auto; margin-right: auto; }   /* (27 Nov) the title can be double-clicked to edit it; while editing it covers only its own words, so text beside it can still be clicked */
 @media (prefers-reduced-motion: reduce) { .coil-intro { display: none; } }
 
 /* Auto-scroll on/off (js/site.js): top right, just left of the ToolBox (where the ToolBox sits when it is hidden) */
@@ -538,7 +538,9 @@ html.tw-hosting body > :not(#tw-frame) { visibility: hidden !important; }
 .quiz-win .qw-row .qw-greek { display: block; max-width: none; }
 .quiz-win .qw-row .qw-go { position: absolute; top: calc(100% + 14px); left: 0; right: 0; margin: 0 auto; }
 /* Prelude: the secret hot spot over the tetrahedron in Pythagoras's hand (js/site.js) - no sign of it at all */
-.quiz-pic .tetra-key { position: absolute; left: 36%; top: 0; width: 22%; height: 9%;   /* the Tetractys over his head (21 Nov; was the tetrahedron in his hand) */ z-index: 4; cursor: default; }
+.quiz-pic .tetra-key { position: absolute; left: 36%; top: 0; width: 22%; height: 31%; z-index: 4; cursor: default;
+  /* the Tetractys over his head (21 Nov), and since 26 Nov also his face, hair and beard: the box is cut to that shape */
+  clip-path: polygon(0 0, 100% 0, 100% 29%, 91% 29%, 91% 71%, 84% 71%, 84% 100%, 20% 100%, 20% 71%, 7% 71%, 7% 29%, 0 29%); }
 .tw-editing .quiz-pic .tetra-key { display: none; }
 /* Splash page: the word TetraWave at the top is also a way in (to the Prelude) */
 .hero-small a.hs-big { color: inherit; text-decoration: none; }
@@ -598,3 +600,4 @@ html.nums-wait body:not(.tw-editing) .img-no { visibility: hidden; }   /* index 
 .explorer-title .explorer-subline { display: block; margin-top: 6px; font-size: .55em; letter-spacing: .04em; color: var(--pale); }   /* P2-S5: a smaller line under a frame's title */
 .canvas > .explorer-head { text-align: center; }   /* P2-S5: the Explorer's title and line, an editable text box above its frame */
 .canvas > .explorer-head .explorer-sub { margin-bottom: 0; }
+.quiz-win .qw-greek .qw-trans { font-size: 1em; }   /* Prelude: "(You May Enter!)" twice its former size (23 Nov) */

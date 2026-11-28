@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<style>body{background:#05060b}</style>
+<!-- Page key: WAVE  ·  an interlude between the Prelude and Part I: the galaxy and one line -->
+<title>Catch the Wave · TetraWave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=20261123095300">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('tw-tools')==='on')document.documentElement.classList.add('tools-on')}catch(e){}</script>
+</head>
+<body class="inner wave-page" data-key="WAVE">
+<script>/* arriving after a fade to black (tw-fadein holds the seconds): start black and fade in */
+try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); if (fs) { sessionStorage.removeItem('tw-fadein'); const k = document.createElement('div'); k.style.cssText = 'position:fixed;inset:0;background:#000;opacity:1;z-index:2147483000;transition:opacity ' + fs + 's ease-out;pointer-events:none'; document.body.appendChild(k); requestAnimationFrame(() => requestAnimationFrame(() => { k.style.opacity = '0'; setTimeout(() => k.remove(), fs * 1000 + 100); })); } } catch (e) { /* storage unavailable */ }
+</script>
+
+<video class="bg" autoplay muted loop playsinline poster="video/background-poster.jpg" aria-hidden="true"><source src="video/background.mp4" type="video/mp4"></video>
+<div class="veil" aria-hidden="true"></div>
+<video class="surf-video" autoplay muted loop playsinline poster="https://static.wixstatic.com/media/9c79f0_dd10835563684ae093316fe4ab9ac50bf000.jpg" aria-hidden="true"><source src="https://video.wixstatic.com/video/9c79f0_dd10835563684ae093316fe4ab9ac50b/1080p/mp4/file.mp4" type="video/mp4"></video>
+<header class="bar bar-inner"><div class="topline">
+  <a class="tl-link" href="about-me.html">About Me</a>
+  <div class="sound">
+    <button class="sound-btn" type="button" aria-pressed="false" aria-label="Play sound: White Winds"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4l10 6-10 6z"/><path class="i-pause" d="M5 4h4v12H5zM11 4h4v12h-4z"/></svg></button>
+    <span class="sound-label">Sound</span>
+    <audio id="sound" preload="none" loop><source src="audio/white-winds.mp3" type="audio/mpeg"><source src="https://music.wixstatic.com/mp3/9c79f0_10475247e07343a38bf0dcd2472a76ec.mp3" type="audio/mpeg"></audio>
+  </div>
+  <a class="tl-link" href="contact.html">Contact</a>
+  <span class="tl-dev"><button type="button" class="tb-btn" aria-expanded="false" title="ToolBox (Ctrl+Option+T turns it on and off)">ToolBox ▾</button><span class="tb-menu"><a href="#edit" data-edit-toggle title="Edit: drag pictures and text boxes, resize pictures by their handles, then Save">Edit</a><a href="#text" data-text-add title="Text: click anywhere on the page to add a new text box there and type in it">Text</a><a href="#upload" data-upload-toggle title="Upload: a tray to drop pictures and PDFs onto, then drag them onto the page">Upload</a><a href="#guide" data-guide-toggle title="Vertical alignment guide">Guide</a><a href="#symmetry" data-sym-toggle title="Symmetry guides: a centre line and two lines equally either side">Symmetry</a><a href="#margins" data-margins-toggle title="Margins: fixed lines on the page, centre at 490 (the page centre) and dotted margins 400 either side (span 800)">Margins</a><a href="#grid" data-grid-toggle title="Media Matrix: every picture on the site, by page and picture number">Media Matrix</a><a href="#type" data-typepal-toggle title="Fonts: floating palette of every lettering style">Fonts</a><a href="#ruler" data-ruler-toggle>Ruler</a><a href="#" data-tools-off class="tb-off" title="Hide the ToolBox in this browser (Ctrl+Option+T brings it back)">Turn ToolBox off</a></span></span>
+  <div class="toc-box"><p class="addr">Interlude</p></div>
+  <a class="brand" href="index.html"><span>TetraWave</span><small>&amp; The StarGate Poems · 1987–1990</small></a>
+</div></header><nav class="pager-top" aria-label="Previous and next"><a class="prev" href="prelude.html" title="Previous: Prelude">Previous</a><a class="next" href="pre-kundalini-artwork.html" title="Next: An Art Portfolio for Architecture Schools">Next</a></nav><nav class="toc" id="toc" hidden><div class="toc-inner">
+<a class="toc-close" href="index.html">Home</a>
+<p class="toc-title">Contents</p>
+<span class="tl-dev toc-dev"><button type="button" class="tb-btn" aria-expanded="false" title="ToolBox (Ctrl+Option+T turns it on and off)">ToolBox ▾</button><span class="tb-menu"><a href="#edit" data-edit-toggle title="Edit: drag pictures and text boxes, resize pictures by their handles, then Save">Edit</a><a href="#text" data-text-add title="Text: click anywhere on the page to add a new text box there and type in it">Text</a><a href="#upload" data-upload-toggle title="Upload: a tray to drop pictures and PDFs onto, then drag them onto the page">Upload</a><a href="#guide" data-guide-toggle title="Vertical alignment guide">Guide</a><a href="#symmetry" data-sym-toggle title="Symmetry guides: a centre line and two lines equally either side">Symmetry</a><a href="#margins" data-margins-toggle title="Margins: fixed lines on the page, centre at 490 (the page centre) and dotted margins 400 either side (span 800)">Margins</a><a href="#grid" data-grid-toggle title="Media Matrix: every picture on the site, by page and picture number">Media Matrix</a><a href="#type" data-typepal-toggle title="Fonts: floating palette of every lettering style">Fonts</a><a href="#ruler" data-ruler-toggle>Ruler</a><a href="#" data-tools-off class="tb-off" title="Hide the ToolBox in this browser (Ctrl+Option+T brings it back)">Turn ToolBox off</a></span></span>
+<div class="toc-part"><p class="toc-part-name">Front</p><ul>
+<li><a href="index.html"><span class="k">HOME</span>Home</a></li>
+<li><a href="prelude.html"><span class="k">PRELUDE</span>Prelude</a></li>
+<li><a href="wave.html" aria-current="page"><span class="k">WAVE</span>Catch the Wave</a></li>
+<li><a href="about-me.html"><span class="k">ABOUT</span>About Me</a></li>
+<li><a href="contact.html"><span class="k">CONTACT</span>Contact</a></li>
+</ul></div>
+<div class="toc-part"><p class="toc-part-name">Part I · The Awakening</p><ul>
+<li><a href="pre-kundalini-artwork.html" ><span class="k">PRE</span><span class="idx" title="Part I, Section 1">1</span>An Art Portfolio for Architecture Schools</a></li>
+<li><a href="part-1-kundalini-crisis.html"><span class="k">P1</span><span class="idx" title="Part I, Section 2">2</span>Kundalini Crisis</a></li>
+<li><a href="post-kundalini-artwork.html"><span class="k">POST</span><span class="idx" title="Part I, Section 3">3</span>Open Mind Sketches – Post Kundalini</a></li>
+<li><a href="starcoil-1st-download-message.html"><span class="k">COIL</span><span class="idx" title="Part I, Section 4">4</span>StarCoil-1st Download Transmission</a></li>
+<li><a href="2d-exploratory-inception-sketches.html"><span class="k">SKETCH</span><span class="idx" title="Part I, Section 5">5</span>2D Exploratory &amp; Inception Sketches</a></li>
+</ul></div>
+<div class="toc-part"><p class="toc-part-name">Part II · The Geometry</p><ul>
+<li><a href="part-2-the-geometry.html"><span class="k">P2</span><span class="idx" title="Part II, Section 1">1</span>Geometric Unity Across Dimensions</a></li>
+<li><a href="tetrahedron-fascination.html"><span class="k">TETRA</span><span class="idx" title="Part II, Section 2">2</span>Tetrahedron Fascination</a></li>
+<li><a href="3d-exploration-models.html"><span class="k">MODEL</span><span class="idx" title="Part II, Section 3">3</span>3D Exploration Models</a></li>
+<li><a href="tetrawave-build-sequence.html"><span class="k">BUILD</span><span class="idx" title="Part II, Section 4">4</span>Tetrawave Build Sequence</a></li>
+<li><a href="tilt-angle-analysis.html"><span class="k">TILT</span><span class="idx" title="Part II, Section 5">5</span>Cylindrical Geometry – “TOT” Tilt Angle</a></li>
+<li><a href="2d-analytical-drawings.html"><span class="k">DRAW2D</span><span class="idx" title="Part II, Section 6">6</span>2D Analytical Drawings</a></li>
+<li><a href="the-golden-section-is-an-artifact.html"><span class="k">GOLD</span><span class="idx" title="Part II, Section 7">7</span>PHI is an Artifact</a></li>
+<li><a href="11-11-grid.html"><span class="k">GRID</span><span class="idx" title="Part II, Section 8">8</span>11:11</a></li>
+<li><a href="3d-exploration-cad-models.html"><span class="k">CAD</span><span class="idx" title="Part II, Section 9">9</span>3D Exploration CAD Models</a></li>
+<li><a href="tetra-helix-2d-drawing-methods.html"><span class="k">HELIX</span><span class="idx" title="Part II, Section 10">10</span>Tetra-Helix 2D Drawing Methods</a></li>
+</ul></div>
+<div class="toc-part"><p class="toc-part-name">Part III · One Unique Form, Countless Correlations</p><ul>
+<li><a href="part-3-prelude.html"><span class="k">P3PRE</span><span class="idx" title="Part III, Section 1">1</span>Prelude</a></li>
+<li><a href="part-3-one-form-many-shadows.html"><span class="k">P3</span><span class="idx" title="Part III, Section 2">2</span>One Form, Many Shadows</a></li>
+<li><a href="slicing-the-form.html"><span class="k">SLICE</span><span class="idx" title="Part III, Section 3">3</span>Slicing the Form</a></li>
+<li><a href="caduceus.html"><span class="k">CADUC</span><span class="idx" title="Part III, Section 4">4</span>Caduceus – Ida, Pingala, Sushumna</a></li>
+<li><a href="dna.html"><span class="k">DNA</span><span class="idx" title="Part III, Section 5">5</span>DNA</a></li>
+<li><a href="egyptian-shen.html"><span class="k">SHEN</span><span class="idx" title="Part III, Section 6">6</span>Egyptian Shen</a></li>
+<li><a href="crop-circles.html"><span class="k">CROP</span><span class="idx" title="Part III, Section 7">7</span>Crop Circles</a></li>
+<li><a href="pyramid-of-giza.html"><span class="k">GIZA</span><span class="idx" title="Part III, Section 8">8</span>Pyramid of Giza</a></li>
+<li><a href="dome-of-the-rock.html"><span class="k">DOME</span><span class="idx" title="Part III, Section 9">9</span>Dome of the Rock</a></li>
+<li><a href="stonehenge-thornborough.html"><span class="k">STONE</span><span class="idx" title="Part III, Section 10">10</span>Stonehenge &amp; Thornborough</a></li>
+<li><a href="washington-dc.html"><span class="k">DC</span><span class="idx" title="Part III, Section 11">11</span>Washington DC</a></li>
+</ul></div>
+<div class="toc-part"><p class="toc-part-name">Part IV · The Implications</p><ul>
+<li><a href="part-4-the-implications.html"><span class="k">P4</span><span class="idx" title="Part IV, Section 1">1</span>The Implications</a></li>
+<li><a href="christ-conscious-vesica-piscis.html"><span class="k">VESICA</span><span class="idx" title="Part IV, Section 2">2</span>Christ Conscious – Vesica Piscis</a></li>
+<li><a href="toroids-planet-human.html"><span class="k">TORUS</span><span class="idx" title="Part IV, Section 3">3</span>Toroids – Planet &amp; Human</a></li>
+</ul></div>
+</div></nav>
+<main class="page wave-main">
+<!-- Interlude "Surf's UP!" (jrm, October 1986), as on the Wix page /surf-s-up: the poem in light italic Helvetica,
+     each word on its own line, over that page's wave video, which is laid over the rotating galaxy (screen blend). -->
+<div class="surf" role="img" aria-label="Surf's UP! Evolution is a Wave of Revisions Moving Back In time.... CATCH THE WAVE! (jrm, October 1986)">
+<div class="surf-poem" aria-hidden="true">
+<p class="s-title">Surf<span class="s-apos">'</span>s UP!</p>
+<p class="s-evo">Evolution</p><p>is a Wave</p><p class="s-ofrev">of Revisions</p><p>Moving</p><p><span class="s-back">Back</span></p><p>In time<span class="s-dots">....</span></p>
+<p class="s-catch">CATCH THE WAVE!</p>
+<p class="s-sig">jrm&nbsp; -&nbsp; <small>October 1986</small></p>
+</div>
+</div>
+</main>
+<style>
+  /* the wave video from the Wix page, over the galaxy; its dark parts drop away (screen) so the galaxy shows through */
+  .surf-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; mix-blend-mode: screen; opacity: .9; pointer-events: none;
+    filter: brightness(.75) contrast(1.6); }   /* crush the video's dark grey to true black, so only the light ribbons show (no haze over the galaxy) */
+  .wave-main { display: flex; justify-content: center; }
+  .wave-page .pager { display: none; }   /* no bottom navigation: the interlude moves on by itself */
+  .surf-poem { width: max-content; margin: 0 auto; padding: 66px 0 30px; font: italic 400 25.2px/1.2 Helvetica, Arial, sans-serif; color: #fff; text-shadow: 0 0 10px rgba(0, 0, 0, .55); transform: translateX(var(--surf-x, -40px)); }
+  .surf-poem p { margin: 0 0 30px; }
+  .surf-poem > p:not(.s-title) { position: relative; left: 22px; }   /* the lines under the title sit 22px further right */
+  .surf-poem .s-title { font-size: 52.8px; margin: 0 0 60px -5px; }   /* 20% larger (21 Nov); the lines below start 12px lower */
+  .surf-poem .s-dots { font-size: 27.6px; }
+  .surf-poem .s-evo { font-size: 27.6px; }   /* the same size as CATCH THE WAVE! */
+  .surf-poem .s-catch { font-size: 33.1px; margin: 70px 0 32px; }
+  .surf-poem .s-sig { font-size: 20px; }   /* the signature, 45px further right than the other lines */
+  .surf-poem > p.s-sig { left: var(--sig-x, 67px); }   /* centred under CATCH THE WAVE! (set by the script below) */
+  .surf-poem .s-sig small { font-size: 17.4px; }
+  .surf-poem .s-back { display: inline-block; transition: transform 1.4s cubic-bezier(.45, 0, .2, 1); }
+  .surf-poem .s-back.slid { transform: translateX(-100%); }
+  .js .surf-poem > p { opacity: 0; animation: surf-in 4s ease-in-out both; }   /* each line fades in, one after another */
+  .js .surf-poem > p.s-catch { animation-duration: 2s; }   /* CATCH THE WAVE! fades in twice as fast */
+  .js .surf-poem > p.s-title { animation-duration: 8s; }   /* "Surf's UP!" fades in over twice as long */
+  @keyframes surf-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (max-width: 700px) { .surf-poem { transform: none; } }
+</style>
+<script>
+/* the poem's lines come in one after another, the way the words were found: title, then each line every 0.9 s,
+   CATCH THE WAVE! after a longer breath, the signature last */
+(() => {
+  const lines = [...document.querySelectorAll('.surf-poem > p')];
+  let at = 4.5, end = 0, slideAt = 0, backAt = 0;   // the page stays empty for 4.5 s, then the title; "Evolution" still at 6.4 s
+  const FADE = 4, SLIDE = 1.4;
+  // 22 Nov: after the title every line follows the one before by the same GAP; the whole run, "Evolution" to the
+  // signature, is 20% shorter than before (it was 9.3 s over 7 steps, now 7.44 s)
+  const GAP = 9.3 * 0.8 / 7;
+  lines.forEach((s) => {
+    s.style.animationDelay = at.toFixed(2) + 's';
+    if (s.querySelector('.s-back')) { backAt = at; slideAt = at + 0.9; }   // "Back" slides left 0.9 s after it starts to fade in
+    end = Math.max(end, at + FADE);
+    at += s.classList.contains('s-title') ? 1.9 : GAP;
+  });
+  const back = document.querySelector('.s-back');   // "Back" slides left by its own length (1.4 s)
+  if (back && slideAt) { setTimeout(() => back.classList.add('slid'), slideAt * 1000); end = Math.max(end, slideAt + 1.4); }
+  // the interlude plays itself: about 2 s after every word is in place, go on to the next page (not while editing)
+  setTimeout(() => {
+    if (document.body.classList.contains('tw-editing') || document.documentElement.classList.contains('tools-on') && location.hash === '#stay') return;
+    const next = document.querySelector('.pager-top .next');
+    if (!next) return;
+    // fade to black over 1 s, then go on; the next page fades in from black over 2 s
+    const k = document.createElement('div');
+    k.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;z-index:2147483000;transition:opacity 1s ease-in;pointer-events:none';
+    document.body.appendChild(k); void k.offsetWidth; k.style.opacity = '1';
+    try { sessionStorage.setItem('tw-fadein', '2'); } catch (e) { /* storage unavailable */ }
+    setTimeout(() => next.click(), 1000);
+  }, (end + 0.5) * 1000);   // 0.5 s after every word is in place (was 2 s, then 1 s)
+  // centre the poem so the apostrophe in "Surf's" sits right under the Sound button
+  const poem = document.querySelector('.surf-poem'), apos = document.querySelector('.s-apos');
+  const place = () => {
+    const btn = document.querySelector('.sound-btn'); if (!btn || !apos) return;
+    poem.style.setProperty('--surf-x', '0px');
+    const b = btn.getBoundingClientRect(), a = apos.getBoundingClientRect();
+    poem.style.setProperty('--surf-x', ((b.left + b.width / 2) - (a.left + a.width / 2)).toFixed(1) + 'px');
+  };
+  // centre the signature under CATCH THE WAVE!
+  const centreSig = () => {
+    const c = document.querySelector('.s-catch'), g = document.querySelector('.s-sig'); if (!c || !g) return;
+    const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+    poem.style.setProperty('--sig-x', '22px');
+    const cb = box(c), gb = box(g);
+    poem.style.setProperty('--sig-x', (22 + (cb.left + cb.width / 2) - (gb.left + gb.width / 2)).toFixed(1) + 'px');
+  };
+  const placeAll = () => { place(); centreSig(); };
+  placeAll(); addEventListener('resize', placeAll); if (document.fonts) document.fonts.ready.then(placeAll);
+})();
+</script>
+<nav class="pager"><a class="prev" href="prelude.html"><small>Previous</small>Prelude</a><a class="next" href="pre-kundalini-artwork.html"><small>Next</small>An Art Portfolio for Architecture Schools</a></nav>
+<footer class="foot"><p>Joseph Matto Architect AIA · TetraWave</p><p class="hint">Tip: add <code>#files</code> to this page’s address to see every image’s file name.</p></footer>
+<script src="js/toolbox.js?v=20261120144500" defer></script>
+<script src="js/site.js?v=20261123095600" defer></script>
+<script src="js/ruler.js?v=20261114082920" defer></script>
+<script src="js/typepal.js?v=20261114082920" defer></script>
+<script src="js/guide.js?v=20261114082920" defer></script>
+<script src="js/symmetry.js?v=20261114082920" defer></script>
+<script src="js/margins.js?v=20261114082920" defer></script>
+<script src="js/sortgrid.js?v=20261120144500" defer></script>
+<script src="js/edit.js?v=20261119171000" defer></script>
+</body>
+</html>

@@ -41,13 +41,22 @@
   const els = canvas ? [...canvas.querySelectorAll(':scope > .el[data-eid]')].filter((e) => !/calc/.test(e.style.left)) : [];
   const byId = new Map(els.map((e) => [e.dataset.eid, e]));
   const isText = (e) => e.hasAttribute('data-text');
+  // 27 Nov: the page title (the heading at the top of every page) can be edited too: double-click it in Edit mode.
+  // It is kept with the page's other edits under the id "H1:title" (its words only; it never moves).
+  const TITLE = document.querySelector('main .page-title');
+  if (TITLE) TITLE.dataset.eid = 'H1:title';
+  const isTitle = (e) => !!TITLE && e === TITLE;
+  const titleHTML = () => { const c = TITLE.cloneNode(true); c.querySelectorAll('.in').forEach((n) => n.classList.remove('in')); c.querySelectorAll('[contenteditable],[spellcheck]').forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); }); c.removeAttribute('contenteditable'); return c.innerHTML.replace(/ class=""/g, ''); };
+  const isBtn = (e) => e.classList.contains('el-B');   // a button (27 Nov: its words and its link can be edited)
+  const htmlOf = (e) => isText(e) ? e.querySelector('.txt') : isBtn(e) || isTitle(e) ? e : null;   // what holds an item's editable words (a button: its whole inside, so the link is kept too)
   const isPic = (e) => e.matches('figure.el-I');
   const zOf = (e) => parseInt(e.style.zIndex, 10) || 0;   // layer order: higher is in front
-  const cur = (e) => ({ x: parseFloat(e.style.left) || 0, y: +e.dataset.y || 0, w: parseFloat(e.style.width) || e.offsetWidth, h: +e.dataset.h || e.offsetHeight });
+  const cur = (e) => isTitle(e) ? { x: 0, y: 0, w: 0, h: 0 } : ({ x: parseFloat(e.style.left) || 0, y: +e.dataset.y || 0, w: parseFloat(e.style.width) || e.offsetWidth, h: +e.dataset.h || e.offsetHeight });
   const orig = new Map(els.map((e) => {
-    const img = isPic(e) ? e.querySelector('img') : null, txt = isText(e) ? e.querySelector('.txt') : null;
+    const img = isPic(e) ? e.querySelector('img') : null, txt = htmlOf(e);
     return [e.dataset.eid, { ...cur(e), imgStyle: img ? img.getAttribute('style') : null, html: txt ? txt.innerHTML : undefined, g: e.dataset.group || '', z: zOf(e) }];
   }));
+  if (TITLE) { orig.set('H1:title', { x: 0, y: 0, w: 0, h: 0, html: titleHTML(), g: '', z: 0 }); byId.set('H1:title', TITLE); }
   const same = (a, b) => !b.isNew && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) < 0.6) && (a.fit || '') === (b.fit || '')
     && (a.html === undefined || a.html === b.html) && !a.hide === !b.hide && (a.g === undefined || (a.g || '') === (b.g || '')) && (a.z === undefined || b.z === undefined || +a.z === +b.z);
   const entry = (e, v) => {   // what is stored for an item: its position, plus crop / edited text when changed
@@ -59,6 +68,7 @@
     if (g) r.g = g; else if (o.g) r.g = '';
     if (v.z !== undefined && (o.isNew || +v.z !== +o.z)) r.z = +v.z;   // moved to the front / back
     if (o.isNew && o.isText) Object.assign(r, { new: 'text', html: v.html !== undefined ? v.html : o.html });
+    else if (o.isNew && o.isBtn) Object.assign(r, { new: 'button', html: v.html !== undefined ? v.html : o.html });
     else if (o.isNew && o.moved) Object.assign(r, { new: 'moved', src: o.src, imgStyle: o.imgStyle, from: o.from });
     else if (o.isNew) Object.assign(r, { new: true, name: o.name, pw: o.pw, ph: o.ph });
     r.t = Date.now();   // when it was made: once a saved file containing it has been built in, the browser forgets it
@@ -66,6 +76,7 @@
   };
 
   function apply(e, v) {
+    if (isTitle(e)) { const o = orig.get('H1:title'), h = v.html !== undefined ? v.html : o.html; if (titleHTML() !== h) TITLE.innerHTML = h; return; }
     e.style.display = v.hide ? 'none' : '';
     if (v.g !== undefined) { if (v.g) e.dataset.group = v.g; else delete e.dataset.group; }
     if (v.z !== undefined) e.style.zIndex = v.z;
@@ -74,7 +85,7 @@
     e.style.width = v.w + 'px';
     if (!isText(e)) { e.style.height = v.h + 'px'; e.dataset.h = v.h; e.style.setProperty('--ar', v.w + '/' + Math.max(1, v.h)); }
     else if (v.h) e.dataset.h = v.h;
-    const txt = isText(e) ? e.querySelector('.txt') : null, o = orig.get(e.dataset.eid);
+    const txt = htmlOf(e), o = orig.get(e.dataset.eid);
     if (txt && txt.innerHTML !== (v.html !== undefined ? v.html : o.html)) txt.innerHTML = v.html !== undefined ? v.html : o.html;
     const img = isPic(e) ? e.querySelector('img') : null;
     if (img) {
@@ -119,6 +130,15 @@
     els.push(d); byId.set(id, d); apply(d, v);
     return d;
   }
+  function makeNewButton(id, v) {   // a button added by pasting a copied one (27 Nov)
+    const d = document.createElement('div');
+    d.className = 'el el-B'; d.dataset.eid = id;
+    d.innerHTML = v.html || '<span class="wbtn">Button</span>';
+    d.style.zIndex = 950; canvas.appendChild(d);
+    orig.set(id, { x: NaN, y: NaN, w: NaN, h: NaN, isNew: true, isBtn: true, html: '' });
+    els.push(d); byId.set(id, d); apply(d, v);
+    return d;
+  }
   function makeMoved(id, v) {   // a picture moved here from another page of the site (its own file)
     const f = document.createElement('figure');
     f.className = 'el el-I'; f.dataset.eid = id; f.dataset.file = v.src;
@@ -130,6 +150,7 @@
   }
   function restoreNew(id, v) {
     if (v.new === 'text') { makeNewText(id, v); relayout(); return; }
+    if (v.new === 'button') { makeNewButton(id, v); relayout(); return; }
     if (v.new === 'moved') { makeMoved(id, v); relayout(); return; }
     mediaGet(id).then((m) => {
       if (m) { makeNew(id, v, m); relayout(); return; }
@@ -294,12 +315,9 @@
   const builtIds = (document.body.dataset.editsBuilt || '').split(/\s+/).filter(Boolean);
   if (builtIds.length && all[KEY]) { builtIds.forEach((x) => { const [id, upTo] = x.split('@'), v = all[KEY][id]; if (v && (!upTo || (v.t || 0) <= +upTo)) { if (v.new) mediaDel(id); delete all[KEY][id]; } }); if (!Object.keys(all[KEY]).length) delete all[KEY]; save(all); }   // id@time: only the edit made by then
   if (canvas && all[KEY]) {
-    // items brought here by an earlier Move to page kept their old height and can sit far below the end of this
-    // page: bring each such batch up to the top, arranged as it was
-    const ownBottom = Math.max(0, ...els.map((e) => (+e.dataset.y || 0) + (+e.dataset.h || 0)));
-    const batches = {};
-    for (const [id, v] of Object.entries(all[KEY])) if (/^MV:/.test(id) && v.new && !v.hide) (batches[v.t] = batches[v.t] || []).push(v);
-    for (const b of Object.values(batches)) { const top = Math.min(...b.map((v) => v.y)); if (top > ownBottom + 100) b.forEach((v) => { v.y = v.y - top + 40; }); }
+    // (27 Nov: removed the step that pulled pictures brought here by Move to page back up to the top whenever they sat
+    // far below the page's own items. Move to page already puts them at the top when they arrive, and that step also
+    // undid a moved picture deliberately placed at the bottom, every time the page was opened.)
     for (const [id, v] of Object.entries(all[KEY])) {
       const e = byId.get(id), o = orig.get(id);
       if (!e && v.new) { restoreNew(id, v); continue; }       // a dropped picture not yet built in
@@ -350,6 +368,8 @@
 #tw-sel.typing { outline: none; }   /* only the orange line while typing */
 .tw-editing .canvas > .el.tw-typing * { user-select: text; -webkit-user-select: text; cursor: text; }
 .tw-editing .canvas > .el.tw-typing .txt:focus { outline: none; }
+.tw-editing main .page-title { cursor: text; } .tw-editing main .page-title:hover { outline: 1px dashed rgba(255,180,58,.6); outline-offset: 6px; }
+.tw-editing main .page-title.tw-typing { outline: 1px solid #ffb43a; outline-offset: 6px; } .tw-editing main .page-title.tw-typing * { user-select: text; -webkit-user-select: text; }
 #tw-drop { position: fixed; inset: 10px; z-index: 2147483400; pointer-events: none; border: 3px dashed #3aa0ff; border-radius: 10px;
   background: rgba(40,120,220,.12); display: flex; align-items: center; justify-content: center; font: 600 22px/1 system-ui, sans-serif; color: #cfe6ff; text-shadow: 0 1px 3px #000; }
 #tw-edit { position: fixed; right: 14px; bottom: 14px; z-index: 2147483200; width: 300px; padding: 10px 12px 11px; border-radius: 6px;
@@ -524,7 +544,8 @@
     save(all); label();
   }
   const stateOf = (e) => {
-    const st = all[KEY] && all[KEY][e.dataset.eid], txt = isText(e) ? e.querySelector('.txt') : null;
+    if (isTitle(e)) return { x: 0, y: 0, w: 0, h: 0, html: titleHTML(), g: '', z: 0 };
+    const st = all[KEY] && all[KEY][e.dataset.eid], txt = htmlOf(e);
     return { ...cur(e), ...(st && st.fit ? { fit: st.fit } : {}), ...(st && st.hide ? { hide: true } : {}), ...(txt ? { html: txt.innerHTML } : {}), g: e.dataset.group || '', z: zOf(e) };
   };
 
@@ -670,14 +691,17 @@
   const plainOf = (html) => { const d = document.createElement('div'); d.innerHTML = html; d.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,br,.yr').forEach((n) => n.after('\n')); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
   const paras = (text) => text.replace(/\r/g, '').split(/\n\s*\n|\n/).map((l) => l.trim()).filter(Boolean)
     .map((l) => '<p>' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('');
+  // what a copy holds: a text box's words, or a button's words and link (27 Nov), with its size and place
+  const clipOf = (e) => { const v = cur(e); return isBtn(e) ? { kind: 'button', html: e.innerHTML, w: v.w, h: v.h, x: v.x, y: v.y, page: KEY, t: Date.now() } : { kind: 'text', html: txtOf(e).innerHTML, w: v.w, x: v.x, y: v.y, page: KEY, t: Date.now() }; };
   function onCopy(ev, cut) {
-    if (!on || editing || !sel || !isText(sel) || /input|textarea|select/i.test((document.activeElement || {}).tagName)) return;
-    const html = txtOf(sel).innerHTML, v = cur(sel);
-    const clip = { kind: 'text', html, w: v.w, x: v.x, y: v.y, page: KEY, t: Date.now() };
-    ev.preventDefault();
-    ev.clipboardData.setData('text/plain', plainOf(html));
-    ev.clipboardData.setData('text/html', html);
-    try { ev.clipboardData.setData(MARK, JSON.stringify(clip)); } catch (err) { /* custom types not allowed here */ }
+    if (!on || editing || !sel || !(isText(sel) || isBtn(sel)) || /input|textarea|select/i.test((document.activeElement || {}).tagName)) return;
+    const clip = clipOf(sel), html = clip.html;
+    if (ev) {
+      ev.preventDefault();
+      ev.clipboardData.setData('text/plain', plainOf(html));
+      ev.clipboardData.setData('text/html', html);
+      try { ev.clipboardData.setData(MARK, JSON.stringify(clip)); } catch (err) { /* custom types not allowed here */ }
+    }
     try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (err) { /* storage unavailable */ }
     panelTip(cut ? 'Cut. Cmd+V pastes it back, here or on another page.' : 'Copied. Cmd+V pastes a copy, here or on another page.');
     if (cut) { const start = stateOf(sel), nv = { ...start, hide: true }, e = sel; select(null); apply(e, nv); relayout(); commit(e, nv, start); }
@@ -688,7 +712,7 @@
     if (editing) {   // typing: plain text in the style of the paragraph, or a copied TetraWave box as it was
       ev.preventDefault();
       let mark = null; try { mark = JSON.parse(dt.getData(MARK) || 'null'); } catch (err) { /* none */ }
-      if (mark && mark.html) document.execCommand('insertHTML', false, mark.html);
+      if (mark && mark.html && mark.kind !== 'button') document.execCommand('insertHTML', false, mark.html);
       else document.execCommand('insertText', false, dt.getData('text/plain'));
       changed(); return;
     }
@@ -701,6 +725,10 @@
     }
     if (dt.files && dt.files.length) { const r = canvas.getBoundingClientRect(); addFiles(dt.files, r.left + r.width / 2, innerHeight / 2); return; }
     if (!clip && !text.trim()) return;
+    pasteClip(clip, text);
+  }
+  function pasteClip(clip, text = '') {
+    if (clip && clip.kind === 'button') return pasteButton(clip);
     const html = clip ? clip.html : paras(text), w = clip ? clip.w : 445;
     const c = canvas.getBoundingClientRect(), s = scale();
     let x, y;
@@ -713,6 +741,32 @@
     if (clip) { clip.x = x; clip.y = y; clip.page = KEY; try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (err) { /* none */ } }
     relayout(); select(d);
     panelTip('Pasted as a new text box. Drag it into place; double-click to edit it.');
+  }
+  function pasteButton(clip) {   // a copy of a button, its words and its link (27 Nov)
+    const c = canvas.getBoundingClientRect(), s = scale();
+    let x, y;
+    if (clip.page === KEY && byId.size) { x = clip.x + 20; y = clip.y + (clip.h || 40) + 10; }   // just below the one copied
+    else { x = Math.round(((innerWidth / 2) - c.left) / s - clip.w / 2); y = Math.round((innerHeight / 2 - c.top) / s - 20); }
+    const id = 'NB:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const v = { x, y, w: clip.w || 142, h: clip.h || 40, html: clip.html };
+    const d = makeNewButton(id, v);
+    commit(d, { ...v, html: d.innerHTML }, null);
+    clip.x = x; clip.y = y; clip.page = KEY; try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (err) { /* none */ }
+    relayout(); select(d);
+    panelTip('Pasted a new button. Drag it into place; double-click to change its words; "Button link…" to change where it goes.');
+  }
+  // the panel's Copy and Paste buttons (27 Nov): the same as Cmd+C and Cmd+V, using the remembered copy
+  function copyBtn() {
+    if (!sel || !(isText(sel) || isBtn(sel))) { panelTip('Click a button or a text box first, then Copy.'); return; }
+    if (editing) endText();
+    const clip = clipOf(sel); try { localStorage.setItem(CLIP, JSON.stringify(clip)); } catch (err) { /* none */ }
+    panelTip(clip.kind === 'button' ? 'Button copied. Click Paste (or Cmd+V) for a copy, here or on another page.' : 'Text box copied. Click Paste (or Cmd+V) for a copy, here or on another page.');
+  }
+  function pasteBtn() {
+    if (editing) endText();
+    let clip = null; try { clip = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (err) { /* none */ }
+    if (!clip || !clip.html) { panelTip('Nothing copied yet: click a button or text box, then Copy.'); return; }
+    pasteClip(clip);
   }
   function startPlacing(onOff = !placing) {   // Add text: the next click on the page places a new text box
     placing = onOff && innerWidth >= 700;
@@ -736,6 +790,25 @@
     const name = [...a.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     return { key: k ? k.textContent.trim() : '', file: a.getAttribute('href'), name, where: idx ? idx.title : '' };
   }).filter((p) => p.key && p.key !== KEY && !['HOME', 'ABOUT', 'CONTACT'].includes(p.key));
+  // 27 Nov: set where the selected button(s) go: a page of the site, a web address, or nowhere ("No link")
+  function setLink(v) {
+    const list = (sels.length ? sels.slice() : sel ? [sel] : []).filter(isBtn);
+    if (!list.length) { panelTip('Click a button first (one of the boxed words), then choose where it should link to.'); return; }
+    if (editing) endText();
+    let href = v === '-' ? '' : v;
+    if (v === 'url') {
+      const old = list[0].querySelector('a.wbtn'); href = prompt('Web address for this button (for example https://…):', old && /^https?:/.test(old.getAttribute('href') || '') ? old.getAttribute('href') : 'https://');
+      if (href === null) return; href = href.trim(); if (href === 'https://') return;
+    }
+    for (const e of list) {
+      const prev = stateOf(e), w = e.querySelector('.wbtn'); if (!w) continue;
+      const n = document.createElement(href ? 'a' : 'span'); n.className = 'wbtn'; n.innerHTML = w.innerHTML;
+      if (href) { n.setAttribute('href', href); if (/^https?:/.test(href)) { n.target = '_blank'; n.rel = 'noopener'; } }
+      w.replaceWith(n);
+      commit(e, stateOf(e), prev);
+    }
+    panelTip(href ? `Linked ${list.length > 1 ? list.length + ' buttons' : 'the button'} to ${href}. Save to keep it.` : 'Link removed. Save to keep it.');
+  }
   async function moveTo(dest) {
     const list = sels.length ? sels.slice() : sel ? [sel] : [];
     if (!list.length) { panelTip('Select the picture(s) or text box(es) to move first, then pick the page.'); return; }
@@ -749,6 +822,7 @@
       const base = { x: st.x, y: st.y + dy, w: st.w, h: st.h, z: st.z, t };
       if (st.g) base.g = gmap[st.g] || (gmap[st.g] = 'g' + t.toString(36) + Math.random().toString(36).slice(2, 4));   // groups stay together
       if (isText(e)) there[id] = { ...base, new: 'text', html: st.html };
+      else if (isBtn(e)) there[id] = { ...base, new: 'button', html: st.html };
       else if (o.isNew && !o.moved) {   // a picture dropped in earlier and not yet built in: take its file along
         const m = await mediaGet(e.dataset.eid); if (!m) continue;
         await mediaPut(id, m); there[id] = { ...base, new: true, name: o.name, pw: o.pw, ph: o.ph, ...(st.fit ? { fit: st.fit } : {}) };
@@ -860,10 +934,11 @@
   const blockClick = (ev) => { if (on && ev.target.closest('.canvas') && !ev.target.closest('.sl-prev,.sl-next')) { ev.preventDefault(); if (!(editing && inEdit(ev.target))) ev.stopPropagation(); } };
   const onDbl = (ev) => {
     if (!on || innerWidth < 700) return;
-    const e = ev.target.closest('.canvas > .el[data-text][data-eid]');
-    if (e && byId.has(e.dataset.eid)) { ev.preventDefault(); startText(e); }
+    const e = ev.target.closest('.canvas > .el[data-text][data-eid], .canvas > .el.el-B[data-eid]');
+    if (e && byId.has(e.dataset.eid)) { ev.preventDefault(); startText(e); return; }
+    if (TITLE && TITLE.contains(ev.target)) { ev.preventDefault(); startText(TITLE); }
   };
-  const TIP = 'Drag to move · corners resize (Shift = free shape) · sides re-proportion · arrows nudge · Alt = no snap · double-click text to edit it · Shift-click or drag a box to select several, Cmd+G groups · drop pictures or PDFs to add them · Delete removes';
+  const TIP = 'Drag to move · corners resize (Shift = free shape) · sides re-proportion · arrows nudge · Alt = no snap · double-click text, a button or the page title to edit it · Shift-click or drag a box to select several, Cmd+G groups · drop pictures or PDFs to add them · Delete removes';
 
 
   // ---- text editing ----
@@ -873,7 +948,7 @@
   const SWATCH = [['#f5ca97', 'gold'], ['#f9e2ba', 'pale gold'], ['#dcdcdc', 'body text'], ['#ffffff', 'white'], ['#8f8b98', 'grey'], ['#d2d2d2', 'light grey']];
   const BLOCK = 'p,h1,h2,h3,h4,h5,h6,li,div.txt > div';
   let editing = null, bar = null, saved = null, before = null;
-  const txtOf = (e) => e.querySelector('.txt');
+  const txtOf = (e) => isTitle(e) ? e : e.querySelector('.txt') || e.querySelector('.wbtn');   // a button's words are typed in its .wbtn
   const inEdit = (n) => editing && n && txtOf(editing).contains(n.nodeType === 1 ? n : n.parentNode);
   document.addEventListener('selectionchange', () => {
     const sl = getSelection();
@@ -933,6 +1008,29 @@
     }
     for (const b of root.querySelectorAll(BLOCK)) if (b.textContent.length > 120 && !b.style.textWrap) b.style.textWrap = 'wrap';
   }
+  // "Even" (26 Nov): make a whole text box evenly spaced. Blank spacer lines are removed; every paragraph gets the same
+  // line spacing (EVEN_LH, measured from its own largest words, so a paragraph that was a heading underneath doesn't
+  // get taller lines) and the same gap after it (EVEN_GAP); line spacing or margins set on words inside are cleared.
+  const EVEN_LH = '1.4', EVEN_GAP = '14px';
+  function evenText() {
+    if (!editing) return;
+    const root = txtOf(editing);
+    const leaves = () => [...root.querySelectorAll(BLOCK)].filter((b) => !b.querySelector(BLOCK));
+    for (const b of leaves()) if (!b.textContent.replace(/[\s\u00a0\u200b]/g, '') && !b.querySelector('img,svg,video,iframe')) b.remove();
+    const list = leaves();
+    list.forEach((b, i) => {
+      b.querySelectorAll('br').forEach((br) => {   // a line break with nothing after it only adds an empty line
+        const r = document.createRange(); r.setStartAfter(br); r.setEnd(b, b.childNodes.length);
+        if (!r.toString().replace(/[\s\u00a0\u200b]/g, '')) br.remove();
+      });
+      let big = 0; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.replace(/[\s\u00a0\u200b]/g, '')) big = Math.max(big, parseFloat(getComputedStyle(n.parentNode).fontSize) || 0);
+      b.querySelectorAll('[style]').forEach((d) => { ['lineHeight', 'margin', 'marginTop', 'marginBottom', 'paddingTop', 'paddingBottom'].forEach((k) => { d.style[k] = ''; }); if (!d.getAttribute('style')) d.removeAttribute('style'); });
+      if (big) b.style.fontSize = big + 'px';
+      b.style.lineHeight = EVEN_LH; b.style.margin = '0'; b.style.marginBottom = i < list.length - 1 ? EVEN_GAP : '0';
+    });
+    changed();
+  }
   function clearText() {
     const r = restore(); if (!r) return;
     for (const b of blocksIn(r)) {
@@ -943,13 +1041,25 @@
   }
   const changed = () => { relayout(); place(); syncBar(); };
   const rgbHex = (c) => { const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('') : '#dcdcdc'; };
+  const LH_LIST = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1.15, 1.3, 1.4, 1.45, 1.6, 1.8, 2];
   function syncBar() {   // show the size / colour / font at the cursor
     if (!bar || !saved) return;
     let n = saved.startContainer; if (n.nodeType !== 1) n = n.parentNode;
     const cs = getComputedStyle(n);
     const sz = bar.querySelector('[data-k=size]'); if (document.activeElement !== sz) sz.value = Math.round(parseFloat(cs.fontSize) * 10) / 10;
     const col = bar.querySelector('[data-k=color]'); if (document.activeElement !== col) col.value = rgbHex(cs.color);
-    const lh = bar.querySelector('[data-k=lh]'); if (document.activeElement !== lh) lh.value = '';
+    // 27 Nov: the Lines menu shows the line spacing of the selected paragraph(s): a tick beside the value when they all
+    // share one; "Lines: mixed" when they differ
+    const lh = bar.querySelector('[data-k=lh]');
+    if (document.activeElement !== lh) {
+      const vals = [...new Set((editing && saved ? blocksIn(saved) : []).map((b) => { const cs = getComputedStyle(b), l = parseFloat(cs.lineHeight), f = parseFloat(cs.fontSize); return isNaN(l) || !f ? 'normal' : Math.round(l / f * 100) / 100; }))];
+      const one = vals.length === 1 && vals[0] !== 'normal' ? vals[0] : null;
+      const list = LH_LIST.slice(); if (one !== null && !list.some((x) => Math.abs(x - one) < 0.011)) list.push(one);
+      list.sort((a, b) => a - b);
+      const pick = one === null ? null : list.find((x) => Math.abs(x - one) < 0.011);
+      lh.innerHTML = `<option value="">${vals.length > 1 ? 'Lines: mixed' : 'Lines…'}</option>` + list.map((x) => `<option value="${x}">${x === pick ? '✓ ' : ''}${x}</option>`).join('');
+      lh.value = pick === null ? '' : String(pick);
+    }
     const pgs = bar.querySelector('[data-k=pg]'); if (document.activeElement !== pgs) pgs.value = '';
     const fam = cs.fontFamily.toLowerCase(), f = bar.querySelector('[data-k=font]');
     if (document.activeElement !== f) f.value = fam.includes('cinzel') ? 'var(--display)' : fam.includes('source sans') ? 'var(--body)' : '';
@@ -961,9 +1071,9 @@
       <span class="tb-g"><input data-k="color" type="color" title="Colour">${SWATCH.map(([c, t]) => `<button class="sw" data-sw="${c}" title="${t}" style="background:${c}"></button>`).join('')}</span>
       <span class="tb-g"><button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><i>I</i></button><button data-c="underline" title="Underline"><u>U</u></button></span>
       <span class="tb-g"><button data-al="left" title="Align left">⟸</button><button data-al="center" title="Centre">≡</button><button data-al="right" title="Align right">⟹</button><button data-al="justify" title="Justify">☰</button></span>
-      <select data-k="lh" title="Line spacing: space between the lines of a paragraph"><option value="">Lines…</option>${[0.7, 0.8, 0.85, 0.9, 0.95, 1, 1.15, 1.3, 1.45, 1.6, 1.8, 2].map((v) => `<option>${v}</option>`).join('')}</select>
+      <select data-k="lh" title="Line spacing: space between the lines of a paragraph (a tick shows the spacing of the selected lines)"><option value="">Lines…</option>${LH_LIST.map((v) => `<option>${v}</option>`).join('')}</select>
       <select data-k="pg" title="Paragraph gap: space after each paragraph"><option value="">Para gap…</option>${[['0', 'none'], ['.15em', 'tiny'], ['.35em', 'small'], ['.7em', 'normal'], ['1.1em', 'large']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
-      <button data-c="clear" title="Remove formatting from the selection">Clear</button><button data-c="done" class="tb-done">Done</button>`;
+      <button data-c="even" title="Even spacing: the same line spacing and the same gap after every paragraph in this whole text box, with blank spacer lines removed">Even</button><button data-c="clear" title="Remove formatting from the selection">Clear</button><button data-c="done" class="tb-done">Done</button>`;
     document.body.appendChild(bar);
     bar.addEventListener('mousedown', (e) => { if (!e.target.closest('select,input')) e.preventDefault(); });   // keep the text selection
     bar.addEventListener('click', (e) => {
@@ -972,6 +1082,7 @@
       if (b.dataset.al) return alignText(b.dataset.al);
       const c = b.dataset.c, sz = bar.querySelector('[data-k=size]');
       if (c === 'bigger' || c === 'smaller') { const v = Math.max(6, (+sz.value || 16) + (c === 'bigger' ? 1 : -1)); sz.value = v; return styleText('fontSize', v + 'px'); }
+      if (c === 'even') return evenText();
       if (c === 'clear') return clearText();
       if (c === 'done') return endText();
       cmd(c);
@@ -983,6 +1094,7 @@
       if (!e.target.value) return; const r = restore(); if (!r) return;
       for (const b of blocksIn(r)) { b.style.lineHeight = e.target.value; b.querySelectorAll('[style]').forEach((d) => { d.style.lineHeight = ''; if (!d.getAttribute('style')) d.removeAttribute('style'); }); }
       changed();
+      e.target.blur(); syncBar();
     });
     bar.querySelector('[data-k=pg]').addEventListener('change', (e) => {
       if (e.target.value === '') return; const r = restore(); if (!r) return;
@@ -993,7 +1105,7 @@
   function startText(e) {
     if (editing === e) return;
     endText();
-    editing = e; select(e);
+    editing = e; select(isTitle(e) ? null : e);
     before = stateOf(e);
     const t = txtOf(e);
     t.contentEditable = 'true'; t.spellcheck = true; e.classList.add('tw-typing'); if (box) box.classList.add('typing');
@@ -1034,16 +1146,18 @@
       <p class="e-tip">${TIP}</p>
       <div class="e-row"><button type="button" data-a="snap" title="Snapping to the page centre and to other items' edges (hold Option while dragging to skip it once)">${snapLabel()}</button><button type="button" data-a="addtext" title="Add text: click anywhere on the page to put a new text box there">Add text</button><button type="button" data-a="several" title="While on, each click adds or removes an item (same as Shift-click)">Select several</button><button type="button" data-a="group" title="Group the selected items (Cmd+G)">Group</button><button type="button" data-a="ungroup" title="Ungroup (Cmd+Shift+G)">Ungroup</button>
       <button type="button" data-a="front" title="Bring to front, in front of everything (Cmd+Shift+])">To front</button><button type="button" data-a="back" title="Send to back, behind everything (Cmd+Shift+[)">To back</button><button type="button" data-a="forward" title="Forward one step, past the next overlapping item (Cmd+])">Forward</button><button type="button" data-a="backward" title="Back one step, behind the next overlapping item (Cmd+[)">Backward</button>
-      <button type="button" data-a="undo" title="Undo the last change (Cmd+Z)">Undo</button><button type="button" data-a="redo" title="Redo the change last undone (Option+Cmd+Z)">Redo</button><button type="button" data-a="reset">Reset page</button>
+      <button type="button" data-a="copy" title="Copy the selected button or text box (Cmd+C)">Copy</button><button type="button" data-a="paste" title="Paste a copy of it (Cmd+V), here or on another page">Paste</button><button type="button" data-a="undo" title="Undo the last change (Cmd+Z)">Undo</button><button type="button" data-a="redo" title="Redo the change last undone (Option+Cmd+Z)">Redo</button><button type="button" data-a="reset">Reset page</button>
       <button type="button" data-a="save">Save</button><button type="button" data-a="close">Done</button></div>
-      <div class="e-row e-move"><select data-move title="Move the selected picture(s) or text box(es) to another page"><option value="">Move to page…</option>${sitePages().map((p, i) => `<option value="${i}">${p.where ? p.where.replace(/Part (IV|I{1,3}), Section /, (_, r) => 'P' + ({ I: 1, II: 2, III: 3, IV: 4 })[r] + ' S') + ' · ' : ''}${p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('')}</select><a class="e-go" hidden></a></div>`;
+      <div class="e-row e-move"><select data-link title="Link the selected button(s) to a page or a web address"><option value="">Button link…</option><option value="-">No link</option><option value="url">Web address…</option>${sitePages().concat([{ file: 'index.html', name: 'Home', where: '' }]).map((p) => `<option value="${p.file}">${p.where ? p.where.replace(/Part (IV|I{1,3}), Section /, (_, r) => 'P' + ({ I: 1, II: 2, III: 3, IV: 4 })[r] + ' S') + ' · ' : ''}${p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('')}</select><select data-move title="Move the selected picture(s) or text box(es) to another page"><option value="">Move to page…</option>${sitePages().map((p, i) => `<option value="${i}">${p.where ? p.where.replace(/Part (IV|I{1,3}), Section /, (_, r) => 'P' + ({ I: 1, II: 2, III: 3, IV: 4 })[r] + ' S') + ' · ' : ''}${p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('')}</select><a class="e-go" hidden></a></div>`;
     document.body.appendChild(panel);
     panel.querySelector('[data-a=snap]').classList.toggle('off', !snapOn);
+    const ls = panel.querySelector('[data-link]');
+    ls.addEventListener('change', () => { const v = ls.value; ls.value = ''; if (v) setLink(v); });
     const ms = panel.querySelector('[data-move]');
     ms.addEventListener('change', () => { const pg = sitePages()[+ms.value]; ms.value = ''; if (pg) moveTo(pg); });
     panel.addEventListener('click', (e) => {
       const a = e.target.closest('button'); if (!a) return;
-      ({ snap: () => { snapOn = !snapOn; try { localStorage.setItem('tw-snap', snapOn ? 'on' : 'off'); } catch (err) { /* storage unavailable */ } a.textContent = snapLabel(); a.classList.toggle('off', !snapOn); panelTip(snapOn ? 'Snapping is on: items line up with the page centre and other items. Hold Option while dragging to skip it once.' : 'Snapping is off: items move freely, to the half pixel. Arrow keys nudge 1px (Shift 10px).'); }, addtext: () => startPlacing(), several: () => { several = !several; a.classList.toggle('on', several); a.textContent = several ? 'Select several: ON' : 'Select several'; panelTip(several ? 'Click items to add or remove them from the selection. Click the button again to finish.' : TIP); }, group: groupSel, ungroup: ungroupSel, front: () => layer('front'), back: () => layer('back'), forward: () => layer('forward'), backward: () => layer('backward'), undo: doUndo, redo: doRedo, reset: resetPage, save: download, close: hide })[a.dataset.a]();
+      ({ snap: () => { snapOn = !snapOn; try { localStorage.setItem('tw-snap', snapOn ? 'on' : 'off'); } catch (err) { /* storage unavailable */ } a.textContent = snapLabel(); a.classList.toggle('off', !snapOn); panelTip(snapOn ? 'Snapping is on: items line up with the page centre and other items. Hold Option while dragging to skip it once.' : 'Snapping is off: items move freely, to the half pixel. Arrow keys nudge 1px (Shift 10px).'); }, addtext: () => startPlacing(), several: () => { several = !several; a.classList.toggle('on', several); a.textContent = several ? 'Select several: ON' : 'Select several'; panelTip(several ? 'Click items to add or remove them from the selection. Click the button again to finish.' : TIP); }, group: groupSel, ungroup: ungroupSel, front: () => layer('front'), back: () => layer('back'), forward: () => layer('forward'), backward: () => layer('backward'), copy: copyBtn, paste: pasteBtn, undo: doUndo, redo: doRedo, reset: resetPage, save: download, close: hide })[a.dataset.a]();
     });
     if (innerWidth < 700) panel.querySelector('.e-tip').textContent = 'Widen the window to edit (the page stacks on phones).';
     addEventListener('pointerdown', onDown, true); addEventListener('keydown', onKey); addEventListener('click', blockClick, true); addEventListener('dblclick', onDbl, true);
