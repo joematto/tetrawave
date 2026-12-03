@@ -601,3 +601,4 @@ html.nums-wait body:not(.tw-editing) .img-no { visibility: hidden; }   /* index 
 .canvas > .explorer-head { text-align: center; }   /* P2-S5: the Explorer's title and line, an editable text box above its frame */
 .canvas > .explorer-head .explorer-sub { margin-bottom: 0; }
 .quiz-win .qw-greek .qw-trans { font-size: 1em; }   /* Prelude: "(You May Enter!)" twice its former size (23 Nov) */
+.quiz-win .qw-greek.qw-en-only .qw-trans { top: 0; margin-top: 0; }   /* Prelude: English only, no Greek (3 Dec) */

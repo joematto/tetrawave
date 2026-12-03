@@ -952,7 +952,7 @@ if (!TW_FRAMED) {
       const w = document.createElement('div'); w.className = 'quiz-win';
       const read = qIns().map(readOf).find(Boolean);   // a page to read about Pythagoras, under the Greek
       pic.querySelectorAll('.quiz-url').forEach((x) => x.remove());
-      w.innerHTML = `<div class="qw-row"><span class="qw-greek" lang="el">ΜΠΟΡΕΙΤΕ ΝΑ ΕΙΣΕΛΘΕΤΕ<small class="qw-trans" lang="en">(You May Enter!)</small></span><a class="qw-go" href="${href}" aria-label="You may enter: go on to the next page"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>` +
+      w.innerHTML = `<div class="qw-row"><span class="qw-greek qw-en-only" lang="en"><small class="qw-trans">You May Enter!</small></span><a class="qw-go" href="${href}" aria-label="You may enter: go on to the next page"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>` +
 ''   /* 21 Nov: no Pythagoras link on the win; it shows while only the first answer is right */;
       pic.appendChild(w);
       // leaving: fade the whole window to black over 1 s, then go on (the Interlude fades in from black)
