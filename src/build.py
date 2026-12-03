@@ -21,7 +21,7 @@ for p in PLAN:
 OUTLINE = [
     ('Front', [('HOME', 'Home', 'index.html'), ('ABOUT', 'About Me', 'about-me.html'), ('CONTACT', 'Contact', 'contact.html')]),
     ('Part I · The Awakening', [('PRE', 'An Art Portfolio for Architecture Schools', 'pre-kundalini-artwork.html'), ('P1', 'Kundalini Crisis', 'part-1-kundalini-crisis.html'),
-        ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'),
+        ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('SWANN', 'Connecting with Ingo Swann', 'connecting-with-ingo-swann.html'), ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'),
         ('SKETCH', '2D Exploratory & Inception Sketches', '2d-exploratory-inception-sketches.html')]),
     ('Part II · The Geometry', [('P2', 'Geometric Unity Across Dimensions', 'part-2-the-geometry.html'),
         ('TETRA', 'Tetrahedron Fascination!!', 'tetrahedron-fascination.html'),
@@ -534,7 +534,7 @@ def coil_text(it, inner, a):
 NO_FADE = {'TETRA', 'P2'}
 # items that are there as the page opens and then fade out: 'fade' or 'stay,fade' in milliseconds
 # Pages made here (not on the Wix site): they start as an empty page, ready for pictures and text added with the Edit tool
-NEW_PAGES = {'GOLD', 'DRAW2D', 'P3PRE'}
+NEW_PAGES = {'GOLD', 'DRAW2D', 'P3PRE', 'SWANN'}
 
 # Extra space (px) between a page's lowest item and the Previous / Next blocks, on top of the usual 40px
 PAGE_END = {'TILT': '<section class="explorer" aria-label="Tetrahelix Explorer">\n<h2 class="explorer-title">Tetrahelix Explorer</h2>\n<p class="explorer-sub">Turn the models with the mouse: a single column in its cylinder with a ring at each vertex, right- and left-handed columns crossing at 90°, and the 4-arm star. <a href="tetrahelix-explorer.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame" src="tetrahelix-explorer.html?embed" title="Tetrahelix Explorer: interactive 3D models" loading="lazy"></iframe>\n</section>\n<section class="explorer" aria-label="Enantiomorphic Tetrahelices Crossing at Right Angles" style="margin-top:1000px">\n<h2 class="explorer-title">Enantiomorphic Tetrahelices Crossing at Right Angles</h2>\n<p class="explorer-sub">The construction drawn step by step with compass and straightedge: from a circle of radius 1 to the TOT, face-bonded pairs, the extended tetrahelix, and a left- and right-handed tetrahelix crossing at 90°. <a href="tetra-construction.html" target="_blank" rel="noopener">Open full screen</a></p>\n<iframe class="explorer-frame anim-frame" src="tetra-construction.html?embed" title="Animation: drawing the tetrahedron and tetrahelix with compass and straightedge" loading="lazy"></iframe>\n</section>'}   # P2-S5: the Tetrahelix Explorer, then the construction animation (tetrahelix-explorer.html) at the foot of the page
