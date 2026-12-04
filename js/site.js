@@ -139,14 +139,14 @@ const toc = document.getElementById('toc');
 document.querySelectorAll('.toc-open').forEach((b) => b.addEventListener('click', () => { toc.hidden = false; toc.querySelector('.toc-close').focus(); }));
 toc.querySelector('.toc-close').addEventListener('click', () => { toc.hidden = true; });
 // Splash page: the Φ at the very centre of the Spinor is the galaxy's centre, so (4 Dec) a click there goes on to the
-// next page like the rest of the Spinor (it used to open the Contents, which keeps its own button). Command+Shift
-// (Ctrl+Shift) means "back", and the splash page has no page before it, so that click does nothing.
+// next page like the rest of the Spinor (it used to open the Contents, which keeps its own button). Command-click
+// (Ctrl-click) means "back", and the splash page has no page before it, so that click does nothing.
 {
   const sp = document.getElementById('mark');
   if (sp && document.body.classList.contains('home')) {
     sp.setAttribute('aria-label', 'Enter');
     sp.addEventListener('click', (e) => {
-      if (!(e.shiftKey && (e.metaKey || e.ctrlKey))) return;
+      if (!(e.metaKey || e.ctrlKey)) return;   // Command-click (with or without Shift) means back: nothing before the splash
       const r = sp.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (Math.hypot(e.clientX - cx, e.clientY - cy) > 0.045 * Math.min(r.width, r.height)) return;
       e.preventDefault();
@@ -155,7 +155,7 @@ toc.querySelector('.toc-close').addEventListener('click', () => { toc.hidden = t
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden = true; });
 // 4 Dec: the centre of the galaxy is a doorway on every page. A click on the bright core of the spiral in the background
-// goes on to the next page; with Command+Shift held (Ctrl+Shift on Windows) it goes back to the previous one. It works
+// goes on to the next page; with Command held (Ctrl on Windows; Shift too is fine) it goes back to the previous one. It works
 // over the page's pictures and text too; only links, buttons, fields, players and frames there keep their own clicks.
 // (The splash page's Φ sits on the core and does the same: see above.)
 {
@@ -168,7 +168,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden
       return [(w - 1920 * k) / 2 + 0.508 * 1920 * k, (h - 1080 * k) / 2 + 0.478 * 1080 * k, rad];
     };
     const KEEP = 'a, button, input, textarea, select, label, iframe, video:not(.bg), audio, header, .toc, .quiz, .quiz-win, .auto-btn, [contenteditable], .el-B, .el-F, .el-D, [data-slides], #tw-edit';
-    const back = (e) => e.shiftKey && (e.metaKey || e.ctrlKey);
+    const back = (e) => e.metaKey || e.ctrlKey;   // Command-click (Ctrl on Windows), Shift optional
     const onCore = (e) => {
       if (innerWidth < 700) return false;
       if (document.body.classList.contains('tw-editing') || document.documentElement.classList.contains('tw-placing')) return false;
@@ -177,7 +177,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden
       if (t && !t.closest('.pager')) return false;   // a short page's bottom Previous / Next can sit on the core: the doorway wins there
       const [x, y, r] = core(); return Math.hypot(e.clientX - x, e.clientY - y) <= r;
     };
-    const link = (b) => document.querySelector('.pager-top ' + (b ? '.prev' : '.next'));
+    const link = (b) => {   // the page's own Previous / Next; pages without them (About Me, Contact) go on to the Prelude, or back where you came from
+      const a = document.querySelector('.pager-top ' + (b ? '.prev' : '.next')) || document.querySelector('.pager ' + (b ? '.prev' : '.next'));
+      if (a) return a;
+      if (!b) return { click: () => { location.href = 'prelude.html'; } };
+      return history.length > 1 ? { click: () => history.back() } : null;
+    };
     document.addEventListener('click', (e) => {
       if (e.button !== 0 || !onCore(e)) return;
       const sel = getSelection && getSelection(); if (sel && String(sel).trim()) return;   // selecting text, not a click
@@ -189,7 +194,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden
       const on = onCore(e) && !!link(back(e));
       if (on === hot) return; hot = on;
       document.documentElement.classList.toggle('tw-core-hot', on);
-      document.documentElement.title = on ? 'Click: next page.  ⌘⇧-click: previous page.' : '';
+      document.documentElement.title = on ? 'Click: next page.  ⌘-click: previous page.' : '';
     };
     document.addEventListener('mousemove', hover, { passive: true });
   }
