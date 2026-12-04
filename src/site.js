@@ -150,6 +150,38 @@ toc.querySelector('.toc-close').addEventListener('click', () => { toc.hidden = t
   });
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toc.hidden = true; });
+// 4 Dec: the centre of the galaxy is a doorway. On every page but the splash (where the Φ sits on that spot and opens
+// the Contents), a click on the bright core of the spiral in the background goes on to the next page; with Command
+// (Ctrl on Windows) held, it goes back to the previous one. Only where nothing of the page lies over the core.
+{
+  const bgv = document.querySelector('video.bg');
+  if (bgv && !IS_HOME) {
+    const core = () => {   // the core's place on screen: the background fills the window (cover), core at 50.8% / 47.8% of the 1920x1080 frame
+      const w = innerWidth, h = innerHeight, k = Math.max(w / 1920, h / 1080);
+      return [(w - 1920 * k) / 2 + 0.508 * 1920 * k, (h - 1080 * k) / 2 + 0.478 * 1080 * k, Math.max(22, 0.035 * Math.min(w, h))];
+    };
+    const COVERED = '.el, a, button, input, textarea, select, label, header, nav, footer, .toc, .quiz-win, iframe, figure, img, svg, .auto-btn, [contenteditable]';
+    const onCore = (e) => {
+      if (innerWidth < 700) return false;
+      if (document.body.classList.contains('tw-editing') || document.documentElement.classList.contains('tw-placing')) return false;
+      if (!toc.hidden || (e.target && e.target.closest && e.target.closest(COVERED))) return false;
+      const [x, y, r] = core(); return Math.hypot(e.clientX - x, e.clientY - y) <= r;
+    };
+    const link = (back) => document.querySelector('.pager-top ' + (back ? '.prev' : '.next'));
+    document.addEventListener('click', (e) => {
+      if (e.button !== 0 || !onCore(e)) return;
+      const a = link(e.metaKey || e.ctrlKey); if (!a) return;
+      e.preventDefault(); a.click();   // (through the page's own Previous / Next, so any leaving fade still plays)
+    });
+    let hot = false;
+    document.addEventListener('mousemove', (e) => {
+      const on = onCore(e) && !!link(e.metaKey || e.ctrlKey);
+      if (on === hot) return; hot = on;
+      document.documentElement.style.cursor = on ? 'pointer' : '';
+      document.documentElement.title = on ? 'Click: next page.  ⌘-click: previous page.' : '';
+    }, { passive: true });
+  }
+}
 
 // Add #files to the address to label each image with its file path
 const files = () => document.body.classList.toggle('show-files', location.hash === '#files');

@@ -48,3 +48,8 @@ site, build the newest file in for every page, then publish:
 It applies positions, sizes, words, titles, layers, crops and removals, writes new pictures to images/<KEY>/, and
 lists each edit in the page's data-edits-built so the browser forgets it. Check: page with saved edits applied
 (old files + localStorage) vs. the new files, side by side.
+
+## Reordering pages (4 Dec 2026)
+`python3 src/relink_pages.py --move KEY --after KEY` moves a page in every page's Contents, renumbers all sections,
+and fixes every page's "Part · Section" label and Previous / Next from the Contents order. Without arguments it just
+re-checks the whole chain. Also update js/sortgrid.js (addr/short) and src/build.py's PAGES order.
