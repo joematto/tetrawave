@@ -12,17 +12,17 @@ os.chdir(SITE)
 PART_RE = re.compile(r'(<p class="toc-part-name">(Part ([IVX]+)) · [^<]*</p><ul>)(.*?)(</ul>)', re.S)
 LI_RE = re.compile(r'<li><a href="([^"]+)"[^>]*><span class="k">([^<]+)</span><span class="idx" title="[^"]*">\d+</span>(.*?)</a></li>')
 
-def move(t, key, after):
-    for m in PART_RE.finditer(t):
-        body = m.group(4)
-        lis = re.findall(r'<li>.*?</li>', body)
-        mv = [x for x in lis if f'<span class="k">{key}</span>' in x]
-        if not mv: continue
-        rest = [x for x in lis if x not in mv]
-        i = next(j for j, x in enumerate(rest) if f'<span class="k">{after}</span>' in x)
-        rest[i + 1:i + 1] = mv
-        return t[:m.start(4)] + '\n' + '\n'.join(rest) + '\n' + t[m.end(4):]
-    return t
+def move(t, key, after):   # (4 Dec: also across Parts) take KEY's line out of its Part and put it just after AFTER's line
+    parts = list(PART_RE.finditer(t))
+    mv = [x for m in parts for x in re.findall(r'<li>.*?</li>', m.group(4)) if f'<span class="k">{key}</span>' in x]
+    if not mv or not any(f'<span class="k">{after}</span>' in m.group(4) for m in parts): return t
+    out, last = [], 0
+    for m in parts:
+        lis = [x for x in re.findall(r'<li>.*?</li>', m.group(4)) if x not in mv]
+        for j, x in enumerate(lis):
+            if f'<span class="k">{after}</span>' in x: lis[j + 1:j + 1] = mv; break
+        out.append(t[last:m.start(4)] + '\n' + '\n'.join(lis) + '\n'); last = m.end(4)
+    return ''.join(out) + t[last:]
 
 def renumber(t):
     def part(m):

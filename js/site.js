@@ -65,7 +65,7 @@ if (INTRO_MS) {
   const fadeLines = () => {
     if (document.body.classList.contains('tw-editing')) return;
     const box = COIL_INTRO.querySelector('.txt') || COIL_INTRO, lines = [...box.children];
-    const last = [...lines].reverse().find((p) => p.textContent.replace(/\u00a0/g, ' ').trim());
+    const last = lines.find((p) => /deeper message/i.test(p.textContent));   // (4 Dec: that line was removed, so nothing is held back now)
     const now = performance.now() - t0;
     lines.forEach((p) => {
       p.getAnimations().forEach((x) => x.cancel());
