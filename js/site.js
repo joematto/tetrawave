@@ -834,8 +834,8 @@ function wordBurst(IN, HOLD, OUT) {
       if (running && enabled) { paused = true; show(); }
       running = false; if (enabled) later(TOUR_IDLE);
     };
-    // 28 Nov: when the visitor scrolls the page themselves (mouse wheel or trackpad, a finger drag, the scrollbar, or the
-    // arrow / Page / space keys), auto-scroll turns Off and stays off, page to page, until they turn it back on with
+    // 28 Nov: when the visitor scrolls the page themselves (a finger drag, the scrollbar, or the arrow / Page / space
+    // keys; the mouse wheel: see 4 Dec below), auto-scroll turns Off and stays off, page to page, until they turn it back on with
     // the button. A click or another key only pauses it, as before.
     const turnOff = () => {
       if (!enabled) return;
@@ -844,11 +844,21 @@ function wordBurst(IN, HOLD, OUT) {
       show();
     };
     const SCROLL_KEYS = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Spacebar', 'Home', 'End'];
-    addEventListener('wheel', turnOff, { passive: true, capture: true });
+    // 4 Dec: the mouse wheel / trackpad works by direction. Scrolling back UP turns auto-scroll Off (as before);
+    // scrolling DOWN turns it (back) On: it lets the visitor scroll, then carries on by itself 1.2 s after the wheel stops.
+    let wheelAt = 0;
+    addEventListener('wheel', (e) => {
+      wheelAt = performance.now();
+      if (e.deltaY < 0) { turnOff(); return; }
+      if (e.deltaY > 0) {
+        if (!enabled) { enabled = true; try { sessionStorage.setItem('tw-autoscroll', 'on'); } catch (err) { /* storage unavailable */ } }
+        running = false; paused = false; show(); later(1200);
+      }
+    }, { passive: true, capture: true });
     addEventListener('touchmove', turnOff, { passive: true, capture: true });
     addEventListener('keydown', (e) => { if (SCROLL_KEYS.includes(e.key) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '')) turnOff(); else pause(e); }, { capture: true });
     ['touchstart', 'pointerdown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
-    addEventListener('scroll', () => { if (ours) { ours = false; return; } if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
+    addEventListener('scroll', () => { if (ours) { ours = false; return; } if (performance.now() - wheelAt < 400) return; if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
     const TOUR_START_AT = { SKETCH: 12000, PRE: 2000 };   // pages with their own start (P1-S5: 12 s, while its drawings fade in; P1-S1: 2 s)
     later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
   }
