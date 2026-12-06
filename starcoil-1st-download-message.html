@@ -10,8 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=20261206075000">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('tw-tools')==='on')document.documentElement.classList.add('tools-on')}catch(e){}</script>
+<style>/* 6 Dec: the small Graceland album picture fades in at 8 s (over 1.5 s) and fades out 12 s later (20-21.5 s); always shown in Edit mode */
+@keyframes coil-graceland { 0% { opacity: 0; } 37.2% { opacity: 0; } 44.2% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
+body:not(.tw-editing) .canvas > figure[data-eid="N:mxca2h88zd01"] { animation: coil-graceland 21.5s linear 0s both; }
+</style>
 </head>
-<body class="inner" data-key="COIL" data-edits-saved="2026-11-14T12:18:33.729Z" data-edits-built="NT:mwqk9wupl0tl@1796579970686 T:CoilIntro@1796580550160 D:https://14f07335-c091-4951-a456-d0504c50b03a.filesusr.com/ugd/9c79f0_f8b929079f3d44d99580bb308b418ba3.pdf@1796409884143 NT:mwo0wpzi730b@1795121360593 T:Motion@1796409884144 T:Jrm1986@1796409884144 NT:mwpd1z0tz87w@1795202226507 T:NewtonsPrincipiaandLaterMeta@1795276667180 T:MOTIONinTheMetaphysicsofMich@1796415543490 NT:mx9c107rgs8f@1796409826602 S:cc69d3b8@1796409884143 S:cd631781@1796409884143 T:StarCoil@1796409884143 T:Structurefractaltransmission@1796409884143 T:inducesreactanceremissiontra@1796409884143 I:images/COIL/COIL-02_jaw-star-to-person-egyptian-symbol.jpg@1796409884144 NT:mx9c1jgm2ea8@1796579815738" data-image-numbers>
+<body class="inner" data-key="COIL" data-edits-saved="2026-11-14T12:18:33.729Z" data-edits-built="NT:mwqk9wupl0tl@1796579970686 T:CoilIntro@1796580550160 D:https://14f07335-c091-4951-a456-d0504c50b03a.filesusr.com/ugd/9c79f0_f8b929079f3d44d99580bb308b418ba3.pdf@1796409884143 NT:mwo0wpzi730b@1795121360593 T:Motion@1796409884144 T:Jrm1986@1796409884144 NT:mwpd1z0tz87w@1795202226507 T:NewtonsPrincipiaandLaterMeta@1795276667180 T:MOTIONinTheMetaphysicsofMich@1796415543490 NT:mx9c107rgs8f@1796409826602 S:cc69d3b8@1796409884143 S:cd631781@1796409884143 T:StarCoil@1796409884143 T:Structurefractaltransmission@1796409884143 T:inducesreactanceremissiontra@1796409884143 I:images/COIL/COIL-02_jaw-star-to-person-egyptian-symbol.jpg@1796409884144 NT:mx9c1jgm2ea8@1796579815738 N:mxca09turudg@1796587838756 N:mxca20cvq132@1796587920701 N:mxca2h88zd01@1796587956308" data-image-numbers>
 
 <video class="bg" autoplay muted loop playsinline poster="video/background-poster.jpg" aria-hidden="true"><source src="video/background.mp4" type="video/mp4"></video>
 <div class="veil" aria-hidden="true"></div>
@@ -95,6 +99,7 @@
     </g>
 </svg></div>
 <div class="el el-T" data-eid="T:StarCoil" data-y="49" data-h="77" style="left:247.6px;top:49px;width:269px;z-index:4;--ar:269/77;--axis:202.1" data-text data-poem="title"><div class="txt"><h3 class="ph" style="text-align:center">Star  Coil</h3></div></div>
+<figure class="el el-I" data-eid="N:mxca2h88zd01" data-h="145.5" data-y="102" style="z-index:900;left:786px;top:102px;width:163px;height:145.5px;--ar:163/145.5" data-file="images/COIL/COIL-03_screenshot-2026-12-06-at-3-11-21-pm.jpg"><img src="images/COIL/COIL-03_screenshot-2026-12-06-at-3-11-21-pm.jpg" alt="screenshot 2026 12 06 at 3 11 21 pm" loading="lazy" decoding="async" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></figure>
 <div class="el el-T" data-eid="T:Structurefractaltransmission" data-y="126" data-h="866" style="left:175.1px;top:126px;width:200px;z-index:5;--ar:200/866;--text:#ffffff;--axis:202.1" data-text data-poem="L"><div class="txt"><p style="text-align:right">Structure</p>
 <p style="text-align:right">fractal</p>
 <p style="text-align:right">transmission</p>
@@ -138,7 +143,7 @@
 <nav class="pager"><a class="prev" href="post-kundalini-artwork.html"><small>Previous</small>Open Mind Sketches – Post Kundalini</a><a class="next" href="the-stargate-poems.html"><small>Next</small>The Stargate Poems</a></nav>
 <footer class="foot"><p>Joseph Matto Architect AIA · TetraWave</p><p class="hint">Tip: add <code>#files</code> to this page’s address to see every image’s file name.</p></footer>
 <script src="js/toolbox.js?v=20261206075500" defer></script>
-<script src="js/site.js?v=20261206135500" defer></script>
+<script src="js/site.js?v=20261206150100" defer></script>
 <script src="js/ruler.js?v=20261114082920" defer></script>
 <script src="js/typepal.js?v=20261114082920" defer></script>
 <script src="js/guide.js?v=20261114082920" defer></script>
