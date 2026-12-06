@@ -140,7 +140,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-
 .txt p.small { font: 400 var(--fs-small)/1.55 var(--body); color: var(--text); }                                                          /* Small paragraph */
 
 /* ToolBox: the working tools in one header menu, hidden unless switched on in this browser (js/toolbox.js) */
-html:not(.tools-on) .tl-dev, html:not(.tools-on) .img-no, html:not(.tools-on) .foot .hint { display: none !important; }
+html:not(.tools-on) .tl-dev, html:not(.tools-on) .foot .hint { display: none !important; }
+html:not(.tools-on) .img-no, html.nums-off .img-no { display: none !important; }   /* picture index numbers: only with the ToolBox on, and ToolBox > Numbers turns them off and on (6 Dec) */
 html:not(.tools-on) .page-title .k { visibility: hidden; }                        /* page code tag: hidden, its space kept so nothing moves */
 html:not(.tools-on) .toc .k, html:not(.tools-on) .toc li.todo { display: none; }   /* page codes and unfinished pages in Contents */
 .tl-dev { position: absolute; right: calc(max(16px, env(safe-area-inset-right)) + 136px); top: 21px; }

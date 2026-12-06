@@ -34,6 +34,21 @@
     if (e.ctrlKey && e.altKey && !e.metaKey && e.code === 'KeyT') { e.preventDefault(); isOn() ? turnOff() : turnOn(); }
   });
 
+  // 6 Dec: "Pic Index" in the menu shows or hides the picture index numbers (only ever seen while the ToolBox is on)
+  const NUMS = 'tw-nums';
+  const numsOn = () => { try { return localStorage.getItem(NUMS) !== 'off'; } catch (e) { return true; } };
+  const showNums = (v) => {
+    root.classList.toggle('nums-off', !v);
+    document.querySelectorAll('[data-nums-toggle]').forEach((a) => { a.textContent = v ? 'Pic Index \u2713' : 'Pic Index'; a.setAttribute('aria-pressed', String(v)); });
+  };
+  showNums(numsOn());
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-nums-toggle]'); if (!a) return;
+    e.preventDefault(); const v = !numsOn();
+    try { localStorage.setItem(NUMS, v ? 'on' : 'off'); } catch (err) { /* storage unavailable */ }
+    showNums(v);
+  });
+
   // the menu
   document.addEventListener('click', (e) => {
     const off = e.target.closest('[data-tools-off]');
