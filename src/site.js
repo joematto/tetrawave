@@ -908,7 +908,7 @@ function wordBurst(IN, HOLD, OUT) {
     addEventListener('keydown', (e) => { if (SCROLL_KEYS.includes(e.key) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '')) turnOff(); else pause(e); }, { capture: true });
     ['touchstart', 'pointerdown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
     addEventListener('scroll', () => { if (ours) { ours = false; return; } if (performance.now() - wheelAt < 400) return; if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
-    const TOUR_START_AT = { SKETCH: 12000, PRE: 1500, P1: 12500 };   // P1-S2 (6 Dec): 5 s after its text has faded in (5.5-7.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
+    const TOUR_START_AT = { SKETCH: 12000, PRE: 1500, P1: 11500 };   // P1-S2 (6 Dec): 5 s after its text has faded in (4.5-6.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
     later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
   }
 }
