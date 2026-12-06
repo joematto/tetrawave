@@ -1,0 +1,41 @@
+/* The StarGate Poems (companion site inside TetraWave): the Wix design of joematto14.wixsite.com/stargate-poems-v3.
+   Loaded after ../css/site.css, which supplies the page canvas, the ToolBox and the Edit tool. */
+body.sgp { background: var(--page-bg, rgb(20, 20, 20)); color: #fff; font: 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sg-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; pointer-events: none; }
+.sg-bg-img { background: center / cover no-repeat; }
+
+/* header: dark band, as on Wix */
+.sg-head { position: relative; z-index: 5; background: rgb(20, 20, 20); text-align: center; padding: 10px 16px 9px; }   /* (6 Dec: about 25% shorter) */
+.sg-head a { color: inherit; text-decoration: none; }
+.sg-head p { margin: 0; }
+.sg-top { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 54px; min-height: 50px; }
+.sg-tl { font: 400 14px/19.6px Cinzel, serif; color: #fff !important; margin-top: 5px; }
+.sg-tl:hover { color: rgb(249, 226, 186) !important; }
+.sg-top .tl-dev { right: 16px; top: 4px; }
+.sg-title { font: 700 50px/54px Cinzel, serif; color: #fff; margin-top: 0 !important; }
+.sg-sub { font: 400 26px/32px Cinzel, serif; color: rgb(220, 205, 190); margin-top: 4px !important; }   /* name & dates: under the conference lines (6 Dec) */
+.sg-conf { font: 400 17px/22px Cinzel, serif; color: #fff; margin-top: 6px !important; }
+.sg-conf a:hover, .sg-tw a:hover, .sg-title a:hover, .sg-sub a:hover { color: rgb(249, 226, 186); }
+.sg-tw { font: 400 10px/14px Cinzel, serif; letter-spacing: .06em; color: rgb(220, 205, 190); margin-top: 3px !important; }   /* half size (6 Dec) */
+@media (max-width: 699px) {
+  .sg-top { gap: 22px; }
+  .sg-title { font-size: 34px; line-height: 1.2; }
+  .sg-sub { font-size: 18px; line-height: 1.3; }
+  .sg-conf { font-size: 14px; line-height: 1.5; }
+  .sg-tw { font-size: 10px; }
+}
+
+/* the page: Wix's text spacing (each paragraph carries its own size and line height) */
+.sgp .page { padding-top: 0; }
+.sgp .canvas .txt p, .sgp .canvas .txt h1, .sgp .canvas .txt h2, .sgp .canvas .txt h3, .sgp .canvas .txt h4, .sgp .canvas .txt h5, .sgp .canvas .txt h6 { margin: 0; font-weight: inherit; }
+.sgp .canvas .txt p { line-height: normal; }
+.sgp .canvas .txt a { color: inherit; }
+.sgp .canvas .txt a:hover { color: rgb(249, 226, 186); }
+.sgp .canvas .txt ul, .sgp .canvas .txt ol { margin: 0; padding-left: 1.3em; }
+
+/* previous / next poem arrows (top right of each poem) and the plain link buttons (About Me) */
+.sg-arrow .wbtn svg { width: 100%; height: 100%; fill: rgb(220, 205, 190); }
+.sg-arrow .wbtn:hover svg { fill: rgb(249, 226, 186); }
+.sg-btn .wbtn { font: 700 24px/33.6px Cinzel, serif; white-space: nowrap; }
+.sg-pager a { background: rgba(10, 10, 10, .65); }
+.sg-foot a { color: inherit; }

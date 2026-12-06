@@ -53,3 +53,13 @@ lists each edit in the page's data-edits-built so the browser forgets it. Check:
 `python3 src/relink_pages.py --move KEY --after KEY` moves a page in every page's Contents, renumbers all sections,
 and fixes every page's "Part · Section" label and Previous / Next from the Contents order. Without arguments it just
 re-checks the whole chain. Also update js/sortgrid.js (addr/short) and src/build.py's PAGES order.
+
+## The StarGate Poems (companion site, `stargate-poems/`, online at tetrawave.com/stargate-poems/)
+Copied 6 Dec 2026 from the Wix site "StarGate Poems 2026" (joematto14.wixsite.com/stargate-poems-v3) with
+`src/stargate/extract.js` (run in the built-in browser) -> `src/stargate/pages.json` -> `src/stargate/build_sgp.py`.
+The pages are now edited by hand and with the ToolBox like TetraWave pages (keys `SG-...`); do NOT rebuild them
+with build_sgp.py (that would lose edits). `stargate-poems/sp.css` and `sp.js` are its own style and layout script;
+it also loads ../css/site.css and the ToolBox/Edit scripts from ../js/. Pictures, background videos and the sound
+are still served from Wix's media servers (the cloud cannot download from Wix).
+Header lines marked `data-hd` (title, dates, conference, tetrawave) are editable in Edit mode (double-click); saved
+as `HD:<name>`; build_in_edits.py writes such an edit onto every poems page.

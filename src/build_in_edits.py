@@ -89,6 +89,17 @@ def save_picture(key, v, made):
     print('   new picture file:', path)
     return path
 
+HEADER_EDITS = {}
+
+def set_header_line(s, name, inner):
+    """Replace the inside of the element marked data-hd="name" (StarGate Poems header lines)."""
+    m = re.search(r'<[a-zA-Z0-9]+\b[^>]*\bdata-hd="%s"[^>]*>' % re.escape(name), s)
+    if not m: return s, False
+    a, b = tag_span(s, m.start())
+    close = s.rindex('</', a, b)
+    if s[a:close] == inner: return s, False
+    return s[:a] + inner + s[close:], True
+
 def build_page(path, key, items, made):
     s = open(path, encoding='utf-8').read(); orig = s
     built = {}; bm = re.search(r'\sdata-edits-built="([^"]*)"', s)
@@ -107,6 +118,11 @@ def build_page(path, key, items, made):
                 print('   title:', re.sub('<[^>]+>', '', s[a:b - 5])[:60], '->', re.sub('<[^>]+>', '', v['html'])[:60])
                 s = s[:a] + v['html'] + s[b - 5:]
             done.append(eid); continue
+        if eid.startswith('HD:'):   # (6 Dec) a StarGate Poems header line: this page now, every poems page in main()
+            if 'html' not in v: continue
+            s, ch = set_header_line(s, eid[3:], v['html'])
+            if ch: print('   header line', eid[3:], '->', re.sub('<[^>]+>', '', v['html'])[:60])
+            HEADER_EDITS[eid[3:]] = v['html']; done.append(eid); continue
         st = find_eid(s, eid)
         if st < 0:
             if v.get('hide') or not v.get('new'): 
@@ -143,7 +159,7 @@ def build_page(path, key, items, made):
             text = False
         else:
             if kind == 'moved': src, ist = v['src'], v.get('imgStyle') or COVER
-            elif v.get('data'): src, ist = save_picture(key, v, made), COVER
+            elif v.get('data'): src, ist = os.path.relpath(os.path.join(SITE, save_picture(key, v, made)), os.path.dirname(path)), COVER   # relative to the page (pages in stargate-poems/ get ../images/...)
             else: print('   (no picture data for', eid, '- skipped)'); done.remove(eid); continue
             alt = H.escape(slug(os.path.basename(src)).split('-', 1)[-1].replace('-', ' ') if kind == 'moved' else slug(v.get('name')).replace('-', ' '))
             lt = ''
@@ -175,7 +191,7 @@ def build_page(path, key, items, made):
 def main(src, only=()):
     pages = json.load(open(src))['pages']
     keys = {}
-    for f in glob.glob(os.path.join(SITE, '*.html')):
+    for f in glob.glob(os.path.join(SITE, '*.html')) + glob.glob(os.path.join(SITE, 'stargate-poems', '*.html')):   # (6 Dec: the StarGate Poems pages too)
         m = re.search(r'<body[^>]*\sdata-key="([^"]*)"', open(f, encoding='utf-8').read())
         if m: keys.setdefault(m.group(1), f)
     made = {}
@@ -183,6 +199,14 @@ def main(src, only=()):
         if only and key not in only: continue
         if key not in keys: print('no page for', key); continue
         build_page(keys[key], key, items, made)
+    # a header line edited on one StarGate Poems page goes onto all of them (and into the page builder's template)
+    if HEADER_EDITS:
+        n = 0
+        for f in glob.glob(os.path.join(SITE, 'stargate-poems', '*.html')):
+            t = open(f, encoding='utf-8').read(); o = t
+            for name, inner in HEADER_EDITS.items(): t, _ = set_header_line(t, name, inner)
+            if t != o: open(f, 'w', encoding='utf-8').write(t); n += 1
+        print('StarGate Poems header lines', ', '.join(HEADER_EDITS), 'updated on', n, 'more pages')
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2:])

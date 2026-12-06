@@ -45,8 +45,12 @@
   // It is kept with the page's other edits under the id "H1:title" (its words only; it never moves).
   const TITLE = document.querySelector('main .page-title');
   if (TITLE) TITLE.dataset.eid = 'H1:title';
-  const isTitle = (e) => !!TITLE && e === TITLE;
-  const titleHTML = () => { const c = TITLE.cloneNode(true); c.querySelectorAll('.in').forEach((n) => n.classList.remove('in')); c.querySelectorAll('[contenteditable],[spellcheck]').forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); }); c.removeAttribute('contenteditable'); return c.innerHTML.replace(/ class=""/g, ''); };
+  // 6 Dec: lines marked data-hd (the StarGate Poems header: title, dates, conference, Link To TetraWave) are edited
+  // the same way, double-click in Edit mode; kept as "HD:<name>" and built into every StarGate Poems page.
+  document.querySelectorAll('[data-hd]').forEach((h) => { h.dataset.eid = 'HD:' + h.dataset.hd; });
+  const TITLES = [TITLE, ...document.querySelectorAll('[data-hd]')].filter(Boolean);
+  const isTitle = (e) => TITLES.includes(e);
+  const titleHTML = (t = TITLE) => { const c = t.cloneNode(true); c.querySelectorAll('.in').forEach((n) => n.classList.remove('in')); c.querySelectorAll('[contenteditable],[spellcheck]').forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); }); c.removeAttribute('contenteditable'); return c.innerHTML.replace(/ class=""/g, ''); };
   const isBtn = (e) => e.classList.contains('el-B');   // a button (27 Nov: its words and its link can be edited)
   const htmlOf = (e) => isText(e) ? e.querySelector('.txt') : isBtn(e) || isTitle(e) ? e : null;   // what holds an item's editable words (a button: its whole inside, so the link is kept too)
   const isPic = (e) => e.matches('figure.el-I');
@@ -56,7 +60,7 @@
     const img = isPic(e) ? e.querySelector('img') : null, txt = htmlOf(e);
     return [e.dataset.eid, { ...cur(e), imgStyle: img ? img.getAttribute('style') : null, html: txt ? txt.innerHTML : undefined, g: e.dataset.group || '', z: zOf(e) }];
   }));
-  if (TITLE) { orig.set('H1:title', { x: 0, y: 0, w: 0, h: 0, html: titleHTML(), g: '', z: 0 }); byId.set('H1:title', TITLE); }
+  for (const t of TITLES) { orig.set(t.dataset.eid, { x: 0, y: 0, w: 0, h: 0, html: titleHTML(t), g: '', z: 0 }); byId.set(t.dataset.eid, t); }
   const same = (a, b) => !b.isNew && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) < 0.6) && (a.fit || '') === (b.fit || '')
     && (a.html === undefined || a.html === b.html) && !a.hide === !b.hide && (a.g === undefined || (a.g || '') === (b.g || '')) && (a.z === undefined || b.z === undefined || +a.z === +b.z);
   const entry = (e, v) => {   // what is stored for an item: its position, plus crop / edited text when changed
@@ -76,7 +80,7 @@
   };
 
   function apply(e, v) {
-    if (isTitle(e)) { const o = orig.get('H1:title'), h = v.html !== undefined ? v.html : o.html; if (titleHTML() !== h) TITLE.innerHTML = h; return; }
+    if (isTitle(e)) { const o = orig.get(e.dataset.eid), h = v.html !== undefined ? v.html : o.html; if (titleHTML(e) !== h) e.innerHTML = h; return; }
     e.style.display = v.hide ? 'none' : '';
     if (v.g !== undefined) { if (v.g) e.dataset.group = v.g; else delete e.dataset.group; }
     if (v.z !== undefined) e.style.zIndex = v.z;
@@ -544,7 +548,7 @@
     save(all); label();
   }
   const stateOf = (e) => {
-    if (isTitle(e)) return { x: 0, y: 0, w: 0, h: 0, html: titleHTML(), g: '', z: 0 };
+    if (isTitle(e)) return { x: 0, y: 0, w: 0, h: 0, html: titleHTML(e), g: '', z: 0 };
     const st = all[KEY] && all[KEY][e.dataset.eid], txt = htmlOf(e);
     return { ...cur(e), ...(st && st.fit ? { fit: st.fit } : {}), ...(st && st.hide ? { hide: true } : {}), ...(txt ? { html: txt.innerHTML } : {}), g: e.dataset.group || '', z: zOf(e) };
   };
@@ -936,8 +940,11 @@
     if (!on || innerWidth < 700) return;
     const e = ev.target.closest('.canvas > .el[data-text][data-eid], .canvas > .el.el-B[data-eid]');
     if (e && byId.has(e.dataset.eid)) { ev.preventDefault(); startText(e); return; }
-    if (TITLE && TITLE.contains(ev.target)) { ev.preventDefault(); startText(TITLE); }
+    const t = TITLES.find((x) => x.contains(ev.target));
+    if (t) { ev.preventDefault(); startText(t); }
   };
+  // (6 Dec) in Edit mode a click on a header line's link does not leave the page, so it can be double-clicked to edit
+  document.addEventListener('click', (ev) => { if (on && ev.target.closest && ev.target.closest('[data-hd] a')) ev.preventDefault(); }, true);
   const TIP = 'Drag to move · corners resize (Shift = free shape) · sides re-proportion · arrows nudge · Alt = no snap · double-click text, a button or the page title to edit it · Shift-click or drag a box to select several, Cmd+G groups · drop pictures or PDFs to add them · Delete removes';
 
 
