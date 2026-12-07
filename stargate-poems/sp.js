@@ -79,3 +79,9 @@ if (document.body.hasAttribute('data-image-numbers')) {
   const v = document.querySelector('video.sg-bg');
   if (v) { const go = () => { if (v.paused) v.play().catch(() => {}); }; addEventListener('focus', go); document.addEventListener('visibilitychange', go); }
 }
+
+// (7 Dec) the Previous / Next boxes under the header get their dark backing once the page has scrolled (as on TetraWave)
+{
+  const root = document.documentElement, onScroll = () => root.classList.toggle('scrolled', scrollY > 4);
+  onScroll(); addEventListener('scroll', onScroll, { passive: true });
+}

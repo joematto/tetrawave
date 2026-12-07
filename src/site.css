@@ -552,8 +552,9 @@ html.nums-wait body:not(.tw-editing) .img-no { visibility: hidden; }   /* index 
 /* Prelude win (21 Nov): the Greek "You may Enter" and its translation flash like an arcade game, colours cycling
    in hard steps with a pulsing glow, until the page moves on */
 .quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek { animation: qw-in .3s ease-out both; }   /* the Greek stays steady (21 Nov) */
-.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek .qw-trans { animation: qw-five-t 3s steps(1, end) .3s 1 both; }   /* "(You may Enter)" and the arrow flash 5 times together */
-.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-go { animation: qw-in .3s ease-out both, qw-five-a 3s steps(1, end) .3s 1 both; }
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek .qw-trans { color: #ffffff; text-shadow: 0 0 10px rgba(0,0,0,.85), 0 0 22px rgba(0,0,0,.6); animation: qw-fade 1.05s ease-out both; }   /* 7 Dec: "You May Enter!" fades in, in white, no flashing (fully in at 1.05 s, 0.75 s sooner than first set) */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-go { color: #ffffff; border-color: #ffffff; animation: qw-fade 1.05s ease-out both; }   /* the arrow fades in with it */
+@keyframes qw-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes qw-five-t {
   0%  { color: #ffffff; text-shadow: 0 0 8px #fff, 0 0 22px #ffe680, 0 0 40px #ffd000; }
   10% { color: #6b5a3a; text-shadow: none; }
@@ -604,3 +605,11 @@ html.nums-wait body:not(.tw-editing) .img-no { visibility: hidden; }   /* index 
 .quiz-win .qw-greek .qw-trans { font-size: 1em; }   /* Prelude: "(You May Enter!)" twice its former size (23 Nov) */
 .quiz-win .qw-greek.qw-en-only .qw-trans { top: 0; margin-top: 0; }   /* Prelude: English only, no Greek (3 Dec) */
 html.tw-core-hot, html.tw-core-hot * { cursor: pointer !important; }   /* the galaxy's centre: a doorway to the next page (4 Dec) */
+
+/* (7 Dec) the header's "& The StarGate Poems" line, and on the splash page "& The StarGate Poems" under TetraWave,
+   link to the StarGate Poems index (TetraWave itself still goes to the opening page / Prelude) */
+.brand a { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.brand a.brand-sg small { transition: color .2s ease; }
+.brand a.brand-sg:hover small { color: var(--gold); }
+.hero-small a.hs-sg { display: grid; justify-items: center; gap: 2px; color: inherit; text-decoration: none; transition: color .2s ease; }
+.hero-small a.hs-sg:hover { color: var(--gold); }

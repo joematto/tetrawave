@@ -20,7 +20,7 @@ for p in PLAN:
 # (key, title, file or None, wix slug for pages not yet moved)
 OUTLINE = [
     ('Front', [('HOME', 'Home', 'index.html'), ('ABOUT', 'About Me', 'about-me.html'), ('CONTACT', 'Contact', 'contact.html')]),
-    ('Part I · The Awakening', [('PRE', 'An Art Portfolio for Architecture Schools', 'pre-kundalini-artwork.html'), ('P1', 'Kundalini Crisis', 'part-1-kundalini-crisis.html'),
+    ('Part I · The Awakening', [('PRE', 'An Art Portfolio for Architecture Schools', 'pre-kundalini-artwork.html'), ('P1', 'Kundalini', 'part-1-kundalini-crisis.html'),
         ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'), ('POEMS', 'The Stargate Poems', 'the-stargate-poems.html'), ('SWANN', 'Connecting with Ingo Swann', 'connecting-with-ingo-swann.html'), 
         ('SKETCH', 'Inception Sketches and Exploratory 2D Geometry', '2d-exploratory-inception-sketches.html')]),
     ('Part II · The Geometry', [('TETRA', 'Tetrahedron Fascination!!', 'tetrahedron-fascination.html'), ('CATH', 'Sacred Geometry & The Cathedral of St John the Divine', 'sacred-geometry-cathedral-st-john-the-divine.html'),
@@ -240,7 +240,7 @@ def shell(key, title, body, home=False, bgvideo='video/background.mp4', bgposter
   <a class="tl-link" href="contact.html"{' aria-current="page"' if key=='CONTACT' else ''}>Contact</a>
   {DEV_LINKS}
   {'' if home else '<div class="toc-box">' + ('' if key == 'PRE' else '<button class="toc-open" type="button">Contents</button>') + (f'<p class="addr">{address(key)}</p>' if address(key) else '') + '</div>'}
-  {'' if home else '<a class="brand" href="index.html"><span>TetraWave</span><small>&amp; The StarGate Poems · 1987–1990</small></a>'}
+  {'' if home else '<div class="brand"><a href="index.html" title="TetraWave: the opening page"><span>TetraWave</span></a><a class="brand-sg" href="stargate-poems/index.html" title="The StarGate Poems: index of poems"><small>&amp; The StarGate Poems · 1987–1990</small></a></div>'}
 </div>'''
     if home:
         header = '<header class="bar bar-home">' + topline + '</header>'
@@ -595,8 +595,8 @@ for part, pages in OUTLINE[1:]:
             body = re.sub(r'(<span class="k">COIL</span>)[^<]*</h1>', r'\1First &ldquo;Download&rdquo; Transmission!?</h1>', body, count=1)
             body = body.replace('<h1 class="page-title">', '<h1 class="page-title" style="position:relative">', 1)   # the subtitle hangs below it
         if key == 'P1':   # "Crisis" fades in with the whitepaper PDF icon, after the centre photo
-            # the page heading is "Kundalini" with "Energy" under it at 18 pt (the Contents menu still says "Kundalini Crisis")
-            body = body.replace('Kundalini Crisis</h1>', '<span class="t0" data-anim="fade" style="--d:1000ms">Spontaneous!!</span>Kundalini<span class="t2" style="font-size:30px">Energy</span></h1>')   # 10 pt line above, 18 pt sub-heading
+            # the page heading is "Kundalini" with "Energy" under it at 18 pt (the Contents menu says "Kundalini" too, 7 Dec)
+            body = body.replace('Kundalini</h1>', '<span class="t0" data-anim="fade" style="--d:1000ms">Spontaneous!!</span>Kundalini<span class="t2" style="font-size:30px">Energy</span></h1>')   # 10 pt line above, 18 pt sub-heading
         page = LAYOUT.get(key)
         if key in ADJUST and page:
             page = ADJUST[key](json.loads(json.dumps(page)))
@@ -638,7 +638,7 @@ hp, hw, hh = IMG[canon('9c79f0_2e6f0d49e6d44dbdadb504a7e448352e~mv2.png')]
 hp, hw, hh = 'images/HOME/HOME-05_spinor-centred-on-phi.jpg', 1389, 1389   # HOME-04 re-cropped so the Phi disc is dead centre (20 Nov)
 home = f'''<section class="hero">
   <div class="hero-text" id="heroText">
-  <p class="hero-small" data-anim="fade" style="--d:250ms"><a class="hs-big" href="prelude.html" title="Enter"><b class="cap">T</b>etra<b class="cap">W</b>ave</a><span>&amp;</span><span>The StarGate Poems</span></p>
+  <p class="hero-small" data-anim="fade" style="--d:250ms"><a class="hs-big" href="prelude.html" title="Enter"><b class="cap">T</b>etra<b class="cap">W</b>ave</a><a class="hs-sg" href="stargate-poems/index.html" title="The StarGate Poems: index of poems"><span>&amp;</span><span>The StarGate Poems</span></a></p>
   <h1 class="hero-title"><span data-anim="fade" style="--d:2100ms;--dur:1500ms">Discoveries</span><span class="ht-2" data-anim="fade" style="--d:3950ms;--dur:2550ms">In Tetrahedral Geometry</span></h1>
   <p class="hero-credit" data-anim="fade" style="--d:7100ms">Joseph Matto Architect AIA</p>
   </div>

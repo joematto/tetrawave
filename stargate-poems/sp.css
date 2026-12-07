@@ -12,16 +12,16 @@ body.sgp { background: var(--page-bg, rgb(20, 20, 20)); color: #fff; font: 16px/
 .sg-tl { font: 400 14px/19.6px Cinzel, serif; color: #fff !important; margin-top: 5px; }
 .sg-tl:hover { color: rgb(249, 226, 186) !important; }
 .sg-top .tl-dev { right: 16px; top: 4px; }
-.sg-title { font: 700 50px/54px Cinzel, serif; color: #fff; margin-top: 0 !important; }
-.sg-sub { font: 400 26px/32px Cinzel, serif; color: rgb(220, 205, 190); margin-top: 4px !important; }   /* name & dates: under the conference lines (6 Dec) */
-.sg-conf { font: 400 17px/22px Cinzel, serif; color: #fff; margin-top: 6px !important; }
+.sg-title { font: 700 50px/52px Cinzel, serif; color: #fff; margin-top: 0 !important; }   /* (7 Dec: title lines 50% closer) */
+.sg-sub { font: 400 26px/24.5px Cinzel, serif; color: rgb(220, 205, 190); margin-top: 2px !important; }   /* name & dates: under the conference lines (6 Dec) */
+.sg-conf { font: 400 17px/19.5px Cinzel, serif; color: #fff; margin-top: 3px !important; }
 .sg-conf a:hover, .sg-tw a:hover, .sg-title a:hover, .sg-sub a:hover { color: rgb(249, 226, 186); }
-.sg-tw { font: 400 10px/14px Cinzel, serif; letter-spacing: .06em; color: rgb(220, 205, 190); margin-top: 3px !important; }   /* half size (6 Dec) */
+.sg-tw { font: 400 10px/14px Cinzel, serif; letter-spacing: .06em; color: rgb(220, 205, 190); margin-top: 1.5px !important; line-height: 12px; }   /* half size (6 Dec) */
 @media (max-width: 699px) {
   .sg-top { gap: 22px; }
-  .sg-title { font-size: 34px; line-height: 1.2; }
-  .sg-sub { font-size: 18px; line-height: 1.3; }
-  .sg-conf { font-size: 14px; line-height: 1.5; }
+  .sg-title { font-size: 34px; line-height: 1.1; }
+  .sg-sub { font-size: 18px; line-height: 1.15; }
+  .sg-conf { font-size: 14px; line-height: 1.25; }
   .sg-tw { font-size: 10px; }
 }
 
@@ -39,3 +39,13 @@ body.sgp { background: var(--page-bg, rgb(20, 20, 20)); color: #fff; font: 16px/
 .sg-btn .wbtn { font: 700 24px/33.6px Cinzel, serif; white-space: nowrap; }
 .sg-pager a { background: rgba(10, 10, 10, .65); }
 .sg-foot a { color: inherit; }
+
+/* (7 Dec) Previous / Next boxes just under the header, as on TetraWave (the boxes themselves come from ../css/site.css
+   .pager-top): outer edges on the page margins, 400px either side of the centre; they float at the top of the window
+   once the header has scrolled away. They replace the small Wix arrows at the top right of each poem. */
+.sg-pager-top { top: 0; }
+.sgp .sg-arrow { display: none; }
+
+/* (7 Dec) "Link To TetraWave": a bigger area to click (the letters are only 10px), with the same look and place */
+.sg-tw a { display: inline-block; padding: 6px 14px; margin: -6px -14px; position: relative; z-index: 6; cursor: pointer; }
+.sg-tw a:hover { text-decoration: underline; text-underline-offset: 2px; }

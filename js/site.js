@@ -908,7 +908,7 @@ function wordBurst(IN, HOLD, OUT) {
     addEventListener('keydown', (e) => { if (SCROLL_KEYS.includes(e.key) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '')) turnOff(); else pause(e); }, { capture: true });
     ['touchstart', 'pointerdown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
     addEventListener('scroll', () => { if (ours) { ours = false; return; } if (performance.now() - wheelAt < 400) return; if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
-    const TOUR_START_AT = { SKETCH: 12000, PRE: 1500, P1: 9500 };   // P1-S2 (6 Dec): 5 s after its text has faded in (2.5-4.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
+    const TOUR_START_AT = { SKETCH: 12000, PRE: 500, P1: 9500 };   // P1-S1 (7 Dec): 0.5 s after the page appears (was 1.5 s)   // P1-S2 (6 Dec): 5 s after its text has faded in (2.5-4.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
     later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
   }
 }
@@ -1026,8 +1026,8 @@ if (!TW_FRAMED) {
         try { sessionStorage.setItem('tw-fadein', '1'); } catch (err) { /* storage unavailable */ }
         setTimeout(() => { goLink.dataset.faded = '1'; goLink.click(); }, 1000);
       });
-      // if the visitor does not click the arrow, go on by itself once the 5 flashes are done (3.3 s) (not while editing, nor after a reset)
-      setTimeout(() => { const go = w.querySelector('.qw-go'); if (go && w.isConnected && won && !document.body.classList.contains('tw-editing')) go.click(); }, 3300);   /* 5 flashes (0.3 s in + 3 s), then fades to black and goes on */
+      // if the visitor does not click the arrow, go on by itself 2.2 s after the win (7 Dec: the words are fully in at 1.05 s, then half the former wait) (not while editing, nor after a reset)
+      setTimeout(() => { const go = w.querySelector('.qw-go'); if (go && w.isConnected && won && !document.body.classList.contains('tw-editing')) go.click(); }, 2200);   /* 7 Dec: was 3.3 s; then fades to black and goes on */
     };
     // answers in data-flash (question 1: A, Randall Carlson; B, Plato) flash a link over the picture:
     // data-flash = [[answers separated by |, link, caption (optional)], ...]. Not right answers.
