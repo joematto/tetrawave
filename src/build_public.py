@@ -15,7 +15,7 @@ To open the whole site later, point GitHub Pages back at `main`.
 import os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OPEN = ["index.html", "prelude.html", "wave.html"]          # Splash, Prelude, Interlude
+OPEN = ["index.html", "prelude.html", "wave.html"]          # Splash, Prelude (Catch the Wave), wave.html = redirect to it (26 Dec)
 KEEP_DIRS = ["css", "js", "audio", "video"]                  # shared style, scripts, sound, background
 KEEP_FILES = ["CNAME", ".nojekyll"]
 

@@ -1,12 +1,17 @@
 # Notes for Claude (TetraWave website)
 
 ## UNDER CONSTRUCTION: the public site is branch `public` (8 Dec 2026)
-Joe asked that only the Splash page (index.html), Prelude (prelude.html) and Interlude (wave.html) be open to the
+Joe asked that only the Splash page (index.html), Prelude and Interlude (now one page, prelude.html) be open to the
 public; every other TetraWave and StarGate Poems page shows an "under construction" notice (noindex).
 GitHub Pages serves branch `public`, built from this folder by `python3 src/build_public.py OUT_DIR`
 (orphan branch, one commit per build). `main` still holds the full site.
 While this holds, "publish" = push `main` as below AND rebuild + push `public` (so changes to the three
 open pages go live). To open the whole site: set Settings -> Pages -> Branch back to `main` (Joe does this).
+
+## Prelude (26 Dec 2026)
+The old Prelude (Pythagoras quiz) is set aside, unlinked, in "To Be Reassigned - Renamed/prelude.html" (its links
+start with ../). The former Interlude ("Catch the Wave", wave.html) is now the Prelude: prelude.html, page key still WAVE.
+wave.html only redirects to it. Splash -> Prelude -> Part I.
 
 ## "Publish" means commit + push to GitHub
 
