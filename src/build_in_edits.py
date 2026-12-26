@@ -13,7 +13,7 @@ the browser forgets it (only that edit: anything changed later is kept and appli
 import base64, glob, hashlib, html as H, io, json, os, re, sys
 from PIL import Image
 
-SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'staging')   # (26 Dec) the working copy of the site
 COVER = 'left:0;top:0;width:100%;height:100%;object-fit:cover'
 num = lambda v: ('%.2f' % v).rstrip('0').rstrip('.')
 

@@ -7,7 +7,7 @@ renumbers every Part's sections, sets each page's "Part X · Section n" label, a
 (top and bottom) at its neighbours. The first page of Part I keeps its Previous and the last page of Part IV its Next.
 """
 import glob, os, re, sys
-SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'staging')   # (26 Dec) the working copy of the site
 os.chdir(SITE)
 PART_RE = re.compile(r'(<p class="toc-part-name">(Part ([IVX]+)) · [^<]*</p><ul>)(.*?)(</ul>)', re.S)
 LI_RE = re.compile(r'<li><a href="([^"]+)"[^>]*><span class="k">([^<]+)</span><span class="idx" title="[^"]*">\d+</span>(.*?)</a></li>')

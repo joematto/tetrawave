@@ -1,21 +1,34 @@
 # Notes for Claude (TetraWave website)
 
-## UNDER CONSTRUCTION: the public site is branch `public` (8 Dec 2026)
-Joe asked that only the Splash page (index.html), Prelude and Interlude (now one page, prelude.html) be open to the
-public; every other TetraWave and StarGate Poems page shows an "under construction" notice (noindex).
-GitHub Pages serves branch `public`, built from this folder by `python3 src/build_public.py OUT_DIR`
-(orphan branch, one commit per build). `main` still holds the full site.
-While this holds, "publish" = push `main` as below AND rebuild + push `public` (so changes to the three
-open pages go live). To open the whole site: set Settings -> Pages -> Branch back to `main` (Joe does this).
+## Staging and Main (26 Dec 2026)
+One branch (`main`), two places. GitHub Pages serves this folder as it is:
+- `staging/` = the site being worked on, online (unlisted, noindex) at https://www.tetrawave.com/staging/
+  ALL site work happens in `staging/`; paths elsewhere in these notes (js/, css/, images/, stargate-poems/, *.html) mean inside it.
+- the top folder = https://www.tetrawave.com/ : for now only the "Something is taking form" sign
+  (index.html, contact.html, 404.html, sign/). 404.html sends any unknown address to the opening page.
+
+Joe's phrases:
+- **"Publish to Staging"**: commit, then push as described below. Do not touch the top folder's pages.
+- **"Publish to Main"**: `python3 src/publish_to_main.py` lists what will change (it refuses if staging/ is not yet
+  online); tell Joe the list, then `--go`, commit, push. The first time it replaces the sign.
+- **"Publish"** alone: ASK "Staging or Main?" Never guess.
+
+Before EITHER publish, check for ToolBox edits: look in Joe's Downloads (ask for access) for the newest
+`tetrawave-edits*.json`, compare its "saved" time and edits with each page's data-edits-built, and tell him, e.g. "Your last
+save was today at 5:10, with edits on 2 pages. Build those in?" If there is nothing new, ask if he has edited since.
+Edits always go into staging/ first; for Publish to Main, stop and say so if there are edits not yet on staging.
+Joe edits in Chrome only. Turning Edit off saves the file by itself; the ToolBox button shows the number of unsaved edits.
+
+Rollback: git tag `before-staging` is the whole site as it was before this change.
 
 ## Prelude (26 Dec 2026)
-The old Prelude (Pythagoras quiz) is set aside, unlinked, in "To Be Reassigned - Renamed/prelude.html" (its links
+The old Prelude (Pythagoras quiz) is set aside, unlinked, in "staging/To Be Reassigned - Renamed/prelude.html" (its links
 start with ../). The former Interlude ("Catch the Wave", wave.html) is now the Prelude: prelude.html, page key still WAVE.
 wave.html only redirects to it. Splash -> Prelude -> Part I.
 
-## "Publish" means commit + push to GitHub
+## Publishing = commit + push to GitHub
 
-When Joe asks to **publish**, commit the current state of this folder and push it to
+Once it is clear which place Joe means (above), commit the current state of this folder and push it to
 GitHub: `origin` = https://github.com/joematto/tetrawave (branch `main`).
 (It does not mean publishing an artifact.)
 
@@ -56,7 +69,7 @@ Edited page titles are stored as `H1:title` (html = the inside of `main .page-ti
 ## Building in saved edits (28 Nov 2026)
 Edits made with the in-page Edit tool live only in Joe's browser until built into the page files; the live site
 shows only what is in the files. When Joe saves (Downloads/tetrawave-edits - <time>.json) and asks to update the
-site, build the newest file in for every page, then publish:
+site, build the newest file in for every page (into staging/), then publish to staging:
 `python3 src/build_in_edits.py "../Downloads/tetrawave-edits - <time>.json"` (optionally followed by page KEYs).
 It applies positions, sizes, words, titles, layers, crops and removals, writes new pictures to images/<KEY>/, and
 lists each edit in the page's data-edits-built so the browser forgets it. Check: page with saved edits applied
@@ -67,7 +80,7 @@ lists each edit in the page's data-edits-built so the browser forgets it. Check:
 and fixes every page's "Part · Section" label and Previous / Next from the Contents order. Without arguments it just
 re-checks the whole chain. Also update js/sortgrid.js (addr/short) and src/build.py's PAGES order.
 
-## The StarGate Poems (companion site, `stargate-poems/`, online at tetrawave.com/stargate-poems/)
+## The StarGate Poems (companion site, `stargate-poems/`, online at tetrawave.com/staging/stargate-poems/)
 Copied 6 Dec 2026 from the Wix site "StarGate Poems 2026" (joematto14.wixsite.com/stargate-poems-v3) with
 `src/stargate/extract.js` (run in the built-in browser) -> `src/stargate/pages.json` -> `src/stargate/build_sgp.py`.
 The pages are now edited by hand and with the ToolBox like TetraWave pages (keys `SG-...`); do NOT rebuild them
