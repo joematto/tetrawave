@@ -24,7 +24,7 @@
     const st = document.createElement('style'); st.id = 'tw-guide-css'; st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'tw-guide'; el.tabIndex = 0;
     el.innerHTML = '<span class="g-read"><span class="g-txt"></span><button type="button" data-a="close">Close</button></span>';
-    document.body.appendChild(el); place(); el.focus({ preventScroll: true });
+    document.documentElement.appendChild(el);   // (11 Dec) on the page root, outside the poem pages' 75% scaling, so its lines land where they are measured place(); el.focus({ preventScroll: true });
     el.addEventListener('click', (e) => { if (e.target.closest('[data-a="close"]')) hide(); });
     el.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.g-read')) return;

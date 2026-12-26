@@ -64,7 +64,7 @@
     el.innerHTML = '<canvas></canvas><div class="tw-ctl"><button data-a="rot" type="button">Rotate</button>' +
       '<button data-a="minus" type="button" title="Shrink the inch marks">−</button><button data-a="plus" type="button" title="Stretch the inch marks">+</button>' +
       '<span class="read"></span><button data-a="close" type="button">Close</button></div>';
-    document.body.appendChild(el);
+    document.documentElement.appendChild(el);   // (11 Dec) on the page root, outside the poem pages' 75% scaling, so its lines land where they are measured
     draw(el.querySelector('canvas')); place();
 
     el.addEventListener('click', (e) => {

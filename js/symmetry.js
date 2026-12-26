@@ -43,7 +43,7 @@
     el = document.createElement('div'); el.id = 'tw-sym';
     el.innerHTML = '<div class="s-line s-l" tabindex="0"></div><div class="s-line s-mid" tabindex="0"></div><div class="s-line s-r" tabindex="0"></div>' +
       '<span class="s-read"><span class="s-txt"></span><button type="button" data-a="close">Close</button></span>';
-    document.body.appendChild(el); place();
+    document.documentElement.appendChild(el);   // (11 Dec) on the page root, outside the poem pages' 75% scaling, so its lines land where they are measured place();
     el.querySelector('.s-mid').focus({ preventScroll: true });
     el.addEventListener('click', (e) => { if (e.target.closest('[data-a="close"]')) hide(); });
     el.querySelector('.s-mid').addEventListener('pointerdown', (e) => { const off = e.clientX - cx; drag(e, (m) => { cx = Math.round(m.clientX - off); }); });

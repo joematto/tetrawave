@@ -11,7 +11,7 @@ body.sgp { background: var(--page-bg, rgb(20, 20, 20)); color: #fff; font: 16px/
 .sg-top { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 54px; min-height: 50px; }
 .sg-tl { font: 400 14px/19.6px Cinzel, serif; color: #fff !important; margin-top: 5px; }
 .sg-tl:hover { color: rgb(249, 226, 186) !important; }
-.sg-top .tl-dev { right: 16px; top: 4px; }
+.sg-top .tl-dev { right: 136px; top: 13px; }   /* 10 Dec: the ToolBox button exactly where it is on TetraWave (header padding taken off) */
 .sg-title { font: 700 50px/52px Cinzel, serif; color: #fff; margin-top: 0 !important; }   /* (7 Dec: title lines 50% closer) */
 .sg-sub { font: 400 26px/24.5px Cinzel, serif; color: rgb(220, 205, 190); margin-top: 2px !important; }   /* name & dates: under the conference lines (6 Dec) */
 .sg-conf { font: 400 17px/19.5px Cinzel, serif; color: #fff; margin-top: 3px !important; }
@@ -49,3 +49,28 @@ body.sgp { background: var(--page-bg, rgb(20, 20, 20)); color: #fff; font: 16px/
 /* (7 Dec) "Link To TetraWave": a bigger area to click (the letters are only 10px), with the same look and place */
 .sg-tw a { display: inline-block; padding: 6px 14px; margin: -6px -14px; position: relative; z-index: 6; cursor: pointer; }
 .sg-tw a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* 9 Dec: every page's header as on the index: title line in the darker gold, "Abstract  Presentation" in the grey of the name line */
+.sg-head .sg-title { color: var(--gold, #f5ca97); }
+.sg-head .sg-conf > span a { color: rgb(220, 205, 190); }
+.sg-head .sg-conf > span a:hover { color: rgb(249, 226, 186); }
+
+/* 10 Dec: each page's place in The StarGate Poems ("Index", "Poem 1" ...), top left of the header, in the style of TetraWave's Part / Section line */
+.sg-top .sg-addr { position: absolute; right: -20px; top: 44px; width: 156px; margin: 0; text-align: center; transform-origin: 50% 50%; }   /* 10 Dec: top right, the same size and place as TetraWave's Part / Section line */
+
+/* 10 Dec: the Sound button sits where it does on TetraWave: 4px lower, and centred on the page (About Me and Contact equal width) */
+.sg-top .sound { margin-top: 4px; }
+.sg-top .sg-tl { width: 80px; text-align: center; }
+
+/* 10 Dec: the title "The StarGate Poems" lighter, in the manner of "TetraWave": Cinzel Medium (was Bold 700), letters spaced a little apart */
+.sg-head .sg-title { font-weight: 500; letter-spacing: .06em; }
+
+/* 11 Dec: every StarGate Poems page shown at 75% (header, poem and pictures together), so the header is 25% shorter;
+   it is the size that Command-0 returns to. Delete this rule to go back to full size. */
+body.sgp, body.sg-coil { zoom: .75; }
+/* the boxes and arrows under the header stay the size they are on TetraWave (4/3 undoes the 75%) */
+body.sgp .pager-top, body.sg-coil .pager-top { zoom: 1.3333; }
+
+/* 11 Dec: the boxes and arrows under the header sit at exactly the same place in the window on every page of both
+   sections: on TetraWave they float just under its 68px header, so here they are fixed at that same height */
+body.sgp .pager-top, body.sg-coil .pager-top { position: fixed; top: 83.15px; left: 0; right: 0; height: 0; z-index: 20; }   /* (later) lower, so the arrows end 6px above the bottom edge of the poem header (158px) */

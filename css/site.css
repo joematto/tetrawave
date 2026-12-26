@@ -613,3 +613,87 @@ html.tw-core-hot, html.tw-core-hot * { cursor: pointer !important; }   /* the ga
 .brand a.brand-sg:hover small { color: var(--gold); }
 .hero-small a.hs-sg { display: grid; justify-items: center; gap: 2px; color: inherit; text-decoration: none; transition: color .2s ease; }
 .hero-small a.hs-sg:hover { color: var(--gold); }
+
+/* 11 Dec: the two sections of the site, TetraWave and The StarGate Poems, in boxes like Previous / Next, on a row of
+   their own directly above them (outer edges on the same page margins). The section you are in has a gold edge.
+   The page content moves down by that row (30px). */
+.pager-top .sec { top: 7px; width: auto; min-width: var(--nav-w); padding: 0 12px; }
+.pager-top .sec-tw { left: calc(50% - min(400px, 40.8163%)); }
+.pager-top .sec-sg { left: auto; right: calc(50% - min(400px, 40.8163%)); }
+.pager-top .sec-sg { width: var(--nav-w); min-width: 0; padding: 0; }   /* "Poems": the same width as Next under it */
+.pager-top .sec[aria-current] { border-color: var(--gold); color: var(--gold); }
+.pager-top .prev, .pager-top .next { top: 37px; }
+body:has(.pager-top .sec) .page { padding-top: 70px; }
+body.sgp:has(.pager-top .sec) .page { padding-top: 30px; }
+
+/* 11 Dec: all four boxes under the header (TetraWave / Poems above, Previous / Next below) exactly the same size */
+.pager-top .sec, .pager-top .prev, .pager-top .next { width: var(--nav-w); min-width: 0; height: 24px; padding: 0; box-sizing: border-box; }
+.pager-top .sec-tw { left: calc(50% - min(400px, 40.8163%)); }
+.pager-top .sec-sg { right: auto; left: calc(50% + min(400px, 40.8163%) - var(--nav-w)); }
+
+/* ── Alternate navigation (11 Dec): Previous / Next as two faint equilateral triangles, back to back, 8px apart, at the
+   top right just under the header (on the row under the Poems box), with no words. To go back to the Previous / Next
+   boxes, delete this block (a copy of the stylesheet from before it is in _to_delete/site-before-arrows.css). ── */
+.pager-top .prev, .pager-top .next { width: 16px; height: 18px; min-width: 0; padding: 0; margin: 0; border: 0; background: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 0; color: transparent; overflow: visible; top: 37px; }
+.pager-top .prev::before, .pager-top .next::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .32); transition: background-color .25s ease; }
+.pager-top .prev::before { clip-path: polygon(0 50%, 100% 0, 100% 100%); }   /* pointing left: 18px tall, 15.6px wide = equilateral */
+.pager-top .next::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }      /* pointing right */
+.pager-top .prev, .pager-top .next { width: 15.6px; }
+.pager-top .prev:hover::before, .pager-top .next:hover::before { background: var(--gold); }
+.pager-top .next { left: calc(50% + min(400px, 40.8163%) - 15.6px); right: auto; }
+.pager-top .prev { left: calc(50% + min(400px, 40.8163%) - 15.6px - 8px - 15.6px); right: auto; }
+
+/* 11 Dec (later): the triangles 50% larger (27px tall, 23.4px wide, still equilateral and 8px apart), the pair centred
+   under the Poems box (the box is 116px wide with its right edge on the page margin, so its centre is 58px in) */
+.pager-top .prev, .pager-top .next { width: 23.4px; height: 27px; top: 36px; }
+.pager-top .prev { left: calc(50% + min(400px, 40.8163%) - 58px - 27.4px); }
+.pager-top .next { left: calc(50% + min(400px, 40.8163%) - 58px + 4px); }
+
+/* 11 Dec (later still): the triangles 25% smaller (20.25px tall, 17.54px wide), still 8px apart and centred under the Poems box */
+.pager-top .prev, .pager-top .next { width: 17.54px; height: 20.25px; top: 38px; }
+.pager-top .prev { left: calc(50% + min(400px, 40.8163%) - 58px - 21.54px); }
+.pager-top .next { left: calc(50% + min(400px, 40.8163%) - 58px + 4px); }
+
+/* 11 Dec: the page keeps the same width whether or not it is long enough to scroll (with scroll bars always shown),
+   so things centred on the page, such as the arrows under the header, never shift sideways from page to page */
+html { scrollbar-gutter: stable; }
+
+/* 11 Dec: the triangles 10% smaller again (18.2px tall, 15.8px wide), 8px apart, centred under the Poems box, their
+   bottom edge where it was (so on the poem pages they still end 6px above the bottom of the header) */
+.pager-top .prev, .pager-top .next { width: 15.79px; height: 18.23px; top: 40.02px; }
+.pager-top .prev { left: calc(50% + min(400px, 40.8163%) - 58px - 19.79px); }
+.pager-top .next { left: calc(50% + min(400px, 40.8163%) - 58px + 4px); }
+
+/* 11 Dec: "Poem Index" moves to the left, right under the TetraWave box (4px between them); the arrows stay at the right */
+.pager-top .sec-sg { left: calc(50% - min(400px, 40.8163%)); right: auto; top: 35px; }
+
+/* 11 Dec: the TetraWave and Poem Index boxes in the same faint grey as the arrows (outline and words); gold on hover */
+.pager-top .sec, .pager-top .sec[aria-current] { color: rgba(255, 255, 255, .32); border-color: rgba(255, 255, 255, .32); }
+.pager-top .sec:hover { color: var(--gold); border-color: var(--gold); }
+
+/* 11 Dec: Prelude - "You May Pass" fades in slowly, over 2 s, the moment both answers are right */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek { animation: qw-fade2 2s ease-in-out both; }
+@keyframes qw-fade2 { from { opacity: 0; } to { opacity: 1; } }
+
+/* 11 Dec: TetraWave section - the two arrows just outside the right margin: the left one starts 3px beyond the margin line
+   (400px right of the page centre, scaled with the page), the right one 8px after it */
+body:not(.sgp):not(.sg-coil) .pager-top .prev { left: calc(50% + min(400px, 40.8163%) + 3px); }
+body:not(.sgp):not(.sg-coil) .pager-top .next { left: calc(50% + min(400px, 40.8163%) + 3px + 15.79px + 8px); }
+
+/* 11 Dec: the TetraWave and Poem Index boxes one box-width further left (their right edges now on the left margin line) */
+.pager-top .sec-tw, .pager-top .sec-sg { left: max(8px, calc(50% - min(400px, 40.8163%) - var(--nav-w))); right: auto; }   /* never off the window's left edge */
+
+/* 11 Dec: a screen between the background and the words on every page (js/screen.js); --screen 0 = none.
+   Its control is a row in the Edit panel, shown only while Edit is on. */
+html { --screen: 0; }   /* lower than a page's own :root { --screen } */
+.sg-screen { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgba(0, 0, 0, var(--screen)); }
+.scr-ctl { display: none; }
+#tw-edit .scr-ctl { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.scr-ctl button { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.6); width: 22px; height: 20px; cursor: pointer; }
+/* 11 Dec (later): Prelude: "You May Pass" and the arrow fade in together, the same 2 s fade, starting at the same moment */
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek { animation: none; }
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-greek .qw-trans,
+.quiz-win:not(.quiz-url):not(.quiz-bonus) .qw-go { animation: qw-fade2 2s ease-in-out both; }
+/* 12 Dec: a bottom Next block that says just "Next" (P1 S1): the word in the block's own gold lettering */
+.pager .next-plain { display: flex; align-items: center; font-size: 20px; letter-spacing: .06em; }

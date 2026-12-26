@@ -22,7 +22,7 @@ const layoutCanvas = () => {
     }
     const pad = 40 + (+c.dataset.pad || 0);   // space under the lowest item (data-pad: extra on some pages)
     c.style.height = bottom + pad + 'px';
-    const avail = wrap.getBoundingClientRect().width, s = Math.min(1, avail / 980);
+    const avail = wrap.getBoundingClientRect().width / (parseFloat(getComputedStyle(document.body).zoom) || 1), s = Math.min(1, avail / 980);   // (11 Dec) in the page's own units, also when the page is shown smaller (sp.css: zoom)
     c.style.transform = s < 1 ? `scale(${s})` : '';
     wrap.style.height = (bottom + pad) * s + 'px';
   }

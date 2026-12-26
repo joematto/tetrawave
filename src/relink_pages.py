@@ -63,6 +63,8 @@ def main(argv):
             nh, nn = order[j + 1][:2]
             t = re.sub(r'<a class="next" href="[^"]*" title="[^"]*">Next</a>(</nav>)', lambda m: f'<a class="next" href="{nh}" title="Next: {nn}">Next</a>' + m.group(1), t, count=1)
             t = re.sub(r'<a class="next" href="[^"]*"><small>Next</small>.*?</a>(</nav>)', lambda m: f'<a class="next" href="{nh}"><small>Next</small>{nn}</a>' + m.group(1), t, count=1)
+            t = re.sub(r'<a class="next next-plain" href="[^"]*" title="[^"]*">Next</a>', lambda m: f'<a class="next next-plain" href="{nh}" title="Next: {nn}">Next</a>', t, count=1)   # 12 Dec: a bottom Next that says only "Next" (P1 S1)
+            t = re.sub(r'<a class="next next-label" href="[^"]*" title="[^"]*">', lambda m: f'<a class="next next-label" href="{nh}" title="Next: {nn}">', t, count=1)   # 13 Dec: a bottom Next with its own words (P1 S1: "The Debrief"): only the link follows the order
         if t != o: open(href, 'w', encoding='utf-8').write(t); changed.add(href + ' (links)')
     print('order:', ' > '.join(f'{r}.{s} {h}' for h, n, r, s in order))
     print('changed:', len(changed), sorted(x for x in changed if 'links' in x))
