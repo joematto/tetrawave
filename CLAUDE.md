@@ -11,7 +11,8 @@ Joe's phrases:
 - **"Publish to Staging"**: commit, then push as described below. Do not touch the top folder's pages.
 - **"Publish to Main"**: `python3 src/publish_to_main.py` lists what will change (it refuses if staging/ is not yet
   online); tell Joe the list, then `--go`, commit, push. The first time it replaces the sign.
-- **"Publish"** alone: ASK "Staging or Main?" Never guess.
+- **"Publish"** alone (27 Dec, Joe): always means Staging, with his newest saved ToolBox edits built in first (no need to ask).
+  Publish to Main only when he explicitly says Main / the main URL.
 
 Before EITHER publish, check for ToolBox edits: look in Joe's Downloads (ask for access) for the newest
 `tetrawave-edits*.json`, compare its "saved" time and edits with each page's data-edits-built, and tell him, e.g. "Your last
