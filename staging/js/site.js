@@ -62,13 +62,15 @@ if (INTRO_MS) {
   COIL_INTRO.animate([{ opacity: 0 }, { opacity: 1, offset: INTRO_IN / END }, { opacity: 1, offset: (END - 50) / END }, { opacity: 0 }],
     { duration: END, easing: 'linear', fill: 'forwards' });
   const t0 = performance.now();
-  // 10 Dec: split a line into its words "(13 Dec: was) a second message hidden within…" (.tw-linger) and the rest (.tw-rest), so the
+  // 10 Dec: split a line into its words "a second message hidden within…" (.tw-linger) and the rest (.tw-rest), so the
   // two can fade separately; done once per line, and again if the Edit tool puts back a copy of the text
+  // 27 Dec: "was" fades with the words before it, so only "a second message hidden within…" lingers (both StarCoil pages)
+  const LINGER = /a second message hidden within\.*/i;
   const lingerSplit = (p) => {
     if (p.querySelector('.tw-linger')) return true;
     const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
-    const hit = texts.find((t) => /(?:was )?a second message hidden within\.*/i.test(t.nodeValue)); if (!hit) return false;
-    const m = hit.nodeValue.match(/(?:was )?a second message hidden within\.*/i), ph = hit.splitText(m.index); ph.splitText(m[0].length);
+    const hit = texts.find((t) => LINGER.test(t.nodeValue)); if (!hit) return false;
+    const m = hit.nodeValue.match(LINGER), ph = hit.splitText(m.index); ph.splitText(m[0].length);
     const wrap = (t, cls) => { if (!t.nodeValue) return; const sp = document.createElement('span'); sp.className = cls; t.replaceWith(sp); sp.appendChild(t); };
     const all = []; const w2 = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); while (w2.nextNode()) all.push(w2.currentNode);
     all.forEach((t) => wrap(t, t === ph ? 'tw-linger' : 'tw-rest'));

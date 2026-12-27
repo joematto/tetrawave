@@ -88,12 +88,12 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
 <main class="page wave-main">
 <!-- Interlude "Surf's UP!" (jrm, October 1986), as on the Wix page /surf-s-up: the poem in light italic Helvetica,
      each word on its own line, over that page's wave video, which is laid over the rotating galaxy (screen blend). -->
-<div class="surf" role="img" aria-label="Surf's UP! Evolution is a Wave of Revisions Moving Back In time.... CATCH THE WAVE! (Joe Matto AIA, RetroCausal Artist and Architect)">
+<div class="surf" role="img" aria-label="Surf's UP! Evolution is a Wave of Revisions Moving Back In time.... CATCH THE WAVE! (Joe Matto AIA, RetroCausal Artist and Architect, Fall 1986)">
 <div class="surf-poem" aria-hidden="true">
 <p class="s-title">Surf<span class="s-apos">'</span>s UP!</p>
 <p class="s-evo">Evolution</p><p>is a Wave</p><p class="s-ofrev">of Revisions</p><p>Moving</p><p><span class="s-back">Back</span></p><p>In time<span class="s-dots">....</span></p>
 <p class="s-catch">CATCH THE WAVE!</p>
-<p class="s-sig">Joe Matto AIA&nbsp; -&nbsp; <small>RetroCausal Artist and Architect</small></p>
+<p class="s-sig">Joe Matto AIA&nbsp; -&nbsp; <small>RetroCausal Artist and Architect</small><span class="s-date">Fall 1986</span></p>
 </div>
 </div>
 </main>
@@ -113,6 +113,8 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
   .surf-poem .s-sig { font-size: 16.5px; top: 12px; }   /* 9 Dec: 25% smaller (was 20px) and 12px lower */   /* the signature, 45px further right than the other lines */   /* 11 Dec: 10% larger (was 15px) */
   .surf-poem > p.s-sig { left: var(--sig-x, 67px); }   /* centred under CATCH THE WAVE! (set by the script below) */
   .surf-poem .s-sig small { font-size: 14.36px; }   /* 9 Dec: 25% smaller (was 17.4px) */   /* 11 Dec: 10% larger (was 13.05px) */
+  .surf-poem .s-sig { text-align: center; }
+  .surf-poem .s-date { display: block; margin-top: 7px; font-size: 14.36px; }   /* 27 Dec: a sub line, centred under the signature, fading in with it */
   .surf-poem .s-back { display: inline-block; transition: transform .875s cubic-bezier(.45, 0, .2, 1); }   /* 26 Nov: twice as fast, then 25% slower (0.875 s) */
   .surf-poem .s-back.slid { transform: translateX(-100%); }
   .js .surf-poem > p { opacity: 0; animation: surf-in 2.5s ease-in-out both; }   /* each line fades in, one after another (26 Nov: 2 s, then 25% slower: 2.5 s) */
@@ -176,7 +178,7 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
 <nav class="pager"><a class="prev" href="index.html"><small>Previous</small>Home</a><a class="next" href="pre-kundalini-artwork.html"><small>Next</small>An Art Portfolio for Architecture Schools</a></nav>
 <footer class="foot"><p>Joseph Matto Architect AIA · TetraWave</p><p class="hint">Tip: add <code>#files</code> to this page’s address to see every image’s file name.</p></footer>
 <script src="js/toolbox.js?v=20261206075500" defer></script>
-<script src="js/site.js?v=20261213100500" defer></script>
+<script src="js/site.js?v=20261227090000" defer></script>
 <script src="js/ruler.js?v=20261211172146" defer></script>
 <script src="js/typepal.js?v=20261114082920" defer></script>
 <script src="js/guide.js?v=20261211172146" defer></script>
