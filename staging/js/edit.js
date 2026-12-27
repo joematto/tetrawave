@@ -41,11 +41,14 @@
   const mark = (v) => { const t = JSON.stringify(v); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + t.length; };
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED) || '{}'); } catch (e) { return {}; } };
   const keepSaved = (m) => { try { localStorage.setItem(SAVED, JSON.stringify(m)); } catch (e) { /* storage unavailable */ } };
+  // 27 Dec: the Screen settings (js/screen.js) are saved with the edits: page key in small letters -> 0..1
+  const SCR = '~screens';
+  const screens = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tw-screen-')) { const v = +localStorage.getItem(k); if (v >= 0 && v <= 1) o[k.slice(10) === 'cellfire' ? 'sg-cellfire' : k.slice(10)] = v; } } } catch (e) { /* storage unavailable */ } return o; };
   const marksOf = (a) => Object.fromEntries(Object.entries(a).map(([k, p]) => [k, Object.fromEntries(Object.entries(p).map(([id, v]) => [id, mark(v)]))]));
   function unsaved() {   // edits made or changed since the last save, and saved ones since undone
-    const now = marksOf(load()), was = loadSaved(); let n = 0;
+    const now = { ...marksOf(load()), [SCR]: screens() }, was = loadSaved(); let n = 0;
     for (const [k, p] of Object.entries(now)) for (const id of Object.keys(p)) if ((was[k] || {})[id] !== p[id]) n++;
-    for (const [k, p] of Object.entries(was)) for (const id of Object.keys(p)) if (!(now[k] || {})[id]) n++;
+    for (const [k, p] of Object.entries(was)) if (k !== SCR) for (const id of Object.keys(p)) if (!(now[k] || {})[id]) n++;
     return n;
   }
   function badge() {
@@ -58,6 +61,7 @@
     });
   }
   addEventListener('storage', (e) => { if (e.key === STORE || e.key === SAVED || e.key === null) badge(); });   // another tab
+  addEventListener('tw-screen', () => { badge(); label(); });
   function toast(t) {
     const d = document.createElement('div'); d.className = 'tw-toast'; d.setAttribute('role', 'status'); d.textContent = t;
     document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
@@ -365,7 +369,7 @@
     if (ch) keepSaved(was);
     badge();
   }
-  const count = () => Object.values(all).reduce((n, p) => n + Object.keys(p).length, 0);
+  const count = () => Object.values(all).reduce((n, p) => n + Object.keys(p).length, 0) + Object.keys(screens()).length;
 
   // ---- edit mode ----
   const css = `
@@ -955,13 +959,13 @@
   }
   async function download() {
     all = load();
-    const pages = JSON.parse(JSON.stringify(all)), marks = marksOf(all);
+    const pages = JSON.parse(JSON.stringify(all)), marks = { ...marksOf(all), [SCR]: screens() };
     for (const p of Object.values(pages)) for (const [id, v] of Object.entries(p)) {
       if (!v.new || v.hide) continue;
       const m = await mediaGet(id);
       if (m) { if (m.pdf) v.pdf = m.pdf; else v.data = m.data; }
     }
-    const data = { saved: new Date().toISOString(), note: 'TetraWave page edits: page key -> element id -> x, y, w, h on the 980px page', pages };
+    const data = { saved: new Date().toISOString(), note: 'TetraWave page edits: page key -> element id -> x, y, w, h on the 980px page', pages, screens: screens() };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
     a.download = 'tetrawave-edits.json'; document.body.appendChild(a); a.click();

@@ -189,7 +189,7 @@ def build_page(path, key, items, made):
     return True
 
 def main(src, only=()):
-    pages = json.load(open(src))['pages']
+    data = json.load(open(src)); pages = data['pages']
     keys = {}
     for f in glob.glob(os.path.join(SITE, '*.html')) + glob.glob(os.path.join(SITE, 'stargate-poems', '*.html')):   # (6 Dec: the StarGate Poems pages too)
         m = re.search(r'<body[^>]*\sdata-key="([^"]*)"', open(f, encoding='utf-8').read())
@@ -199,6 +199,15 @@ def main(src, only=()):
         if only and key not in only: continue
         if key not in keys: print('no page for', key); continue
         build_page(keys[key], key, items, made)
+    # 27 Dec: the Screen settings (how dark the page's background is), page key in small letters -> 0..1
+    want = {k.lower() for k in only} if only else None
+    for k, v in (data.get('screens') or {}).items():
+        path = next((p for q, p in keys.items() if q.lower() == k), None)
+        if not path or (want and k not in want): continue
+        t = open(path, encoding='utf-8').read(); o = t
+        tag = re.search(r'<html\b[^>]*>', t).group(0)
+        t = t.replace(tag, style_set(tag, {'--screen': ('%g' % float(v))}), 1)
+        if t != o: open(path, 'w', encoding='utf-8').write(t); print('screen', k, '%d%%' % round(float(v) * 100))
     # a header line edited on one StarGate Poems page goes onto all of them (and into the page builder's template)
     if HEADER_EDITS:
         n = 0

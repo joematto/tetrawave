@@ -76,6 +76,9 @@ It applies positions, sizes, words, titles, layers, crops and removals, writes n
 lists each edit in the page's data-edits-built so the browser forgets it. Check: page with saved edits applied
 (old files + localStorage) vs. the new files, side by side.
 
+The Screen setting (Edit panel: how dark the background is) is in the file too since 27 Dec ("screens"); it is built in as
+`<html style="--screen:0.4">`.
+
 ## Reordering pages (4 Dec 2026)
 `python3 src/relink_pages.py --move KEY --after KEY` moves a page in every page's Contents, renumbers all sections,
 and fixes every page's "Part · Section" label and Previous / Next from the Contents order. Without arguments it just
