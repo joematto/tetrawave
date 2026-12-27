@@ -7,9 +7,6 @@ body { color: var(--pale); font-family: var(--display); }
 .bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: in 4s ease-out both; }
 .veil { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 42%, rgba(6,7,12,.1), rgba(6,7,12,.75)); }
 main { min-height: 100vh; min-height: 100svh; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.spinor { width: min(360px, 68vw, 42vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; margin-bottom: 34px; }
-.spinor { position: relative; }
-.spinor img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 108.6%; max-width: none; height: auto; }   /* cropped to the gold circle, 92.08% of the picture */
 h1 { margin: 0; font: 400 clamp(32px, 5vw, 48px)/1.1 var(--display); letter-spacing: .14em; margin-right: -.14em; text-transform: uppercase; color: var(--gold); }
 h1 b { font-weight: inherit; font-size: 1.09em; }
 .line { margin: 26px 0 0; font: 400 clamp(17px, 2.2vw, 23px)/1.4 var(--display); letter-spacing: .06em; }
@@ -23,3 +20,30 @@ h1 b { font-weight: inherit; font-size: 1.09em; }
 .in { animation: in var(--t, 2s) ease-in-out var(--d, 0s) both; }
 @keyframes in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .in, .bg { animation: none; } }
+
+/* ---- 27 Dec: the opening page = the site's splash page: same words, sizes and Spinor frame ---- */
+.sound { position: absolute; top: 23px; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 3px; z-index: 1; font: 300 12px/1 "Source Sans 3", "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; color: rgb(220,205,190); }
+.sound-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; cursor: pointer; background: #5a5a5a; border: 1px solid #8a8a8a; border-radius: 2px; }
+.sound-btn:hover { background: #6e6e6e; }
+.sound-btn svg { width: 18px; height: 18px; fill: #1a1a1a; }
+.sound-btn .i-pause, .sound-btn[aria-pressed="true"] .i-play { display: none; }
+.sound-btn[aria-pressed="true"] .i-pause { display: inline; }
+.splash { padding: 92px 20px 24px; text-shadow: 0 1px 12px rgba(6,7,12,.9); }
+.hs { margin: 0 0 18px; display: grid; justify-items: center; gap: 2px; font: 400 19.5px/1.4 var(--display); letter-spacing: .2em; text-transform: uppercase; }
+.hs-big { font-size: 33px; line-height: 32.8px; letter-spacing: .14em; }
+.hs-big b { font-weight: inherit; font-size: 35.67px; }
+.hs-sg { font-size: clamp(19px, 5.6vw, 24px); }
+.splash h1.ht { margin: 0; display: grid; justify-items: center; gap: 6px; font: 400 clamp(34px, 6.6vw, 64px)/1.08 var(--display); letter-spacing: .04em; text-transform: none; }
+.ht-2 { font-size: .75em; margin-top: -.29em; }
+.credit { margin: 18px 0 30px; font: 700 14.5px/1 var(--display); letter-spacing: .16em; color: #fff; }
+/* the frame stays still and the picture turns inside it, without end; counter-clockwise, like the galaxy, once a minute */
+.mark { --D: min(316px, 61vw, 37.4vh); position: relative; flex: none; width: calc(var(--D) + 12px); aspect-ratio: 1; overflow: hidden; background: #020001; }
+.mark img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(var(--D) / .9208); max-width: none; height: auto;
+  -webkit-mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%); mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%);
+  animation: turn 60s linear infinite; }
+@keyframes turn { to { rotate: -360deg; } }
+.splash .line { margin-top: 16px; }
+.splash .small { margin-top: 8px; }
+.splash .box { margin-top: 14px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .mark img { animation-duration: 180s; } }
+body:has(.splash) .veil { background: radial-gradient(ellipse at 50% 45%, rgba(6,7,12,.05), rgba(6,7,12,.55)); }   /* as light as the splash page */

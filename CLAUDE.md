@@ -4,7 +4,7 @@
 One branch (`main`), two places. GitHub Pages serves this folder as it is:
 - `staging/` = the site being worked on, online (unlisted, noindex) at https://www.tetrawave.com/staging/
   ALL site work happens in `staging/`; paths elsewhere in these notes (js/, css/, images/, stargate-poems/, *.html) mean inside it.
-- the top folder = https://www.tetrawave.com/ : for now only the "Something is taking form" sign
+- the top folder = https://www.tetrawave.com/ : for now only the "Something is Taking Form" sign (a copy of the splash page, the Spinor always turning; Joe asks for changes to it directly)
   (index.html, contact.html, 404.html, sign/). 404.html sends any unknown address to the opening page.
 
 Joe's phrases:
