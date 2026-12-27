@@ -806,6 +806,9 @@ function wordBurst(IN, HOLD, OUT) {
       setD(document.querySelector('.canvas .el-D[data-anim]'), PDF_AT);
       const motion = document.querySelector('[data-eid="T:MOTIONinTheMetaphysicsofMich"]');
       setD(motion, LINKS_AT);
+      // 27 Dec: its wait is counted from the opening of the page, not from when it is scrolled to (it sits below the window's edge,
+      // so on most screens it never came before the page moved on)
+      if (motion) intro.then(() => requestAnimationFrame(() => motion.classList.add('in')));
       const mDur = motion ? parseFloat(getComputedStyle(motion).getPropertyValue('--dur')) || 1500 : 1500;
       setD(document.querySelector('[data-eid="T:NewtonsPrincipiaandLaterMeta"]'), LINKS_AT + mDur + 1000);   // 1 s after MOTION has fully faded in
     }
