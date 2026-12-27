@@ -57,7 +57,7 @@ def main(argv):
         t = re.sub(r'<p class="addr">Part [IVX]+ · Section \d+</p>', f'<p class="addr">Part {roman} · Section {sec}</p>', t, count=1)
         if j > 0:
             ph, pn = order[j - 1][:2]
-            t = re.sub(r'(<nav class="pager-top"[^>]*>)<a class="prev" href="[^"]*" title="[^"]*">Previous</a>', lambda m: m.group(1) + f'<a class="prev" href="{ph}" title="Previous: {pn}">Previous</a>', t, count=1)
+            t = re.sub(r'(<nav class="pager-top"[^>]*>(?:(?!</nav>).)*?)<a class="prev" href="[^"]*" title="[^"]*">Previous</a>', lambda m: m.group(1) + f'<a class="prev" href="{ph}" title="Previous: {pn}">Previous</a>', t, count=1)
             t = re.sub(r'(<nav class="pager">)<a class="prev" href="[^"]*"><small>Previous</small>.*?</a>', lambda m: m.group(1) + f'<a class="prev" href="{ph}"><small>Previous</small>{pn}</a>', t, count=1)
         if j < len(order) - 1:
             nh, nn = order[j + 1][:2]
