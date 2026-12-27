@@ -137,7 +137,7 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
   const GAP = 9.3 * 0.8 / 7 / 2 * 1.25;   // 26 Nov (later): 25% slower than that
   lines.forEach((s) => {
     if (s.classList.contains('s-catch')) at += 1;   // 7 Dec: 1 s (was 2 s, 26 Nov) longer pause before CATCH THE WAVE! (the signature follows it)
-    if (s.classList.contains('s-sig')) at += 1 - GAP;   // 27 Dec: the name comes 1 s after the date (Fall 1986)
+    if (s.classList.contains('s-sig')) at += 3 - GAP;   // 27 Dec: the name comes 3 s after the date (Fall 1986); first 1 s
     s.style.animationDelay = at.toFixed(2) + 's';
     if (s.querySelector('.s-back')) { backAt = at; slideAt = at + 0.5625; }   // "Back" slides left 0.56 s after it starts to fade in
     end = Math.max(end, at + (parseFloat(getComputedStyle(s).animationDuration) || 2));
@@ -156,7 +156,7 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
     document.body.appendChild(k); void k.offsetWidth; k.style.opacity = '1';
     try { sessionStorage.setItem('tw-fadein', '2'); } catch (e) { /* storage unavailable */ }
     setTimeout(() => next.click(), 1000);
-  }, (end + 2.5) * 1000);   // 10 Dec: 2.5 s after every word is in place, so the signature stays 2 s longer (was 0.5 s; before that 2 s, then 1 s)
+  }, (end + 4.5) * 1000);   // 27 Dec: 4.5 s, so the name stays 2 s longer still // 10 Dec: 2.5 s after every word is in place, so the signature stays 2 s longer (was 0.5 s; before that 2 s, then 1 s)
   // centre the poem so the apostrophe in "Surf's" sits right under the Sound button
   const poem = document.querySelector('.surf-poem'), apos = document.querySelector('.s-apos');
   const place = () => {
