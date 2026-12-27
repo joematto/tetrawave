@@ -34,11 +34,11 @@ h1 b { font-weight: inherit; font-size: 1.09em; }
 .hs-big b { font-weight: inherit; font-size: 35.67px; }
 .hs-sg { font-size: clamp(19px, 5.6vw, 24px); }
 .credit { margin: 18px 0 30px; font: 700 14.5px/1 var(--display); letter-spacing: .16em; color: #fff; }
-/* the frame stays still and the picture turns inside it, without end; counter-clockwise, like the galaxy, once every 12 seconds (5 times faster, 27 Dec) */
+/* the frame stays still and the picture turns inside it, without end; counter-clockwise, like the galaxy, once every 1.2 seconds (27 Dec: 5 times faster, then 10 times faster again) */
 .mark { --D: min(316px, 61vw, 37.4vh); position: relative; flex: none; width: calc(var(--D) + 12px); aspect-ratio: 1; overflow: hidden; background: #020001; }
 .mark img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(var(--D) / .9208); max-width: none; height: auto;
   -webkit-mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%); mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%);
-  animation: turn 12s linear infinite; }
+  animation: turn 1.2s linear infinite; }
 @keyframes turn { to { rotate: -360deg; } }
 .splash .line { margin-top: 16px; }
 .splash .small { margin-top: 8px; }
