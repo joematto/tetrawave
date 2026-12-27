@@ -21,7 +21,7 @@ for p in PLAN:
 OUTLINE = [
     ('Front', [('HOME', 'Home', 'index.html'), ('ABOUT', 'About Me', 'about-me.html'), ('CONTACT', 'Contact', 'contact.html')]),
     ('Part I · The Awakening', [('PRE', 'An Art Portfolio for Architecture Schools', 'pre-kundalini-artwork.html'), ('MED', 'Meditation & Drawing', 'meditation-and-drawing.html'), ('P1', 'Kundalini', 'part-1-kundalini-crisis.html'),
-        ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'), ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('POEMS', 'The StarGate Poems', 'the-stargate-poems.html'), ('SWANN', 'Connecting with Ingo Swann', 'connecting-with-ingo-swann.html'), 
+        ('COIL', 'StarCoil-1st Download Transmission', 'starcoil-1st-download-message.html'), ('POEMS', 'The StarGate Poems', 'the-stargate-poems.html'), ('POST', 'Post-Kundalini Drawings/Sketches', 'post-kundalini-artwork.html'), ('SWANN', 'Connecting with Ingo Swann', 'connecting-with-ingo-swann.html'), 
         ('SKETCH', 'Inception Sketches and Exploratory 2D Geometry', '2d-exploratory-inception-sketches.html')]),
     ('Part II · The Geometry', [('TETRA', 'Tetrahedron Fascination!!', 'tetrahedron-fascination.html'), ('CATH', 'Library of Sacred Geometry & The Cathedral of St John the Divine', 'sacred-geometry-cathedral-st-john-the-divine.html'),
         ('MODEL', 'Models', '3d-exploration-models.html'),

@@ -6,7 +6,7 @@ Optionally moves one page in the Contents (every page's copy) to just after anot
 renumbers every Part's sections, sets each page's "Part X · Section n" label, and points every page's Previous / Next
 (top and bottom) at its neighbours. The first page of Part I keeps its Previous and the last page of Part IV its Next.
 """
-import glob, os, re, sys
+import glob, json, os, re, sys, time
 SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'staging')   # (26 Dec) the working copy of the site
 os.chdir(SITE)
 PART_RE = re.compile(r'(<p class="toc-part-name">(Part ([IVX]+)) · [^<]*</p><ul>)(.*?)(</ul>)', re.S)
@@ -66,6 +66,28 @@ def main(argv):
             t = re.sub(r'<a class="next next-plain" href="[^"]*" title="[^"]*">Next</a>', lambda m: f'<a class="next next-plain" href="{nh}" title="Next: {nn}">Next</a>', t, count=1)   # 12 Dec: a bottom Next that says only "Next" (P1 S1)
             t = re.sub(r'<a class="next next-label" href="[^"]*" title="[^"]*">', lambda m: f'<a class="next next-label" href="{nh}" title="Next: {nn}">', t, count=1)   # 13 Dec: a bottom Next with its own words (P1 S1: "The Debrief"): only the link follows the order
         if t != o: open(href, 'w', encoding='utf-8').write(t); changed.add(href + ' (links)')
+    # 27 Dec: the Media Matrix (js/sortgrid.js: address, order) and the set-aside page's Contents follow too
+    idx = open('index.html', encoding='utf-8').read()
+    keys = [(k, m.group(3), i) for m in PART_RE.finditer(idx) for i, (h, k, n) in enumerate(LI_RE.findall(m.group(4)), 1)]
+    g = 'js/sortgrid.js'; t = open(g, encoding='utf-8').read(); m = re.search(r'const DATA = (\[.*?\]);?\n', t); d = json.loads(m.group(1))
+    addr = {k: (r, i) for k, r, i in keys}; rank = {k: j for j, (k, r, i) in enumerate(keys)}
+    for e in d:
+        if e['key'] in addr: r, i = addr[e['key']]; e['addr'] = f'Part {r} \u00b7 Sec {i}'; e['short'] = f'{r}\u00b7{i}'
+    slots = [j for j, e in enumerate(d) if e['key'] in rank]; ordered = sorted((d[j] for j in slots), key=lambda e: rank[e['key']])
+    for j, e in zip(slots, ordered): d[j] = e
+    u = t[:m.start(1)] + json.dumps(d) + t[m.end(1):]
+    if u != t:
+        open(g, 'w', encoding='utf-8').write(u); changed.add(g)
+        v = time.strftime('%Y%m%d%H%M%S')
+        for f in glob.glob('*.html') + glob.glob('*/*.html'):
+            t = open(f, encoding='utf-8').read(); w = re.sub(r'js/sortgrid\.js\?v=\d+', 'js/sortgrid.js?v=' + v, t)
+            if w != t: open(f, 'w', encoding='utf-8').write(w)
+    f = 'To Be Reassigned - Renamed/prelude.html'
+    if os.path.exists(f):
+        P = '<div class="toc-part"><p class="toc-part-name">Part I '
+        t = open(f, encoding='utf-8').read(); i = idx.index(P); toc = re.sub(r'href="(?!\.\./)', 'href="../', idx[i:idx.index('</div></nav>', i)])
+        a = t.index(P); w = t[:a] + toc + t[t.index('</div></nav>', a):]
+        if w != t: open(f, 'w', encoding='utf-8').write(w)
     print('order:', ' > '.join(f'{r}.{s} {h}' for h, n, r, s in order))
     print('changed:', len(changed), sorted(x for x in changed if 'links' in x))
 

@@ -79,7 +79,7 @@ lists each edit in the page's data-edits-built so the browser forgets it. Check:
 ## Reordering pages (4 Dec 2026)
 `python3 src/relink_pages.py --move KEY --after KEY` moves a page in every page's Contents, renumbers all sections,
 and fixes every page's "Part · Section" label and Previous / Next from the Contents order. Without arguments it just
-re-checks the whole chain. Also update js/sortgrid.js (addr/short) and src/build.py's PAGES order.
+re-checks the whole chain. It also updates js/sortgrid.js (27 Dec); src/build.py's PAGES order is still changed by hand.
 
 ## The StarGate Poems (companion site, `stargate-poems/`, online at tetrawave.com/staging/stargate-poems/)
 Copied 6 Dec 2026 from the Wix site "StarGate Poems 2026" (joematto14.wixsite.com/stargate-poems-v3) with
