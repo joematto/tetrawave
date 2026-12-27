@@ -45,3 +45,6 @@ h1 b { font-weight: inherit; font-size: 1.09em; }
 .splash .box { margin-top: 14px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .mark img { animation-duration: 60s; } }
 body:has(.splash) .veil { background: radial-gradient(ellipse at 50% 45%, rgba(6,7,12,.05), rgba(6,7,12,.55)); }   /* as light as the splash page */
+/* the contact page: darker behind the words, so they read over the galaxy's bright core */
+body:not(:has(.splash)) .veil { background: radial-gradient(ellipse at 50% 48%, rgba(6,7,12,.84) 0, rgba(6,7,12,.8) 22%, rgba(6,7,12,.5) 50%, rgba(6,7,12,.75) 100%); }
+body:not(:has(.splash)) .small { color: #fff; }
