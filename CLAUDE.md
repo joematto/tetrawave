@@ -64,6 +64,7 @@ The Golden Mean archive and anything in `_private/` are Joe's private material a
 
 ## Building in edits: buttons
 For `el-B` buttons the edit file's `html` is the whole inside of the button element (the `.wbtn` span or link, with its href), not a `.txt` box. Pasted buttons are stored as new items (`NB:` ids, `new: "button"`, with x, y, w, h and that html): build them in as `<div class="el el-B" data-eid=…>` items.
+Header lines on the poem pages (data-hd) are `<div>`s, not `<p>`s, since 27 Dec: typed line breaks add `<div>`s inside, which a `<p>` cannot hold.
 Edited page titles are stored as `H1:title` (html = the inside of `main .page-title`, words only, x/y/w/h 0): build in by replacing the h1's inside, and update <title>, Contents and Next/Previous to match if the name changed.
 
 ## Building in saved edits (28 Nov 2026)

@@ -93,7 +93,8 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
 <p class="s-title">Surf<span class="s-apos">'</span>s UP!</p>
 <p class="s-evo">Evolution</p><p>is a Wave</p><p class="s-ofrev">of Revisions</p><p>Moving</p><p><span class="s-back">Back</span></p><p>In time<span class="s-dots">....</span></p>
 <p class="s-catch">CATCH THE WAVE!</p>
-<p class="s-sig">Joe Matto AIA&nbsp; -&nbsp; <small>RetroCausal Artist and Architect</small><span class="s-date">Fall 1986</span></p>
+<p class="s-date">Fall 1986</p>
+<p class="s-sig">Joe Matto AIA&nbsp; -&nbsp; <small>RetroCausal Artist and Architect</small></p>
 </div>
 </div>
 </main>
@@ -113,8 +114,7 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
   .surf-poem .s-sig { font-size: 16.5px; top: 12px; }   /* 9 Dec: 25% smaller (was 20px) and 12px lower */   /* the signature, 45px further right than the other lines */   /* 11 Dec: 10% larger (was 15px) */
   .surf-poem > p.s-sig { left: var(--sig-x, 67px); }   /* centred under CATCH THE WAVE! (set by the script below) */
   .surf-poem .s-sig small { font-size: 14.36px; }   /* 9 Dec: 25% smaller (was 17.4px) */   /* 11 Dec: 10% larger (was 13.05px) */
-  .surf-poem .s-sig { text-align: center; }
-  .surf-poem .s-date { display: block; margin-top: 7px; font-size: 14.36px; }   /* 27 Dec: a sub line, centred under the signature, fading in with it */
+  .surf-poem > p.s-date.s-date { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; font-size: 16.5px; color: #c0705a; }   /* 27 Dec: brownish red, halfway between CATCH THE WAVE! and the name, centred (placed by the script below) */
   .surf-poem .s-back { display: inline-block; transition: transform .875s cubic-bezier(.45, 0, .2, 1); }   /* 26 Nov: twice as fast, then 25% slower (0.875 s) */
   .surf-poem .s-back.slid { transform: translateX(-100%); }
   .js .surf-poem > p { opacity: 0; animation: surf-in 2.5s ease-in-out both; }   /* each line fades in, one after another (26 Nov: 2 s, then 25% slower: 2.5 s) */
@@ -136,6 +136,7 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
   const GAP = 9.3 * 0.8 / 7 / 2 * 1.25;   // 26 Nov (later): 25% slower than that
   lines.forEach((s) => {
     if (s.classList.contains('s-catch')) at += 1;   // 7 Dec: 1 s (was 2 s, 26 Nov) longer pause before CATCH THE WAVE! (the signature follows it)
+    if (s.classList.contains('s-sig')) at += 1 - GAP;   // 27 Dec: the name comes 1 s after the date (Fall 1986)
     s.style.animationDelay = at.toFixed(2) + 's';
     if (s.querySelector('.s-back')) { backAt = at; slideAt = at + 0.5625; }   // "Back" slides left 0.56 s after it starts to fade in
     end = Math.max(end, at + (parseFloat(getComputedStyle(s).animationDuration) || 2));
@@ -171,7 +172,18 @@ try { const fs = parseFloat(sessionStorage.getItem('tw-fadein')); sessionStorage
     const cb = box(c), gb = box(g);
     poem.style.setProperty('--sig-x', (22 + (cb.left + cb.width / 2) - (gb.left + gb.width / 2)).toFixed(1) + 'px');
   };
-  const placeAll = () => { place(); centreSig(); };
+  // the date: centred under CATCH THE WAVE!, its capitals halfway between that line and the name
+  const placeDate = () => {
+    const c = document.querySelector('.s-catch'), g = document.querySelector('.s-sig'), d = document.querySelector('.s-date'); if (!c || !g || !d) return;
+    const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+    const fs = (el) => parseFloat(getComputedStyle(el).fontSize), BASE = .905, CAP = .72;   // Helvetica: baseline and capital height, in ems
+    d.style.left = d.style.top = '0px';
+    const cb = box(c), gb = box(g), db = box(d);
+    const mid = ((cb.top + BASE * fs(c)) + (gb.top + (BASE - CAP) * fs(g))) / 2;
+    d.style.left = ((cb.left + cb.width / 2) - (db.left + db.width / 2)).toFixed(1) + 'px';
+    d.style.top = (mid - (db.top + (BASE - CAP / 2) * fs(d))).toFixed(1) + 'px';
+  };
+  const placeAll = () => { place(); centreSig(); placeDate(); };
   placeAll(); addEventListener('resize', placeAll); if (document.fonts) document.fonts.ready.then(placeAll);
 })();
 </script>
