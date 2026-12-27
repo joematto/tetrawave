@@ -841,8 +841,8 @@ function wordBurst(IN, HOLD, OUT) {
 {
   const TOUR_PAGES = 'all';                  // every page except the splash page and TOUR_SKIP (pages that fit the window never move)
   const TOUR_SKIP = ['COIL', 'SG-STARCOIL', 'WAVE', 'PRELUDE'];   // (10 Dec) + the StarGate Poems copy of StarCoil   // P1-S4 StarCoil (its own timed sequence), the Interlude and the Prelude quiz
-  const TOUR_SPEED_AT = { PRE: 90, P1: 45 };   // pages that scroll faster (px a second; P1-S1 90, P1-S2 45, 22 Nov)
-  const TOUR_TEXT_SLOW = { PRE: 30 };   // P1-S1: back to 30 px a second while a text box is in the middle of the window
+  const TOUR_SPEED_AT = { PRE: 90, MED: 90, P1: 45 };   // pages that scroll faster (px a second; P1-S1 90, P1-S2 45, 22 Nov)
+  const TOUR_TEXT_SLOW = { PRE: 30, MED: 30 };   // P1-S1: back to 30 px a second while a text box is in the middle of the window
   const TOUR_START = 3000, TOUR_IDLE = 8000, TOUR_SPEED = 30;   // wait 3 s after the page opens (21 Nov; was 4 s); resume after 8 s idle; 30 px a second
   const key = document.body.dataset.key;
   if ((TOUR_PAGES === 'all' ? !document.body.classList.contains('home') && !TOUR_SKIP.includes(key) : TOUR_PAGES.includes(key)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -939,7 +939,7 @@ function wordBurst(IN, HOLD, OUT) {
     addEventListener('keydown', (e) => { if (SCROLL_KEYS.includes(e.key) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '')) turnOff(); else pause(e); }, { capture: true });
     ['touchstart', 'pointerdown'].forEach((t) => addEventListener(t, pause, { passive: true, capture: true }));
     addEventListener('scroll', () => { if (ours) { ours = false; return; } if (performance.now() - wheelAt < 400) return; if ((running || paused) && Math.abs(scrollY - y) > 2) turnOff(); }, { passive: true });   // (dragging the scrollbar)
-    const TOUR_START_AT = { SKETCH: 12000, PRE: 500, P1: 9500, POST: 4000 };   // P1-S3 (10 Dec): 3 s after the page has faded in from black (1 s)   // P1-S2 (10 Dec): once the side columns are in (6.5 s + 3 s fade)   // P1-S1 (7 Dec): 0.5 s after the page appears (was 1.5 s)   // P1-S2 (6 Dec): 5 s after its text has faded in (2.5-4.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
+    const TOUR_START_AT = { SKETCH: 12000, PRE: 500, MED: 500, P1: 9500, POST: 4000 };   // P1-S3 (10 Dec): 3 s after the page has faded in from black (1 s)   // P1-S2 (10 Dec): once the side columns are in (6.5 s + 3 s fade)   // P1-S1 (7 Dec): 0.5 s after the page appears (was 1.5 s)   // P1-S2 (6 Dec): 5 s after its text has faded in (2.5-4.5 s)   // pages with their own start (2D Sketches: 12 s, while its drawings fade in; P1-S1: 1.5 s, 4 Dec)
     later((TOUR_START_AT[key] || TOUR_START) + (typeof INTRO_MS === 'number' ? INTRO_MS : 0));
   }
 }
