@@ -202,7 +202,7 @@ def main(src, only=()):
     # a header line edited on one StarGate Poems page goes onto all of them (and into the page builder's template)
     if HEADER_EDITS:
         n = 0
-        for f in glob.glob(os.path.join(SITE, 'stargate-poems', '*.html')):
+        for f in glob.glob(os.path.join(SITE, 'stargate-poems', '*.html')) + [os.path.join(SITE, 'the-stargate-poems.html')]:   # (27 Dec) + the poem index page (its conference line)
             t = open(f, encoding='utf-8').read(); o = t
             for name, inner in HEADER_EDITS.items(): t, _ = set_header_line(t, name, inner)
             if t != o: open(f, 'w', encoding='utf-8').write(t); n += 1

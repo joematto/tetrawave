@@ -792,7 +792,7 @@ function wordBurst(IN, HOLD, OUT) {
     // the "Download" Narrative PDF button 2 s after the verse spacing has opened (VERSE_AT + VERSE_FOR after the poem
     // starts), then the two last links (MOTION and Newton's Principia) 2 s after that; times from when the page opens
     if (INTRO_MS) {
-      const PDF_AT = GO_AT + VERSE_AT + VERSE_FOR + 500 + 4000, LINKS_AT = PDF_AT - 4000 + 3500;   // PDF 4.5 s after the verses (10 Dec: 4 s later); links unchanged
+      const LINKS_AT = GO_AT + VERSE_AT + VERSE_FOR + 4000, PDF_AT = LINKS_AT + 1500 + 1000;   // 27 Dec: the PDF (Fourier transform) is the very last thing to appear, 1 s after the MOTION link is fully in
       // 10 Dec: the page title ("First "Download" Transmission!?") waits until the verses have opened, then fades in (was 8.5 s after the words landed)
       if (burst && pageTitle && pageTitle.animate) pageTitle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_IN, delay: GO_AT + VERSE_AT + VERSE_FOR + 1000, easing: 'ease-in-out', fill: 'backwards' });
       // 12 Dec: P1 S4 only: HOLD_END after the title has fully faded in, the page dissolves to black and the next page fades in (js/fade.js)
@@ -800,7 +800,7 @@ function wordBurst(IN, HOLD, OUT) {
       if (document.body.dataset.key === 'COIL') setTimeout(() => {
         if (document.body.classList.contains('tw-editing') || document.documentElement.classList.contains('tools-on') && location.hash === '#stay') return;
         const next = document.querySelector('.pager-top .next'); if (next) { next.dataset.twOut = END_FADE; next.click(); }
-      }, GO_AT + VERSE_AT + VERSE_FOR + 1000 + TITLE_IN + HOLD_END);
+      }, Math.max(GO_AT + VERSE_AT + VERSE_FOR + 1000 + TITLE_IN, PDF_AT + 1500) + HOLD_END);   // 27 Dec: counted from the PDF, now the last to come in
       const setD = (el, ms) => { if (el) el.style.setProperty('--d', ms + 'ms'); };
       setD(document.querySelector('.canvas .el-D[data-anim]'), PDF_AT);
       const motion = document.querySelector('[data-eid="T:MOTIONinTheMetaphysicsofMich"]');

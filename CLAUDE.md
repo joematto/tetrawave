@@ -88,5 +88,7 @@ The pages are now edited by hand and with the ToolBox like TetraWave pages (keys
 with build_sgp.py (that would lose edits). `stargate-poems/sp.css` and `sp.js` are its own style and layout script;
 it also loads ../css/site.css and the ToolBox/Edit scripts from ../js/. Pictures, background videos and the sound
 are still served from Wix's media servers (the cloud cannot download from Wix).
+The poem index is `the-stargate-poems.html` (key POEMS, Part I): since 27 Dec one page serves both sections (tetrahelix, live list of
+poems in `.poem-list`, narrative). stargate-poems/index.html only forwards to it; link to `the-stargate-poems.html`.
 Header lines marked `data-hd` (title, dates, conference, tetrawave) are editable in Edit mode (double-click); saved
 as `HD:<name>`; build_in_edits.py writes such an edit onto every poems page.
